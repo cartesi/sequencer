@@ -18,9 +18,7 @@ cartesi-machine = { workspace = true }
 rollups-state-manager = { workspace = true }
 
 thiserror = { workspace = true }
-tokio = { workspace = true }
 
 [dev-dependencies]
 cartesi-rollups-contracts = { workspace = true }
 hex = "0.4.3"
-serde = "1"
