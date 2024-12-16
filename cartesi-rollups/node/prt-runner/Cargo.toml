@@ -1,5 +1,5 @@
 [package]
-name = "rollups-compute-runner"
+name = "rollups-prt-runner"
 version.workspace = true
 authors.workspace = true
 description.workspace = true
