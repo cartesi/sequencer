@@ -18,13 +18,12 @@ The Nix/direnv development shell provides the tools. Without it, install:
   with;
 - Foundry and the pinned Rust toolchain
   ([shell and commands](../../AGENTS.md#shell-and-commands)) for the devnet;
-- `cross`, Docker buildx able to build `linux/riscv64`, and `xgenext2fs`, to
-  build machine images.
+- `cross`, Docker buildx, and `xgenext2fs`, to build machine images.
 
 Then, from the repository root:
 
 ```bash
-just setup                                  # Anvil state, test contracts, kernel, native modules
+just setup                                  # submodule, Anvil state, test contracts, kernel, busybox, native modules
 just canonical-build-machine-image          # devnet canonical image
 just canonical-build-machine-image-sepolia  # Sepolia canonical image
 just doctor                                 # Lua, the emulator, the native modules, the devnet image

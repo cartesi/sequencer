@@ -120,9 +120,10 @@ as `canonical-machine-image-<chain>-vX.tar.gz` (checked against the release's
 | Sepolia | `just canonical-build-machine-image-sepolia` | `examples/canonical-app/out/canonical-machine-image-sepolia` |
 | Devnet, local only | `just canonical-build-machine-image` | `examples/canonical-app/out/canonical-machine-image` |
 
-The build prints the image's root hash. It needs the kernel
-(`just canonical download-deps`), `cross`, Docker buildx able to build
-`linux/riscv64`, `xgenext2fs`, and the pinned `cartesi-machine`. The image
+The build prints the image's root hash. It needs the guest-tools submodule
+(`git submodule update --init`), the kernel and busybox
+(`just canonical download-deps`), `cross`, Docker buildx, `xgenext2fs`, and
+the pinned `cartesi-machine`. The image
 and the watchdog must use the same Cartesi Machine release
 ([why](../cartesi-machine.md#versions-are-all-or-nothing)).
 

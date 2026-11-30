@@ -2,10 +2,10 @@ use std::env;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-// Vendored libcmt sources (machine-guest-tools v0.18.0, see ../README.md).
-// libcmt 0.18 bundles its cmio ioctl definitions (`libcmt/ioctl.h`), so the
-// riscv64 build no longer needs the Cartesi Linux kernel headers.
-const LIBCMT_PATH: &str = "libcmt";
+// libcmt's sources, in the machine-guest-tools submodule (see ../README.md).
+// libcmt bundles its cmio ioctl definitions (`libcmt/ioctl.h`), so the riscv64
+// build needs no Cartesi Linux kernel headers.
+const LIBCMT_PATH: &str = "../machine-guest-tools/sys-utils/libcmt";
 
 fn main() {
     let target = env::var("TARGET").unwrap();
@@ -15,6 +15,12 @@ fn main() {
 
     // 1. Prepare Source (Sandbox)
     let original_src = manifest_dir.join(LIBCMT_PATH);
+    if !original_src.join("Makefile").exists() {
+        panic!(
+            "{} is missing: run `git submodule update --init`",
+            original_src.display()
+        );
+    }
     let build_dir = out_dir.join("libcmt_build");
 
     // Always clean and recopy to ensure no stale artifacts

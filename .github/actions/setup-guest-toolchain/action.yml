@@ -1,5 +1,5 @@
 name: "Setup guest toolchain"
-description: "Install system deps, QEMU/Buildx and Rust (rust-toolchain.toml), plus xgenext2fs, cartesi-machine, just and cross at the toolchain-pins.env versions (run ./.github/actions/load-toolchain-pins first)."
+description: "Install system deps, Buildx and Rust (rust-toolchain.toml), plus xgenext2fs, cartesi-machine, just and cross at the toolchain-pins.env versions (run ./.github/actions/load-toolchain-pins first)."
 
 inputs:
   install-foundry:
@@ -7,7 +7,7 @@ inputs:
     required: false
     default: "false"
   cache:
-    description: "Restore and save the Rust build cache and the QEMU binfmt image cache (release builds pass false)"
+    description: "Restore and save the Rust build cache (release builds pass false)"
     required: false
     default: "true"
 
@@ -64,11 +64,7 @@ runs:
         sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
         sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
 
-    - name: Set up QEMU
-      uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
-      with:
-        cache-image: ${{ inputs.cache }}
-
+    # The guest images run nothing at build time, so no emulation is set up.
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 

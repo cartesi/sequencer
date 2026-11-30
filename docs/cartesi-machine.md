@@ -45,7 +45,11 @@ not:
 - the emulator's minor release, even with every other input fixed (the machine
   identifiers and the microarchitecture's state are part of the root hash, and
   execution fixes change what runs), and its kernel (`toolchain-pins.env`);
-- the rootfs: the guest Dockerfile, `machine-guest-tools`, and `xgenext2fs`;
+- the rootfs: what [`mkrootfs.py`](../sdk/guest/rootfs/mkrootfs.py) puts in
+  it (the busybox of `BUSYBOX_SHA256`, `cartesi-init` from the
+  `machine-guest-tools` submodule, `xhalt`, and two account files), and
+  `xgenext2fs`. Nothing in it comes from a package repository or runs at build
+  time, so the rootfs is a function of pinned bytes;
 - whether the cross toolchain has `rust-src`: with it, rustc embeds local
   standard-library paths in panic locations instead of the remapped
   `/rustc/<hash>/` ones. cross 0.2.5 adds it only on a run after the one that
@@ -53,7 +57,9 @@ not:
   (`cross-toolchain`) and a cold build is reproducible;
 - the dapp binary: the `rust-toolchain.toml` channel, every `Cargo.lock` entry
   in `canonical-app`'s build graph, the cross image digest in
-  `examples/canonical-app/Cross.toml`, and `CROSS_VERSION`. The build graph
+  `examples/canonical-app/Cross.toml`, `CROSS_VERSION`, libcmt's sources in the
+  submodule (the cross image's C compiler builds them), and the static-linking
+  flag in `.cargo/config.toml`. The build graph
   includes the proc macros and build-dependencies that only run on the host
   (`syn`, `bindgen` for libcmt, `ruint` for the fee table): a version bump
   anywhere in the graph can move the binary, most likely because each crate's
@@ -251,13 +257,27 @@ answering an inspect query:
   to `HTIF_*`. The revert root hash and the per-input cycle budget are
   host-side. libcmt 0.18 bundles its ioctl header, so the guest build needs no
   kernel headers.
-- **Some guest tools are glibc builds.** The `nvram`/`flashdrive` label helpers,
-  which the CLI's generated init script calls for every NVRAM and for flash
-  drives it formats, mounts, or chowns, and `xhalt`, which `cartesi-init` calls
-  to halt with the entrypoint's exit status, do not run on a musl (Alpine)
-  rootfs. Without `xhalt`, a failing entrypoint halts with payload 0. The
-  watchdog test guest ships musl stand-ins for both; the canonical wallet image
-  does not, so its panics halt with exit code 0.
+- **The guest image holds no distribution.** Its root filesystem is a static
+  busybox, `cartesi-init`, `xhalt`, two account files and the application, a
+  static musl binary ([`sdk/guest/rootfs`](../sdk/guest/rootfs)): no loader, no
+  shared library, and no package. `cartesi-init` runs every command as
+  `busybox <applet>` and the image has no applet links, so an entrypoint or a
+  helper script names busybox the same way.
+- **The root is mounted read-only.** `read_only:true` on the root drive makes
+  the CLI boot it `ro`, and nothing in `cartesi-init` writes it. The drive
+  stays byte-equal to the `xgenext2fs` output and carries no free space.
+- **A crash halts with its exit status only through `xhalt`**, which
+  `cartesi-init` calls when the entrypoint fails. Without it every crash halts
+  with payload 0, like a clean exit. With it a Rust panic halts with payload
+  101. A kernel panic halts with payload 255.
+- **Memory is the guest's ceiling.** A 128 MiB machine leaves the kernel about
+  109 MiB, and the kernel kills a process at about 103 MiB of heap (exit status
+  137): there is no swap, and a killed application is a halt, which is a fixed
+  point. RAM length is part of the template, so it is chosen before deployment.
+- **The guest tools' label helpers are glibc builds.** The CLI's generated init
+  calls `nvram` for every NVRAM and `flashdrive` for drives it formats, mounts,
+  or chowns. The upstream binaries do not run in this image, so the watchdog
+  test guest ships a shell stand-in for `nvram`.
 - **trolley has no exception call.** A guest that must raise a CMIO exception
   does it through `libcmt-sys` directly (see `watchdog/test-guest`).
 - **The last input stays in the machine.** The CMIO receive buffer keeps it,

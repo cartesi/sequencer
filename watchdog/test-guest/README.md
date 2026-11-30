@@ -35,15 +35,16 @@ NVRAM is all zero.
 | `state` | one report with the whole 64 KiB NVRAM |
 | anything else | one report `unsupported` |
 
-The image carries musl stand-ins for two glibc guest-tools binaries
-([why](../../docs/cartesi-machine.md#the-guest-side)): `/usr/bin/nvram`
-(`nvram.sh`) and `/usr/sbin/xhalt` (`src/bin/xhalt.rs`). The guest resolves its
+The image is the canonical one's root filesystem plus `/usr/bin/nvram`
+(`nvram.sh`), a shell stand-in for the guest-tools helper, whose upstream
+binary is a glibc build
+([why](../../docs/cartesi-machine.md#the-guest-side)). The guest resolves its
 own NVRAM device from the label as `nvram.sh` does, and raises its exception
 through `libcmt-sys` directly.
 
 ## Build
 
-The kernel is the canonical image's; fetch it once with
+The kernel and busybox are the canonical image's; fetch them once with
 `just canonical download-deps`. Then, from the repository root:
 
 ```bash

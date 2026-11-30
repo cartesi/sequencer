@@ -18,6 +18,7 @@ members = [
   "watchdog/test-guest",
   "sdk/guest/libcmt-sys",
   "sdk/guest/trolley",
+  "sdk/guest/xhalt",
   "sdk/guest/testsi",
   "sdk/guest/testsi/testsi-macros",
   "sdk/guest/rollups-types",
