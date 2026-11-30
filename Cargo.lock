@@ -1499,12 +1499,13 @@ dependencies = [
 [[package]]
 name = "cartesi-machine"
 version = "2.0.0"
-source = "git+https://github.com/cartesi/dave?rev=612c54cf22d73b364cd57a7058ba6aa449e5c77a#612c54cf22d73b364cd57a7058ba6aa449e5c77a"
+source = "git+https://github.com/cartesi/dave?rev=a50b12a09de6ed98cf8b9bfbdfa02a883a990954#a50b12a09de6ed98cf8b9bfbdfa02a883a990954"
 dependencies = [
  "base64 0.22.1",
  "cartesi-machine-sys",
  "derive_builder",
  "hex",
+ "log",
  "serde",
  "serde_json",
  "thiserror",
@@ -1513,7 +1514,7 @@ dependencies = [
 [[package]]
 name = "cartesi-machine-sys"
 version = "2.0.0"
-source = "git+https://github.com/cartesi/dave?rev=612c54cf22d73b364cd57a7058ba6aa449e5c77a#612c54cf22d73b364cd57a7058ba6aa449e5c77a"
+source = "git+https://github.com/cartesi/dave?rev=a50b12a09de6ed98cf8b9bfbdfa02a883a990954#a50b12a09de6ed98cf8b9bfbdfa02a883a990954"
 dependencies = [
  "bindgen",
  "link-cplusplus",

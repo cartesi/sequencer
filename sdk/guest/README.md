@@ -14,15 +14,15 @@ are not published.
   at rev `ed14b98ecfe9796dc3ca7c9b96bfdbf0ef9baf22`
   (`guest/libcmt-sys`, `guest/trolley`, `host/testsi`, and `types`, renamed
   here to `rollups-types`; its examples were not imported). Since then they
-  have been updated here for Cartesi Machine v0.22.0 and machine-guest-tools
-  v0.18.0. Apache-2.0 licensed.
+  have been updated here for Cartesi Machine v0.23.0 and machine-guest-tools
+  v0.18.1. Apache-2.0 licensed.
 - **libcmt C sources** (`libcmt-sys/libcmt/`): the `sys-utils/libcmt`
   `Makefile`, `include/` and `src/`, plus the top-level `LICENSE` (Apache-2.0)
   and `AUTHORS`, from
   [cartesi/machine-guest-tools](https://github.com/cartesi/machine-guest-tools)
-  tag `v0.18.0` (commit `5222250c69371f7cbe96e6082699a8ca22b5969c`), taken
-  from `https://github.com/cartesi/machine-guest-tools/archive/refs/tags/v0.18.0.tar.gz`
-  (sha256 `a16ee31a7abb0522ae70497721bf4856665297e1dd26d875a43fadbe48814bb6`).
+  tag `v0.18.1` (commit `ba02df1548b9e4d8affcb3c12c707ec5e8a1d83c`), taken
+  from `https://github.com/cartesi/machine-guest-tools/archive/refs/tags/v0.18.1.tar.gz`
+  (sha256 `c2acae794e19849b690f1a25428eab5db3ab47e52d2b0287785f90d40c20f5da`).
   The files are unmodified. libcmt must match `MACHINE_GUEST_TOOLS_VERSION`
   in `toolchain-pins.env`, which pairs with the emulator release there;
   `scripts/verify-toolchain-pins.sh` checks both rootfs Dockerfiles and this
@@ -38,7 +38,7 @@ are not published.
   vouchers, notices, reports and GIO.
 - **`testsi`** (with its proc-macro crate `testsi-macros`): a host-side test
   harness that loads a stored machine image and feeds it advance-state inputs.
-  It uses the Cartesi Machine v0.22 Rust bindings from
+  It uses the Cartesi Machine v0.23 Rust bindings from
   [cartesi/dave](https://github.com/cartesi/dave), pinned by rev in
   `testsi/Cargo.toml`. These link the prebuilt emulator named by
   `LIBCARTESI_PATH` / `INCLUDECARTESI_PATH`: the dev flake exports both, and so

@@ -28,19 +28,16 @@ function machine.new(cartesi)
 
     local api = {}
 
-    --- An exception's payload is evidence only: one declared past the TX
-    --- buffer cannot be read, and the yield is an exception all the same.
+    --- An exception's payload is evidence only. The emulator clamps the
+    --- length a guest declares to the TX buffer, so the read cannot fail.
     local function exception_message(m)
-        local ok, _, _, data = pcall(m.receive_cmio_request, m)
-        if ok then
-            return data
-        end
-        return string.format("<unavailable: declared length %d>", m:read_reg("htif_tohost_data"))
+        local _, _, data = m:receive_cmio_request()
+        return data
     end
 
     --- Where a machine at rest stands, from register reads only, in the
     --- step's order (sling's `MachineStf::terminal_fixed` and
-    --- `manual_yield_reason`, dave@dbcca7d4): a pending yield, classified by
+    --- `manual_yield_reason`, dave@v3.0.0-beta.1): a pending yield, classified by
     --- tohost's device, command and reason, then a halt, then an exhausted
     --- budget. The emulator's break reason ranks a halt first; only a preset
     --- image sets both flags. `accepted` alone can take another request.
@@ -107,7 +104,7 @@ function machine.new(cartesi)
                 and reason ~= cartesi.BREAK_REASON_CONSOLE_OUTPUT
             then
                 -- At the MCYCLE_MAX target, with a console that neither
-                -- buffers output nor reads input, v0.22 returns no other
+                -- buffers output nor reads input, v0.23 returns no other
                 -- reason: a new one is a tripwire.
                 error("machine run stopped for unexpected break reason " .. tostring(reason))
             end
@@ -247,9 +244,10 @@ function machine.new(cartesi)
     end
 
     --- An executor advances a private working clone of `head_dir` in place.
-    --- Each input snapshots the working directory first (`<working>.revert`),
-    --- as the CLI's `--revert-mode=stored` does, without its per-input
-    --- `sync_stored`: `work/` is scratch, and only a published head is durable.
+    --- Each input snapshots the working directory first (`<working>.revert`)
+    --- and a rejection renames the snapshot back: the clone family of the
+    --- CLI's `--revert-mode=stored`, without its syncs. `work/` is scratch,
+    --- and only a published head is durable.
     local Executor = {}
     Executor.__index = Executor
 

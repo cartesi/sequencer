@@ -67,4 +67,8 @@ if [[ "$#" -gt 0 && ( "$1" == "init" || "$1" == "tick" || "$1" == "clear" ) ]]; 
   fi
 fi
 
+# As the emulator's launcher does: idle hash-tree threads sleep instead of
+# spinning, and the variable is read when the process starts.
+export OMP_WAIT_POLICY="${OMP_WAIT_POLICY:-passive}"
+
 exec "$lua_bin" watchdog/main.lua "$@"

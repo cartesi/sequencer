@@ -51,6 +51,24 @@ test("trusted checkpoints reject corrupt hash trees at genesis and after inputs"
     end
 end)
 
+test("canonical advance reports the failure that stopped it before a failed close", function()
+    local canonical = require("watchdog.canonical")
+    local machine = {
+        open = function()
+            return { close = function() error("close failed", 0) end }
+        end,
+    }
+    local l1 = { require_safe_head = function() end }
+    local function advance()
+        return canonical.advance(machine, l1, { dir = "/head", block = 0, input_count = 0 }, 1, "/working")
+    end
+    l1.inputs = function() error("advance failed", 0) end
+    raises("internal", "advance failed", advance)
+    -- A machine that cannot save its state must not be published.
+    l1.inputs = function() return 0 end
+    raises("internal", "close failed", advance)
+end)
+
 test("abi decodes an InputAdded log and keeps the raw envelope", function()
     local fixture = dofile("watchdog/tests/fixtures/input_added_evm_advance.lua")
     local input = abi.decode_input_added_log(fixture.log)
@@ -504,10 +522,11 @@ end)
 
 --- A fake `cartesi` module whose machines read their registers, the pending
 --- yield's header included, from `regs`, for the facade's status checks. Like
---- the emulator, `receive_cmio_request` refuses data past the 2 MiB TX buffer.
+--- the emulator, `receive_cmio_request` reads a yield whatever length it
+--- declares.
 local function fake_cartesi(regs)
     local cartesi = {
-        SHARING_ALL = 1,
+        SHARING_ALL = 2,
         SHARING_NONE = 0,
         HTIF_DEV_HALT = 0,
         HTIF_DEV_CONSOLE = 1,
@@ -528,10 +547,7 @@ local function fake_cartesi(regs)
                 return assert(regs[name], name)
             end,
             receive_cmio_request = function()
-                if regs.htif_tohost_data > 1 << 21 then
-                    error("CMIO request data is too large")
-                end
-                return regs.htif_tohost_cmd, regs.htif_tohost_reason, ""
+                return regs.htif_tohost_cmd, regs.htif_tohost_reason, "payload"
             end,
             get_initial_config = function()
                 return { nvram = { { label = "state", start = 0x1000, length = 0x1000 } } }
@@ -601,7 +617,7 @@ test("machine classifies a pending yield from the HTIF header, never its declare
     raises("operator", "is at rejected", function()
         check(YIELD, MANUAL, cartesi.HTIF_YIELD_MANUAL_REASON_RX_REJECTED)
     end)
-    raises("operator", 'is at exception "<unavailable: declared length 2097153>"', function()
+    raises("operator", 'is at exception "payload"', function()
         check(YIELD, MANUAL, cartesi.HTIF_YIELD_MANUAL_REASON_TX_EXCEPTION)
     end)
     -- Only a preset template carries iflags.Y under another command or device.

@@ -51,9 +51,10 @@ retry: a failed tick's retry is the next scheduled one.
 
 External starting checkpoints used by `init` and `replay` pass the pinned
 emulator's diagnostic `verify_hash_tree` check before trust checks. It checks
-the loaded machine state against its stored hash tree; the real-machine
-regression covers modified RAM with unchanged hash sidecars, which a cached
-root read misses. This checks storage consistency, not canonical provenance:
+every page of the loaded machine against its stored page hash, not the tree's
+inner nodes or root ([hashing](../cartesi-machine.md#hashing)); the
+real-machine regression covers modified RAM with unchanged hash sidecars,
+which a cached root read misses. This checks storage consistency, not canonical provenance:
 a non-genesis checkpoint still needs independently trusted provenance.
 
 The watchdog drives the machine in-process through the `cartesi` Lua module,
@@ -309,10 +310,10 @@ Successful `init` or an idle tick is not evidence of a comparison.
   watchdog advances only a machine at an `RX_ACCEPTED` yield and asserts that
   each input was taken. Running the CLI per tick would add process management
   and a full machine store per tick, so the watchdog runs the CLI's per-input
-  loop with no hash builder, using its stored-mode snapshot and revert without
-  its two per-input fsyncs: `work/` is scratch, reset every tick, and only a
-  published head is made durable, as sling syncs only a batch's final
-  boundary. It tests against the CLI, and against the step's rule where the
+  loop with no hash builder, snapshotting and reverting by clone as its stored
+  mode does, without that mode's syncs: `work/` is scratch, reset every tick,
+  and only a published head is made durable, as sling syncs only a batch's
+  final boundary. It tests against the CLI, and against the step's rule where the
   CLI aborts or departs from it.
 - **Grounded on sling, with deliberate differences.** Where the watchdog
   departs from Dave's sling node
@@ -349,8 +350,6 @@ Successful `init` or an idle tick is not evidence of a comparison.
     margin, not a bound, as sling says of its own.
   - *Inspect.* Sling has no inspect path. The `inspect` source follows the
     CLI's `--cmio-inspect-state`.
-  - *An epoch past 2^24 inputs.* The watchdog, like the sequencer, executes
-    the tail the chain never feeds.
 - **Flat SHA-256 digests.** The comparison is an equality check between two
   parties we operate, for states expected to reach several GiB. SHA-256 is the
   cheapest on the sequencer and couples to nothing. A machine Merkle root
