@@ -23,7 +23,7 @@ function replay.run(cfg, deps, args)
     if l1:chain_id() ~= cfg.chain_id then
         errors.operator("the L1 RPC does not serve chain %d", cfg.chain_id)
     end
-    local from = canonical.trusted_start(machine, l1, args.from_dir, args.from_block)
+    local from = canonical.trusted_start(l1, args.from_dir, args.from_block)
     local ok, advanced = pcall(canonical.advance, machine, l1, from, args.to_block, args.out_dir)
     if not ok then
         -- Leave nothing half-built behind for a retry to trip over.

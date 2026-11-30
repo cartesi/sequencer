@@ -210,13 +210,15 @@ function support.fake_machine(script)
     local function state_path(dir)
         return dir .. "/state"
     end
-    function fake.open(head_dir, working_dir)
+    function fake.open(head_dir, working_dir, external)
         if script.open_error then
             errors.operator(script.open_error)
         end
         assert(lfs.mkdir(working_dir))
         support.write(state_path(working_dir), support.read(state_path(head_dir)) or "")
         return {
+            -- A corrupt tree stores another root than its contents hash to.
+            root = external and (script.corrupt_tree and string.rep("\0", 32) or fake.root_hash()) or nil,
             advance = function(_, raw)
                 fake.advanced = fake.advanced + 1
                 local status = (script.statuses or {})[fake.advanced] or { kind = "accepted" }
@@ -252,11 +254,6 @@ function support.fake_machine(script)
     function fake.check_source()
         if script.bad_source then
             errors.operator("bad source")
-        end
-    end
-    function fake.verify()
-        if script.corrupt_tree then
-            errors.operator("stored machine fails hash-tree verification")
         end
     end
     function fake.root_hash()

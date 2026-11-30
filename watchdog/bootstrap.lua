@@ -56,25 +56,24 @@ function bootstrap.run(cfg, deps)
     cfg.input_box_address = l1:input_box_address()
 
     machine.check_source(cfg.bootstrap_dir, cfg.state_source)
-    local input_count = canonical.trusted_start(machine, l1, cfg.bootstrap_dir, cfg.bootstrap_block).input_count
+    local start = canonical.trusted_start(l1, cfg.bootstrap_dir, cfg.bootstrap_block)
 
-    machine.clone(cfg.bootstrap_dir, work .. "/bootstrap")
-    -- Open the clone as the first tick will open the head, so a machine the
+    -- The clone opens as the first tick will open the head, so a machine the
     -- emulator cannot run in place fails init instead of every comparing tick.
-    local ok, err = pcall(function()
-        machine.open(work .. "/bootstrap", work .. "/probe"):close()
-    end)
+    local ok, executor = pcall(machine.open, start.dir, work .. "/bootstrap", true)
     if not ok then
-        local class, message = errors.classify(err)
+        local class, message = errors.classify(executor)
         if class ~= "operator" then
-            error(err, 0)
+            error(executor, 0)
         end
         errors.operator("the tick cannot run %s in place: %s; make its files writable (chmod -R u+w %s, "
             .. "or on a read-only filesystem a copy that CARTESI_WATCHDOG_CM_SNAPSHOT_DIR names) and re-run init",
             cfg.bootstrap_dir, message, cfg.bootstrap_dir)
     end
-    store:remove("work", "probe")
+    executor:close()
+    canonical.check_start(machine, start, executor.root)
     store:remove("checkpoints")
+    local input_count = start.input_count
     local head = store:checkpoint_dir(cfg.bootstrap_block, input_count)
     machine.publish(work .. "/bootstrap", head)
     store:write_json(config.persisted(cfg), "config.json")

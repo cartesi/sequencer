@@ -49,13 +49,15 @@ retry: a failed tick's retry is the next scheduled one.
 
 ### Canonical execution
 
-External starting checkpoints used by `init` and `replay` pass the pinned
-emulator's diagnostic `verify_hash_tree` check before trust checks. It checks
-every page of the loaded machine against its stored page hash, not the tree's
-inner nodes or root ([hashing](../cartesi-machine.md#hashing)); the
-real-machine regression covers modified RAM with unchanged hash sidecars,
-which a cached root read misses. This checks storage consistency, not canonical provenance:
-a non-genesis checkpoint still needs independently trusted provenance.
+A stored machine carries its hash tree, and a load takes the tree's word for
+the root ([hashing](../cartesi-machine.md#hashing)). `init` and `replay` are
+the only commands that load a machine from outside the state directory, so
+they open its clone with the tree rebuilt from the machine's contents. The
+rebuilt root must be the one the machine stored, so a damaged copy starts
+nothing, and at genesis the on-chain template hash. Every later load is of a
+head the watchdog published from such a machine, and trusts its tree. This
+checks storage consistency, not canonical provenance: a non-genesis checkpoint
+still needs independently trusted provenance.
 
 The watchdog drives the machine in-process through the `cartesi` Lua module,
 with the rollup host semantics of Dave's sling node and the CLI's epoch driver
@@ -331,9 +333,8 @@ Successful `init` or an idle tick is not evidence of a comparison.
     ordinary ticks do not repeat bootstrap verification or compare a recorded
     root. A damaged head surfaces as a latched divergence, which the runbook's
     replay from an independently trusted checkpoint attributes to the watchdog.
-    External `init` and `replay` checkpoints use `verify_hash_tree` as described
-    above. The emulator documents this diagnostic for internal tests; its
-    stale-sidecar behavior is pinned by our real-machine regression.
+    An external `init` or `replay` checkpoint has its hash tree rebuilt once,
+    as sling rebuilds its template's before publishing it (above).
   - *An advance the machine does not take.* The references carry on from it
     as an unchanged accept, where the watchdog fails loud (above); the
     InputBox cap keeps every chain input deliverable.
