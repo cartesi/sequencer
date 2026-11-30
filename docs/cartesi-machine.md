@@ -5,14 +5,14 @@ drives it, the canonical guest is built for it, and cockroach recovery exports
 from it. This page records the CM behavior those components depend on,
 especially behavior that is easy to assume wrongly. Everything here holds for
 the pinned version (`CARTESI_MACHINE_VERSION` in
-[`toolchain-pins.env`](../toolchain-pins.env), currently v0.22.0) and was
+[`toolchain-pins.env`](../toolchain-pins.env), currently v0.23.0) and was
 checked against the emulator source at that tag. Re-check it, and the Dave pin
 under [rollup host semantics](#rollup-host-semantics), on every bump of either.
 
 ## Versions are all-or-nothing
 
-A stored machine records a config archive version (8) and the emulator's
-machine identifiers (`marchid` 22, and `mimpid`, major × 1000 + minor); loading
+A stored machine records a config archive version (9) and the emulator's
+machine identifiers (`marchid` 23, and `mimpid`, major × 1000 + minor); loading
 rejects any mismatch, and nothing converts a stored machine to another version
 (`skip_version_check` skips only the identifiers). A bump to another minor
 release therefore invalidates every stored image, release tarball, and
@@ -85,7 +85,7 @@ The Solidity step defines the per-input transition: Dave treats it as the
 authority, and the release CLI as no independent reference (Dave's
 `docs/computation-hash.md`). The watchdog follows two pinned implementations of
 it: Dave's sling node, `MachineStf` (`feed`, `run_big`, `restore_rejected`,
-`terminal_fixed`, `manual_yield_reason`) at dave@dbcca7d4, and the v0.22.0
+`terminal_fixed`, `manual_yield_reason`) at dave@v3.0.0-beta.1, and the v0.23.0
 CLI's epoch driver without a hash builder (`run_advance_state_epoch` and
 `run_advance_state_input`, running `run_to_stop` with the null builder), which
 is the test oracle. They differ only at the corners stated below, at the rule
@@ -103,15 +103,17 @@ A pending manual yield decides the outcome, as the step reads it: an
 `RX_ACCEPTED` yield takes the next input and an `RX_REJECTED` one reverts, even
 on the budget's last cycle or on a machine preset halted. A halt or an
 exhausted budget is a fixed point only with no yield pending (sling's
-`MachineStf::terminal_fixed` at dave@dbcca7d4).
+`MachineStf::terminal_fixed` at dave@v3.0.0-beta.1).
 
 A host classifies a pending yield as the step does: `iflags.Y`, then tohost's
 device, command and reason, never its data field (sling's
-`MachineStf::manual_yield_reason` at dave@dbcca7d4). A guest that bypasses
-libcmt can declare data past the 2 MiB TX buffer, which `receive_cmio_request`
-refuses; the CLI reads every yield through it and aborts there. `iflags.Y`
-under another device or command, which only a preset template carries, is a
-fixed point.
+`MachineStf::manual_yield_reason` at dave@v3.0.0-beta.1). A guest that
+bypasses libcmt can declare any data length, and `receive_cmio_request` clamps
+it to the 2 MiB TX buffer, on automatic yields too. The CLI reads every yield
+through it: it reverts a rejection and ends the epoch at an exception whatever
+length they declare, and aborts at an accept that does not declare the 32-byte
+outputs Merkle root. `iflags.Y` under another device or command, which only a
+preset template carries, is a fixed point.
 
 The emulator's run break reason ranks a halt first (halt, then manual yield,
 then an exhausted budget), and the CLI's epoch loop follows it. The two orders
@@ -119,7 +121,8 @@ differ only on a preset image with both `iflags.H` and `iflags.Y` set, which
 execution never produces and our image recipes reject
 (`--assert-rolling-template` exits 2 on it): the step delivers the next input
 and the machine then stays halted, while the CLI ends the epoch at the halt, a
-case Dave's `docs/computation-hash.md` lists among the CLI's named exclusions.
+case Dave's `docs/computation-hash.md` lists, as an unverified lead, among the
+CLI's named exclusions.
 
 - The host reads the root hash, snapshots, then sends the input together with
   that root as the *revert root hash*. At an `RX_ACCEPTED` yield the emulator
@@ -135,12 +138,14 @@ case Dave's `docs/computation-hash.md` lists among the CLI's named exclusions.
   over the RX buffer, which both take as an accept with the state unchanged.
   No chain input reaches it: the pinned InputBox (rollups-contracts
   `ROLLUPS_CONTRACTS_VERSION` in `toolchain-pins.env`) refuses an encoded
-  input over 65,536 bytes (`InputTooLarge`, as Dave's
-  `LeafTournamentGasFixture` pins for the same release).
+  input over 65,536 bytes (`InputTooLarge`; Dave's
+  `LeafTournamentGasFixture` pins the same bound).
 - Each delivered advance sets the budget `imcyclemax` to the current mcycle
-  plus 2^48 − 1. Exhausting it with no halt or yield pending is a fixed point,
-  not a reject. At realistic speeds this takes days, so a stuck guest shows up
-  as a hung host long before the budget ends.
+  plus 2^48 − 1, saturating at 2^64 − 1. Exhausting it with no halt or yield
+  pending is a fixed point, not a reject. At realistic speeds this takes days,
+  so a stuck guest shows up as a hung host long before the budget ends. A
+  machine fed at a saturated cycle counter, which only a preset template
+  carries, takes the input and is at that fixed point at once.
 - An inspect query is legal only at an `RX_ACCEPTED` yield and runs on a
   snapshot the host discards. Inspect execution is never part of canonical
   history, and its single report is bounded by the 2 MiB CMIO TX buffer. The
@@ -155,15 +160,10 @@ and the CLI ends the epoch at the fixed point. Both hold the same state.
 
 Epochs change no machine state. Under Dave each epoch starts from the previous
 one's final state (`DaveConsensus` instantiates the next tournament from it;
-sling's `roll_epoch` re-registers it as the next epoch's first snapshot), so
-the uninterrupted InputBox sequence is the machine's history. The one exception
-is the epoch's input span: an epoch admits at most 2^24 inputs, and past that
-the contracts never feed the tail and a Dave node panics (Dave's
-`docs/dimensioning.md`), while a host replaying the whole InputBox sequence
-executes it. Reaching it takes about 5e11 gas of inputs in one epoch on L1, and
-a cheaper throughput flood breaks Dave settlement first, so the gap is
-accepted on cost; revisit it before deploying on a cheap L2, where such floods
-cost about a thousand times less.
+sling's `roll_epoch` re-registers it as the next epoch's first snapshot) and
+at the input after its last: sealing takes at most 2^24 pending inputs and
+leaves the excess to later epochs (Dave's `docs/epoch-lifecycle.md`). So the
+uninterrupted InputBox sequence is the machine's history.
 
 ## Storage, sharing, and snapshots
 
@@ -173,23 +173,39 @@ cost about a thousand times less.
   `flock` on each writable file (read-only ranges keep a shared one), so one
   directory cannot be open both ways at once. `SHARING_ALL` refuses a writable
   range whose backing file has no write permission or more than one hard link.
-- **`store`** writes every range in full as sparse files, refuses an existing
-  directory, and does **not** fsync. Durable publication uses `sync_stored`
-  (fsyncs files, the directory, and its parent), then `rename_stored` (atomic,
-  no-replace, fsyncs both parents). `remove_stored` also syncs the parent.
+- **`store`** writes every range in full as sparse files and `config.json`
+  last, refuses an existing directory, and does **not** fsync. Durable
+  publication uses `sync_stored` (fsyncs files, the directory, and its
+  parent), then `rename_stored` (atomic, no-replace, fsyncs both parents).
+  `sync_stored` fails while a running machine maps any of the files for
+  writing; a `SHARING_NONE` machine does not block it.
+- **`remove_stored`** takes a mode and syncs the parent. `REMOVE_STORED`, the
+  Lua default, removes an empty directory or one that holds only the files its
+  `config.json` names. `REMOVE_FORCED` removes any regular files, which an
+  interrupted store or clone needs: it has no `config.json` yet.
 - **`clone_stored`** reflinks writable files (`clonefile` on macOS APFS,
-  `FICLONE` on Linux btrfs/XFS), hardlinks read-only ones, and falls back to a
-  sparse copy when the filesystem cannot link (`ENOTSUP`, `EXDEV`, `EPERM`). It
-  always works; it is cheap only on copy-on-write filesystems. It hard-links
-  only files without write permission, so a clone still loads with
+  `FICLONE` on Linux btrfs/XFS) and hard-links read-only ones. It falls back
+  to a sparse copy where the filesystem cannot link: on `ENOTSUP` or `EXDEV`
+  for any file, and on `EPERM` or `EMLINK` for a read-only one. Any other
+  refusal fails the clone. It is cheap only on copy-on-write filesystems. It
+  hard-links only files without write permission, so a clone still loads with
   `SHARING_ALL`; a copy hard-linked by hand (`cp -l`) does not.
+- **A directory a machine ran in place** is valid once `destroy` succeeds and
+  durable only after a later `sync_stored`; discard it if the process stops
+  first. A clone taken before that sync is valid only if the filesystem clones
+  changes not yet written to disk. The watchdog's per-input snapshot is such a
+  clone, and its restore checks the root hash.
 - **Snapshots come in two families.** An in-place (`SHARING_ALL`) machine
-  snapshots by closing, cloning its directory, and reopening; this is the CLI's
-  `--revert-mode=stored` and Dave's sling node. The CLI's default
-  `--revert-mode=fork` instead forks a JSON-RPC machine server process, which
-  refuses to fork a machine with shared backing stores, its hash-tree files
-  included (both processes would see the writes). We run the machine
-  in-process and use the clone family only.
+  snapshots by destroying the machine, cloning its directory, and loading
+  again. The CLI's `--revert-mode=stored` keeps one synced backup,
+  `<directory>.revert`, replaced after every accepted input and cloned back
+  over the directory on a rejection or an inspect query. Dave's sling node
+  clones the directory after every accepted input, keeps running on the
+  directory it wrote, and holds the clone as the rollback checkpoint. The
+  CLI's default `--revert-mode=fork` instead forks a JSON-RPC machine server
+  process, which refuses to fork a machine with shared backing stores, its
+  hash-tree files included (both processes would see the writes). We run the
+  machine in-process and use the clone family only.
 
 Measured with v0.21.0 on APFS (Apple M5 Max) with a machine holding a 1 GiB
 NVRAM, 768 MiB of it non-zero:
@@ -230,7 +246,7 @@ answering an inspect query:
 
 ## The guest side
 
-- **The guest–host interface is the same from v0.20 through v0.22.** Yield
+- **The guest–host interface is the same from v0.20 through v0.23.** Yield
   reasons, CMIO buffer addresses, and ioctl numbers match; only the names moved
   to `HTIF_*`. The revert root hash and the per-input cycle budget are
   host-side. libcmt 0.18 bundles its ioctl header, so the guest build needs no
@@ -261,13 +277,18 @@ answering an inspect query:
   ceil_log2(length))` returns a range's Merkle root at the cost of rehashing
   dirty pages only, and `get_proof` ties it to the machine root hash. Any party
   comparing against that root must reproduce the same tree.
+- A stored machine carries its hash tree, and a load reads the root from it.
+  `verify_hash_tree` checks each page's stored hash and dirty mark against
+  memory, not the tree's inner nodes or root. `clear_hash_tree` (a method and a
+  runtime option) discards the stored tree, so the next root is computed from
+  memory; the emulator recommends it for a stored machine from another party.
 
 ## The CLI as a test oracle
 
 The CLI is a script, not a module: it parses the global `arg` and ends in
 `os.exit`, so it cannot be `require`d. Its building blocks can (`cartesi`,
-`cartesi.util`, `cartesi.hash-tree`, `cartesi.jsonrpc`). When tests run the CLI
-as a reference:
+`cartesi.util`, `cartesi.hash-tree`, `cartesi.filesystem`, `cartesi.jsonrpc`).
+When tests run the CLI as a reference:
 
 - `--cmio-advance-state` reads input files `input_file_index_begin` to
   `input_file_index_end`−1 (the end defaults to the begin, so name both) and
@@ -281,10 +302,12 @@ as a reference:
 - Exit codes do not distinguish outcomes (a halt with payload 0 exits 0); load
   the stored machine and read its state instead, cross-checked with
   `--final-hash`.
-- `--assert-rolling-template` runs after `--store`: it requires an
+- `--assert-rolling-template` runs before `--store`: it requires an
   `RX_ACCEPTED` yield whose TX buffer holds the expected outputs Merkle root
-  (by default the empty tree's, which libcmt writes on its first accept) and
-  exits 2 otherwise, leaving the stored image in place.
+  (by default the empty tree's, which libcmt writes on its first accept) and,
+  in a Keccak-256 machine, a pristine microarchitecture state, which a boot
+  that never runs the microarchitecture leaves. A failed check exits 2, and
+  `--store` still writes the image.
 - `--cmio-inspect-state` asserts an `RX_ACCEPTED` yield before the query and
   exits nonzero otherwise; the query's own accept or reject does not set the
   exit code.

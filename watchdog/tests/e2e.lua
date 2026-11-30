@@ -141,9 +141,10 @@ end)
 
 -- ── Bare-metal seams ──────────────────────────────────────────────────────
 
---- The seam guest of sling's `MachineStf` tests (dave@dbcca7d4): it clears
---- fromhost, yields the tohost word in x19, then yields x20 each time it
---- resumes. With imcyclemax = 3 the x19 yield lands on the budget's last cycle.
+--- The seam guest of sling's `MachineStf` tests (`seam_guest`,
+--- dave@v3.0.0-beta.1): it clears fromhost, yields the tohost word in x19,
+--- then yields x20 each time it resumes. With imcyclemax = 3 the x19 yield
+--- lands on the budget's last cycle.
 local SEAM_PROGRAM = string.pack("<I4I4I4I4I4",
     0x400082b7, -- lui t0, 0x40008 (HTIF base)
     0x0002b423, -- sd zero, 8(t0) (fromhost)
@@ -232,9 +233,10 @@ test("executor fails loud on an input the machine does not take", function()
 end)
 
 --- A tohost `word` declaring one byte past the TX buffer, which a guest that
---- bypasses libcmt can yield and `receive_cmio_request` refuses. The CLI
---- aborts reading it, so the step's rule is the oracle: an accept takes the
---- next input, and a reject restores the input's revert root hash.
+--- bypasses libcmt can yield and `receive_cmio_request` clamps to the buffer.
+--- The CLI aborts at an accept that does not declare its 32-byte outputs
+--- root, so the step's rule is the oracle: an accept takes the next input, and
+--- a reject restores the input's revert root hash.
 local function oversized(word)
     return word | ((1 << cartesi.AR_CMIO_TX_BUFFER_LOG2_SIZE) + 1)
 end
@@ -263,7 +265,7 @@ test("executor stops at an exception that declares data past the TX buffer", fun
     local status = executor:advance(input(0, "seam"))
     executor:close()
     eq(status.kind, "exception")
-    eq(status.message, "<unavailable: declared length 2097153>")
+    eq(#status.message, 1 << cartesi.AR_CMIO_TX_BUFFER_LOG2_SIZE)
 end)
 
 -- Execution sets iflags.Y only at a manual yield; only a template presets it
@@ -282,6 +284,19 @@ for _, case in ipairs({
     end)
 end
 
+--- The root hash after the step's delivery of `raw` to the stored machine,
+--- the oracle where the delivered machine cannot run.
+local function delivered_root(dir, raw)
+    local m = cartesi.new()
+    m:load(dir, {}, cartesi.SHARING_NONE)
+    local before = m:get_root_hash()
+    m:send_cmio_response(cartesi.HTIF_YIELD_REASON_ADVANCE_STATE, raw, before)
+    local delivered = m:get_root_hash()
+    m:destroy()
+    assert(delivered ~= before, "the oracle did not deliver the input")
+    return delivered
+end
+
 test("executor delivers an input to a preset halted machine with an accept pending, as the step does", function()
     local dir = bare_machine({ iflags = { H = 1, Y = 1 }, htif = { tohost = manual_yield(RX_ACCEPTED) } })
     local raw = input(0, "seam")
@@ -292,18 +307,24 @@ test("executor delivers an input to a preset halted machine with an accept pendi
     eq(status.kind, "halted")
     eq(status.exit_code, nil)
     -- The CLI ends the epoch at the halt, so the step's delivery is the oracle.
-    local m = cartesi.new()
-    m:load(dir, {}, cartesi.SHARING_NONE)
-    local before = m:get_root_hash()
-    m:send_cmio_response(cartesi.HTIF_YIELD_REASON_ADVANCE_STATE, raw, before)
-    local delivered = m:get_root_hash()
-    m:destroy()
-    assert(delivered ~= before, "the oracle did not deliver the input")
-    eq(hex(machine.root_hash(working)), hex(delivered))
+    eq(hex(machine.root_hash(working)), hex(delivered_root(dir, raw)))
     -- An inspect query cannot run on a halted machine.
     raises("operator", "inspect query 'state' ended at halt", function()
         machine.check_source(dir, { kind = "inspect" })
     end)
+end)
+
+test("executor delivers an input at a saturated cycle counter and stops at the overflow, as the step does", function()
+    -- Delivery cannot renew a budget at 2^64 - 1; only a preset image is there.
+    local dir = bare_machine({ mcycle = cartesi.MCYCLE_MAX, iflags = { Y = 1 },
+        htif = { tohost = manual_yield(RX_ACCEPTED) } })
+    local raw = input(0, "seam")
+    local working = support.tmpdir() .. "/working"
+    local executor = machine.open(dir, working)
+    local status = executor:advance(raw)
+    executor:close()
+    eq(status.kind, "mcycle_overflow")
+    eq(hex(machine.root_hash(working)), hex(delivered_root(dir, raw)))
 end)
 
 -- ── State sources ─────────────────────────────────────────────────────────

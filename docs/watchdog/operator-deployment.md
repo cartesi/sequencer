@@ -62,12 +62,14 @@ image built from [`watchdog/Dockerfile`](../../watchdog/Dockerfile):
 docker pull ghcr.io/cartesi/sequencer-watchdog:vX   # mirror: docker.io/cartesi/sequencer-watchdog:vX
 ```
 
-Its entrypoint is the `sequencer-watchdog` wrapper. The image carries the Lua
-sources, the native modules (lua-curl as `lcurl`, LuaFileSystem as `lfs`), the
-pinned `cartesi-machine` with its `cartesi` Lua module, and `flock`; tests run
-from a checkout, not from the image. Run the sequencer, the watchdog image, and
-the canonical machine image from the same release tag. To see what an image
-holds:
+Its entrypoint is the `sequencer-watchdog` wrapper, which sets
+`OMP_WAIT_POLICY=passive` unless the environment names another: the emulator
+hashes with OpenMP threads, which otherwise spin while idle on Linux. The
+image carries the Lua sources, the native modules (lua-curl as `lcurl`,
+LuaFileSystem as `lfs`), the pinned `cartesi-machine` with its `cartesi` Lua
+module, and `flock`; tests run from a checkout, not from the image. Run the
+sequencer, the watchdog image, and the canonical machine image from the same
+release tag. To see what an image holds:
 
 ```bash
 docker run --rm -e CARTESI_WATCHDOG_PRINT_RELEASE_INFO=1 ghcr.io/cartesi/sequencer-watchdog:vX
@@ -392,7 +394,7 @@ and failure class, as in
 | `<dir>/config.json is not valid JSON` | A crash tore `config.json` right after `init`; wipe the state directory and re-run `init` |
 | `<dir> is not initialized; run init` | `tick` or `replay` on an empty state directory: a missing volume or a changed `CARTESI_WATCHDOG_STATE_DIR` |
 | `<dir>/config.json is not a version 2 watchdog config; wipe the state directory and re-run init` | See [upgrades](#upgrades) |
-| `cannot load stored machine <dir>: expected "archive_version" 8 (got 7)`, or the `expected …` text alone with class `internal` (from a clone in `tick` or `replay`) | A machine stored by a Cartesi Machine release of another minor version; see [upgrades](#upgrades) |
+| `cannot load stored machine <dir>: expected "archive_version" 9 (got 8)`, or the `expected …` text alone with class `internal` (from a clone in `tick` or `replay`) | A machine stored by a Cartesi Machine release of another minor version; see [upgrades](#upgrades) |
 | `the tick cannot run <dir> in place: cannot load stored machine …/work/probe: unable to open backing file '<f>': Permission denied …` from `init` (as root: `backing file '<f>' is read-only and cannot be shared for writing`) | The bootstrap machine's files lack write permission; run `chmod -R u+w <dir>`, or on a read-only filesystem copy it, make the copy writable, and point `CARTESI_WATCHDOG_CM_SNAPSHOT_DIR` at it; then re-run `init` (see [filesystem](#filesystem)) |
 | `cannot load stored machine …/work/working: …` with the same causes, from `tick` | The head checkpoint's files lack write permission (lost after `init`, or kept from a bootstrap machine an older release initialized); run `chmod -R u+w` on the head checkpoint, or wipe the state directory and re-run `init` |
 | `cannot load stored machine <dir>: …` with another message | The emulator's message names the file or field it could not load |

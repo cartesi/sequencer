@@ -5,8 +5,8 @@
 # -----------------------------------------------------------------------------
 FROM riscv64/debian:stable-slim AS extractor
 
-ARG MACHINE_EMULATOR_TOOLS_VERSION=0.18.0
-ARG TOOLS_SHA512="11a48b68545818a5e3b978e8c5339284ea7ac84acc44cc5b16550839c99066aaeec3c4107e043e653597613ebfb24fe0748984888af841341ce5bcb4dd01dae5"
+ARG MACHINE_EMULATOR_TOOLS_VERSION=0.18.1
+ARG TOOLS_SHA512="9d6dcc9c98ed1516a00ccc3afdd1febdb36a130716b96982c043451bdc9cb38b2b3f2c023a88c4d03eb04060fe88dc4a65c77be2294481d433dede43b758fd27"
 
 ADD https://github.com/cartesi/machine-guest-tools/releases/download/v${MACHINE_EMULATOR_TOOLS_VERSION}/machine-guest-tools_riscv64.deb /tmp/tools.deb
 

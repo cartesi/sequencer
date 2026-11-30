@@ -44,9 +44,14 @@ function canonical.advance(machine, l1, from, to_block, working_dir)
         end)
         return { input_count = count, stop = stop }
     end)
-    executor:close()
+    -- Closing raises when the machine cannot save its state; the failure
+    -- that stopped the advance is reported first.
+    local closed, close_err = pcall(executor.close, executor)
     if not ok then
         error(result, 0)
+    end
+    if not closed then
+        error(close_err, 0)
     end
     return result
 end
