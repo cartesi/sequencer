@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 
 mod golden;
+mod hostile;
 
 use std::path::PathBuf;
 

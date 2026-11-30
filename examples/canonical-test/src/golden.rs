@@ -54,7 +54,7 @@ struct GuestVectors {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum PinnedOutput {
+pub(crate) enum PinnedOutput {
     Notice(Bytes),
     Voucher {
         destination: Address,
@@ -128,7 +128,7 @@ impl GuestVectors {
     }
 }
 
-fn pinned_form(output: &Output) -> PinnedOutput {
+pub(crate) fn pinned_form(output: &Output) -> PinnedOutput {
     match output {
         Output::Notice(notice) => PinnedOutput::Notice(notice.payload.clone()),
         Output::Voucher(voucher) => PinnedOutput::Voucher {
