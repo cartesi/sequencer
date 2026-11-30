@@ -79,6 +79,7 @@ setup-devnet-deps:
     forge build --root tests/contracts
 
 setup:
+    git submodule update --init
     just canonical download-deps
     just setup-devnet-deps
     just watchdog-lua-deps

@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Fail when an in-tree copy of a toolchain-pins.env version drifts. Files that
 # can read the pins (workflows, justfiles) do; this checks those that cannot:
-# Cargo.toml, Rust constants, Dockerfile ARG defaults and vendoring provenance.
+# Cargo.toml and Rust constants.
 #
 # `--upstream`, run before each release, also checks the pins that pair with
 # the emulator: the kernel release and the guest tools must be the LINUX_TAG
 # and MACHINE_GUEST_TOOLS_TAG of the emulator's dependencies.lock at
-# CARTESI_MACHINE_VERSION, and the kernel's SHA-512 the one its release
-# publishes. Nothing in-tree can check that pairing, since cartesi/linux tags
-# name the kernel version. Needs curl and the network.
+# CARTESI_MACHINE_VERSION, the kernel's SHA-512 the one its release publishes,
+# and the guest-tools submodule at the commit that tag names. Nothing in-tree
+# can check that pairing, since cartesi/linux tags name the kernel version and
+# a submodule records a commit. Needs curl, git and the network.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -37,13 +38,11 @@ require Cargo.toml "cartesi-rollups-contracts = \"=${ROLLUPS_CONTRACTS_VERSION}\
 require tests/harness/src/paths.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
 
-for dockerfile in examples/canonical-app/Dockerfile watchdog/test-guest/Dockerfile; do
-  require "${dockerfile}" "ARG MACHINE_EMULATOR_TOOLS_VERSION=${MACHINE_GUEST_TOOLS_VERSION}"
-done
-tools_sha="$(grep '^ARG TOOLS_SHA512=' "${root}/examples/canonical-app/Dockerfile")"
-require watchdog/test-guest/Dockerfile "${tools_sha}"
-require sdk/guest/README.md "refs/tags/v${MACHINE_GUEST_TOOLS_VERSION}.tar.gz"
-require sdk/guest/libcmt-sys/Cargo.toml "machine-guest-tools v${MACHINE_GUEST_TOOLS_VERSION}"
+# The image is named by digest, and the binary it holds by content.
+[[ "${BUSYBOX_IMAGE}" =~ @sha256:[0-9a-f]{64}$ ]] \
+  || fail "BUSYBOX_IMAGE must name the image by digest (@sha256:...)"
+[[ "${BUSYBOX_SHA256}" =~ ^[0-9a-f]{64}$ ]] \
+  || fail "BUSYBOX_SHA256 must be 64 lowercase hex characters"
 
 if [[ "${1:-}" == --upstream ]]; then
   lock="$(curl -fsSL "https://raw.githubusercontent.com/cartesi/machine-emulator/${CARTESI_MACHINE_VERSION}/dependencies.lock")"
@@ -53,6 +52,13 @@ if [[ "${1:-}" == --upstream ]]; then
     || fail "CARTESI_LINUX_RELEASE is ${CARTESI_LINUX_RELEASE}; emulator ${CARTESI_MACHINE_VERSION} pairs ${linux_tag:-nothing}"
   [[ "${tools_tag}" == "v${MACHINE_GUEST_TOOLS_VERSION}" ]] \
     || fail "MACHINE_GUEST_TOOLS_VERSION is ${MACHINE_GUEST_TOOLS_VERSION}; emulator ${CARTESI_MACHINE_VERSION} pairs ${tools_tag:-nothing}"
+  # An annotated tag lists its commit on the peeled (^{}) line, after the tag's own.
+  guest_tools=sdk/guest/machine-guest-tools
+  submodule_commit="$(git -C "${root}" ls-files -s "${guest_tools}" | cut -d' ' -f2)"
+  tag_commit="$(git ls-remote https://github.com/cartesi/machine-guest-tools \
+    "refs/tags/v${MACHINE_GUEST_TOOLS_VERSION}" "refs/tags/v${MACHINE_GUEST_TOOLS_VERSION}^{}" | tail -n 1 | cut -f1)"
+  [[ -n "${submodule_commit}" && "${submodule_commit}" == "${tag_commit}" ]] \
+    || fail "${guest_tools} is at ${submodule_commit:-no commit}; v${MACHINE_GUEST_TOOLS_VERSION} is ${tag_commit:-unknown}"
   if ! published="$(curl -fsSL "https://github.com/cartesi/linux/releases/download/${CARTESI_LINUX_RELEASE}/${CARTESI_LINUX_KERNEL_FILENAME}.sha512")"; then
     fail "cannot fetch ${CARTESI_LINUX_KERNEL_FILENAME}.sha512 from cartesi/linux ${CARTESI_LINUX_RELEASE}"
   elif [[ "${published%% *}" != "${CARTESI_LINUX_KERNEL_SHA512}" ]]; then

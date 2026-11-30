@@ -3,11 +3,15 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 cartesi_machine_version := `sed -n 's/^CARTESI_MACHINE_VERSION=v//p' ../../toolchain-pins.env`
 linux_kernel_filename := `grep '^CARTESI_LINUX_KERNEL_FILENAME=' ../../toolchain-pins.env | cut -d= -f2`
 linux_kernel_sha512 := `grep '^CARTESI_LINUX_KERNEL_SHA512=' ../../toolchain-pins.env | cut -d= -f2`
+busybox_sha256 := `grep '^BUSYBOX_SHA256=' ../../toolchain-pins.env | cut -d= -f2`
 
-# The kernel is the canonical image's; `just canonical download-deps` fetches
-# and verifies it.
-kernel_dir := "../../examples/canonical-app/out"
-linux_kernel := kernel_dir / linux_kernel_filename
+# The kernel and busybox are the canonical image's; `just canonical
+# download-deps` fetches and verifies them.
+deps_dir := "../../examples/canonical-app/out"
+linux_kernel := deps_dir / linux_kernel_filename
+busybox := deps_dir / "busybox"
+rootfs_src := "../../sdk/guest/rootfs"
+cartesi_init := "../../sdk/guest/machine-guest-tools/sys-utils/cartesi-init/cartesi-init"
 
 target := "riscv64gc-unknown-linux-musl"
 target_dir := "../../target"
@@ -24,17 +28,18 @@ default:
 
 build-guest:
     mkdir -p {{out_dir}}
-    SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR={{target_dir}} CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package watchdog-test-guest --bins --target {{target}} --release
+    SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR={{target_dir}} CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package watchdog-test-guest --bin watchdog-test-guest --package xhalt --bin xhalt --target {{target}} --release
     cp {{target_dir}}/{{target}}/release/watchdog-test-guest {{dapp_binary}}
     cp {{target_dir}}/{{target}}/release/xhalt {{xhalt_binary}}
 
+# The canonical image's root filesystem, plus a stand-in for the guest-tools
+# `nvram` helper the CLI's init lines call.
 build-rootfs: build-guest
-    SOURCE_DATE_EPOCH={{source_date_epoch}} docker buildx build \
-      --platform linux/riscv64 \
-      --output type=tar,dest={{rootfs_tar}} \
-      --file Dockerfile \
-      .
-    xgenext2fs -f -z -B 4096 -i 4096 -r +4096 -a {{rootfs_tar}} -L rootfs {{rootfs_ext2}}
+    test -s {{busybox}} || { echo "missing {{busybox}}; run 'just canonical download-deps'"; exit 1; }
+    echo "{{busybox_sha256}}  {{busybox}}" | shasum -a 256 -c - >/dev/null
+    python3 {{rootfs_src}}/mkrootfs.py {{rootfs_tar}} --busybox {{busybox}} --cartesi-init {{cartesi_init}} \
+      --xhalt {{xhalt_binary}} --dapp {{dapp_binary}} --bin nvram=nvram.sh
+    xgenext2fs -f -z -B 4096 -i 4096 -r +0 -a {{rootfs_tar}} -L rootfs {{rootfs_ext2}}
 
 # Stores the template at the first accept yield, with an all-zero NVRAM `state`.
 build-image: clean build-rootfs
@@ -44,7 +49,7 @@ build-image: clean build-rootfs
       --assert-version={{cartesi_machine_version}} \
       --ram-length=64Mi \
       --ram-image={{linux_kernel}} \
-      --flash-drive=label:root,data_filename:{{rootfs_ext2}} \
+      --flash-drive=label:root,data_filename:{{rootfs_ext2}},read_only:true \
       --nvram=label:state,length:64Ki,user:dapp \
       --append-init=WORKDIR="/dapp" \
       --append-entrypoint="/dapp/dapp" \

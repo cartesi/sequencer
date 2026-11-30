@@ -4,6 +4,8 @@ cartesi_machine_version := `sed -n 's/^CARTESI_MACHINE_VERSION=v//p' ../../toolc
 linux_release := `grep '^CARTESI_LINUX_RELEASE=' ../../toolchain-pins.env | cut -d= -f2`
 linux_kernel_filename := `grep '^CARTESI_LINUX_KERNEL_FILENAME=' ../../toolchain-pins.env | cut -d= -f2`
 linux_kernel_sha512 := `grep '^CARTESI_LINUX_KERNEL_SHA512=' ../../toolchain-pins.env | cut -d= -f2`
+busybox_image := `grep '^BUSYBOX_IMAGE=' ../../toolchain-pins.env | cut -d= -f2`
+busybox_sha256 := `grep '^BUSYBOX_SHA256=' ../../toolchain-pins.env | cut -d= -f2`
 
 # cross builds the guest with this channel's x86_64-unknown-linux-gnu
 # toolchain (see `cross-toolchain`).
@@ -14,6 +16,11 @@ source_date_epoch := "0"
 # Cache the kernel under its pinned filename so a changed pin misses the cache.
 linux_kernel := out_dir + "/" + linux_kernel_filename
 linux_kernel_url := "https://github.com/cartesi/linux/releases/download/" + linux_release + "/" + linux_kernel_filename
+# The guest images share the rootfs builder and the guest-tools submodule.
+rootfs_src := "../../sdk/guest/rootfs"
+cartesi_init := "../../sdk/guest/machine-guest-tools/sys-utils/cartesi-init/cartesi-init"
+busybox := out_dir + "/busybox"
+xhalt_binary := out_dir + "/xhalt"
 rootfs_tar := out_dir + "/canonical-rootfs.tar"
 rootfs_ext2 := out_dir + "/canonical-rootfs.ext2"
 machine_image := out_dir + "/canonical-machine-image"
@@ -22,8 +29,8 @@ dapp_binary_devnet := out_dir + "/dapp-devnet"
 dapp_binary_sepolia := out_dir + "/dapp-sepolia"
 machine_image_sepolia := out_dir + "/canonical-machine-image-sepolia"
 
-# The kernel is part of the template hash, so it is checked against the
-# in-tree pin, not against a checksum published beside it.
+# The kernel and busybox are part of the template hash, so each is checked
+# against the in-tree pin, not against a checksum published beside it.
 download-deps:
     @mkdir -p {{out_dir}}
     @verify_kernel() { echo "{{linux_kernel_sha512}}  $1" | shasum -a 512 -c - >/dev/null; }; \
@@ -34,6 +41,18 @@ download-deps:
         verify_kernel "$kernel_tmp" \
           || { echo "{{linux_kernel_filename}} does not match CARTESI_LINUX_KERNEL_SHA512" >&2; exit 1; }; \
         mv "$kernel_tmp" "{{linux_kernel}}"; \
+      fi
+    @verify_busybox() { echo "{{busybox_sha256}}  $1" | shasum -a 256 -c - >/dev/null; }; \
+      if [[ ! -s {{busybox}} ]] || ! verify_busybox "{{busybox}}"; then \
+        busybox_tmp="{{busybox}}.tmp"; \
+        rm -rf "{{busybox}}" "$busybox_tmp"; \
+        docker buildx build --quiet --provenance=false --platform linux/riscv64 \
+          --build-arg BUSYBOX_IMAGE={{busybox_image}} --output type=local,dest="$busybox_tmp" \
+          --file {{rootfs_src}}/busybox.Dockerfile {{rootfs_src}} >/dev/null; \
+        verify_busybox "$busybox_tmp/busybox" \
+          || { echo "the image's busybox does not match BUSYBOX_SHA256" >&2; exit 1; }; \
+        mv "$busybox_tmp/busybox" "{{busybox}}"; \
+        rm -rf "$busybox_tmp"; \
       fi
 
 build-dapp: build-dapp-devnet
@@ -48,35 +67,30 @@ cross-toolchain:
 
 build-dapp-devnet: cross-toolchain
     mkdir -p {{out_dir}}
-    SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR=../../target CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package canonical-app --bin canonical-app-devnet --target riscv64gc-unknown-linux-musl --release
+    SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR=../../target CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package canonical-app --bin canonical-app-devnet --package xhalt --bin xhalt --target riscv64gc-unknown-linux-musl --release
     cp ../../target/riscv64gc-unknown-linux-musl/release/canonical-app-devnet {{dapp_binary_devnet}}
     cp {{dapp_binary_devnet}} {{dapp_binary}}
+    cp ../../target/riscv64gc-unknown-linux-musl/release/xhalt {{xhalt_binary}}
 
 build-dapp-sepolia: cross-toolchain
     mkdir -p {{out_dir}}
-    SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR=../../target CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package canonical-app --bin canonical-app-sepolia --target riscv64gc-unknown-linux-musl --release
+    SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR=../../target CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package canonical-app --bin canonical-app-sepolia --package xhalt --bin xhalt --target riscv64gc-unknown-linux-musl --release
     cp ../../target/riscv64gc-unknown-linux-musl/release/canonical-app-sepolia {{dapp_binary_sepolia}}
     cp {{dapp_binary_sepolia}} {{dapp_binary}}
+    cp ../../target/riscv64gc-unknown-linux-musl/release/xhalt {{xhalt_binary}}
 
 build-rootfs: build-rootfs-devnet
 
-build-rootfs-devnet: build-dapp-devnet
-    mkdir -p {{out_dir}}
-    SOURCE_DATE_EPOCH={{source_date_epoch}} docker buildx build \
-      --platform linux/riscv64 \
-      --output type=tar,dest={{rootfs_tar}} \
-      --file Dockerfile \
-      .
-    xgenext2fs -f -z -B 4096 -i 4096 -r +4096 -a {{rootfs_tar}} -L rootfs {{rootfs_ext2}}
+build-rootfs-devnet: build-dapp-devnet (_rootfs dapp_binary_devnet)
 
-build-rootfs-sepolia: build-dapp-sepolia
-    mkdir -p {{out_dir}}
-    SOURCE_DATE_EPOCH={{source_date_epoch}} docker buildx build \
-      --platform linux/riscv64 \
-      --output type=tar,dest={{rootfs_tar}} \
-      --file Dockerfile \
-      .
-    xgenext2fs -f -z -B 4096 -i 4096 -r +4096 -a {{rootfs_tar}} -L rootfs {{rootfs_ext2}}
+build-rootfs-sepolia: build-dapp-sepolia (_rootfs dapp_binary_sepolia)
+
+# The root filesystem holds no distribution: mkrootfs.py lists what it holds.
+# It is mounted read-only, so it carries no free space.
+_rootfs dapp: download-deps
+    python3 {{rootfs_src}}/mkrootfs.py {{rootfs_tar}} --busybox {{busybox}} --cartesi-init {{cartesi_init}} \
+      --xhalt {{xhalt_binary}} --dapp {{dapp}}
+    xgenext2fs -f -z -B 4096 -i 4096 -r +0 -a {{rootfs_tar}} -L rootfs {{rootfs_ext2}}
 
 clean-machine-image:
     rm -rf {{machine_image}}
@@ -93,7 +107,7 @@ build-machine-image: clean-machine-image build-rootfs-devnet
       --assert-version={{cartesi_machine_version}} \
       --ram-length=128Mi \
       --ram-image={{linux_kernel}} \
-      --flash-drive=label:root,data_filename:{{rootfs_ext2}} \
+      --flash-drive=label:root,data_filename:{{rootfs_ext2}},read_only:true \
       --append-init=WORKDIR="/dapp" \
       --append-entrypoint="/dapp/dapp" \
       --assert-rolling-template --final-hash \
@@ -105,7 +119,7 @@ build-machine-image-sepolia: clean-machine-image-sepolia build-rootfs-sepolia
       --assert-version={{cartesi_machine_version}} \
       --ram-length=128Mi \
       --ram-image={{linux_kernel}} \
-      --flash-drive=label:root,data_filename:{{rootfs_ext2}} \
+      --flash-drive=label:root,data_filename:{{rootfs_ext2}},read_only:true \
       --append-init=WORKDIR="/dapp" \
       --append-entrypoint="/dapp/dapp" \
       --assert-rolling-template --final-hash \
@@ -122,5 +136,5 @@ print-build-hashes: build-machine-image
     docker buildx version
     echo
     echo "== artifact hashes =="
-    python3 scripts/sha256_files.py {{dapp_binary_devnet}} {{rootfs_tar}} {{rootfs_ext2}}
+    python3 scripts/sha256_files.py {{dapp_binary_devnet}} {{xhalt_binary}} {{rootfs_tar}} {{rootfs_ext2}}
     cartesi-machine --load={{machine_image}} --initial-hash

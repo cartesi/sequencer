@@ -1,11 +1,11 @@
 // (c) Cartesi and individual authors (see AUTHORS)
 // SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 
-//! Musl build of the guest-tools `xhalt`, whose upstream binary is linked
-//! against glibc and cannot run on the Alpine rootfs. When the entrypoint
-//! exits non-zero, cartesi-init runs `/usr/sbin/xhalt <status>` as root; the
-//! Cartesi kernel turns the `LINUX_REBOOT_CMD_RESTART2` argument into the
-//! machine's halt exit code. Without it the machine halts with code 0.
+//! The guest-tools `xhalt`, built static like the rest of the guest image.
+//! When the entrypoint exits non-zero, cartesi-init runs `/usr/sbin/xhalt
+//! <status>` as root; the Cartesi kernel turns the `LINUX_REBOOT_CMD_RESTART2`
+//! argument into the machine's halt exit code. Without it a crash halts with
+//! code 0, like a clean exit.
 
 #[cfg(target_os = "linux")]
 fn main() {

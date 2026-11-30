@@ -1,0 +1,4 @@
+# The guest is one static binary, so its image needs no loader and no shared
+# libraries (docs/cartesi-machine.md#the-guest-side).
+[target.riscv64gc-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]

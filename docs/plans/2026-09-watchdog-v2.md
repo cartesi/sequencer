@@ -26,9 +26,6 @@ file keeps the remaining work.
   (`from_dump`, then replay), and one that recovers it from an extracted
   range, each followed by a watchdog comparison. The wallet's sorted SSZ file
   cannot catch a layout that depends on history.
-- **Guest exit codes.** The canonical image lacks a musl `xhalt`, so a
-  panicking canonical application halts with payload 0 and the watchdog reports
-  exit code 0. The test guest's `xhalt` can be shared.
 - **trolley exceptions.** Add an exception call to `sdk/guest/trolley`; the
   test guest raises its exception through `libcmt-sys` meanwhile.
 
