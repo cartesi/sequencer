@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # Emit release-manifest.json: ties sequencer, watchdog, CM images, and toolchain pins.
+# `--template-hashes FILE` takes `<chain>=0x<hash>` lines and records each
+# canonical image's template hash, the value its application deploys with.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 pins="${root}/toolchain-pins.env"
 
 usage() {
-  echo "usage: $0 --tag TAG [--git-sha SHA] [--output PATH]" >&2
+  echo "usage: $0 --tag TAG [--git-sha SHA] [--template-hashes FILE] [--output PATH]" >&2
   exit 1
 }
 
 tag=""
 git_sha=""
+template_hashes=""
 output=""
 
 while [[ $# -gt 0 ]]; do
@@ -22,6 +25,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --git-sha)
       git_sha="${2:-}"
+      shift 2
+      ;;
+    --template-hashes)
+      template_hashes="${2:-}"
       shift 2
       ;;
     --output)
@@ -69,11 +76,19 @@ EOF
 )"
 
 emit_manifest() {
-  python3 - "${tag}" "${git_sha}" "${artifacts_json}" <<'PY'
-import json, os, sys
+  python3 - "${tag}" "${git_sha}" "${artifacts_json}" "${template_hashes}" <<'PY'
+import json, os, re, sys
 
-tag, git_sha, artifacts_json = sys.argv[1], sys.argv[2], sys.argv[3]
+tag, git_sha, artifacts_json, template_hashes = sys.argv[1:5]
 artifacts = json.loads(artifacts_json)
+if template_hashes:
+    hashes = dict(line.split("=", 1) for line in open(template_hashes).read().split())
+    for artifact in artifacts:
+        if artifact["kind"] == "cm_image":
+            template_hash = hashes[artifact["chain"]]
+            if not re.fullmatch(r"0x[0-9a-f]{64}", template_hash):
+                sys.exit(f"{artifact['chain']}: not a template hash: {template_hash}")
+            artifact["template_hash"] = template_hash
 
 manifest = {
     "release_tag": tag,
@@ -83,6 +98,12 @@ manifest = {
         "rust": os.environ["RUST_TOOLCHAIN"],
         "xgenext2fs": os.environ["XGENEXT2FS_VERSION"],
         "cartesi_machine": os.environ["CARTESI_MACHINE_VERSION"],
+        "machine_guest_tools": os.environ["MACHINE_GUEST_TOOLS_VERSION"],
+        "busybox": {
+            "image": os.environ["BUSYBOX_IMAGE"],
+            "sha256": os.environ["BUSYBOX_SHA256"],
+        },
+        "cross": os.environ["CROSS_VERSION"],
         "linux_kernel": {
             "release": os.environ["CARTESI_LINUX_RELEASE"],
             "filename": os.environ["CARTESI_LINUX_KERNEL_FILENAME"],
