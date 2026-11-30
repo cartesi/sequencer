@@ -282,6 +282,10 @@ answering an inspect query:
   memory, not the tree's inner nodes or root. `clear_hash_tree` (a method and a
   runtime option) discards the stored tree, so the next root is computed from
   memory; the emulator recommends it for a stored machine from another party.
+  A machine loaded in place stores the rebuilt tree. Rebuilding costs about
+  5 CPU-seconds per GiB of non-zero memory, spread over the host's cores, and
+  0.4 s for the wallet image; `verify_hash_tree` takes twice that on one
+  thread (v0.23.0, Apple M5 Max).
 
 ## The CLI as a test oracle
 

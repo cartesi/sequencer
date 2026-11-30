@@ -13,6 +13,11 @@ local machine = {}
 --- words are incident evidence.
 local RUNTIME = { console = { output_destination = "to_stderr" } }
 
+--- A load takes the stored hash tree's word for the root. This one discards
+--- the tree, so the root is computed from the machine's contents
+--- (docs/cartesi-machine.md#hashing).
+local REBUILD = { console = RUNTIME.console, clear_hash_tree = true }
+
 function machine.new(cartesi)
     cartesi = cartesi or require("cartesi")
 
@@ -111,9 +116,9 @@ function machine.new(cartesi)
         end
     end
 
-    local function load(dir, sharing)
+    local function load(dir, sharing, runtime)
         local m = cartesi.new()
-        local ok, err = pcall(m.load, m, dir, RUNTIME, sharing)
+        local ok, err = pcall(m.load, m, dir, runtime or RUNTIME, sharing)
         if not ok then
             errors.operator("cannot load stored machine %s: %s", dir, tostring(err))
         end
@@ -139,15 +144,7 @@ function machine.new(cartesi)
         m:rename_stored(from_dir, to_dir)
     end
 
-    function api.verify(dir)
-        local m = load(dir, SHARING_NONE)
-        local ok, valid = pcall(m.verify_hash_tree, m)
-        m:destroy()
-        if not ok or not valid then
-            errors.operator("stored machine %s fails hash-tree verification", dir)
-        end
-    end
-
+    --- The root hash a stored machine's hash tree holds.
     function api.root_hash(dir)
         local m = load(dir, SHARING_NONE)
         local root = m:get_root_hash()
@@ -251,14 +248,18 @@ function machine.new(cartesi)
     local Executor = {}
     Executor.__index = Executor
 
-    function api.open(head_dir, working_dir)
+    --- An `external` head is one the watchdog did not publish: the clone's
+    --- hash tree is rebuilt in place, as sling rebuilds its template's, and
+    --- `executor.root` is the root of its contents.
+    function api.open(head_dir, working_dir, external)
         api.clone(head_dir, working_dir)
-        local m = load(working_dir, SHARING_ALL)
+        local m = load(working_dir, SHARING_ALL, external and REBUILD or RUNTIME)
         require_accepted(m, head_dir)
         return setmetatable({
             m = m,
             working = working_dir,
             snapshot = working_dir .. ".revert",
+            root = external and m:get_root_hash() or nil,
         }, Executor)
     end
 

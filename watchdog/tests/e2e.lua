@@ -13,6 +13,7 @@ package.cpath = (os.getenv("CARTESI_WATCHDOG_LUA_DEPS") or ".deps/lua") .. "/?.s
 
 local abi = require("watchdog.abi")
 local bootstrap = require("watchdog.bootstrap")
+local canonical = require("watchdog.canonical")
 local cartesi = require("cartesi")
 local config = require("watchdog.config")
 local incident = require("watchdog.incident")
@@ -348,12 +349,20 @@ test("an unknown range label is an operator error", function()
     end)
 end)
 
-test("a stored machine with stale hash sidecars fails verification", function()
+test("an external start with stale hash sidecars is refused", function()
     local image = require_image(WALLET_IMAGE)
     local dir = support.tmpdir()
     local copy = dir .. "/machine"
     machine.clone(image, copy)
-    machine.verify(copy)
+    --- The root of the copy's contents, as `init` and `replay` rebuild it.
+    local function rebuilt_root(name)
+        local executor = machine.open(copy, dir .. "/" .. name, true)
+        executor:close()
+        -- The rebuilt tree is stored: a plain load reads the same root.
+        eq(hex(machine.root_hash(dir .. "/" .. name)), hex(executor.root))
+        return executor.root
+    end
+    canonical.check_start(machine, { dir = copy }, rebuilt_root("intact"))
     -- Replace the clone's RAM file to preserve the source even if storage
     -- sharing changes. Leave all cached hash files untouched.
     local path = copy .. "/0000000080000000-8000000.bin"
@@ -370,7 +379,11 @@ test("a stored machine with stale hash sidecars fails verification", function()
     output:close()
     assert(os.rename(path .. ".tmp", path))
     eq(hex(machine.root_hash(copy)), hex(machine.root_hash(image)), "cached root alone misses corruption")
-    raises("operator", "hash-tree verification", function() machine.verify(copy) end)
+    local root = rebuilt_root("damaged")
+    assert(root ~= machine.root_hash(image), "the rebuilt root follows the contents")
+    raises("operator", "hash-tree verification", function()
+        canonical.check_start(machine, { dir = copy }, root)
+    end)
     support.remove_tree(dir)
 end)
 

@@ -38,15 +38,19 @@ end
 
 -- ── abi ───────────────────────────────────────────────────────────────────
 
-test("trusted checkpoints reject corrupt hash trees at genesis and after inputs", function()
+test("an external start must hash to the root it stores, at genesis and after inputs", function()
     local canonical = require("watchdog.canonical")
+    local machine = support.fake_machine()
     for _, count in ipairs({ 0, 1 }) do
-        local machine = support.fake_machine({ corrupt_tree = true })
+        local start = canonical.trusted_start({
+            require_safe_head = function() end,
+            input_count_at = function() return count end,
+            template_hash = function() return machine.root_hash() end,
+        }, "/snapshot", 0)
+        eq(start.template ~= nil, count == 0)
+        canonical.check_start(machine, start, machine.root_hash())
         raises("operator", "hash-tree verification", function()
-            canonical.trusted_start(machine, {
-                require_safe_head = function() end,
-                input_count_at = function() return count end,
-            }, "/snapshot", 0)
+            canonical.check_start(machine, start, string.rep("\0", 32))
         end)
     end
 end)
@@ -835,6 +839,15 @@ test("bootstrap requires the template when no input precedes the block", functio
         bootstrap_with(store, {}, {}, { root_hash = string.rep("\1", 32) })
     end)
     eq(store:exists("config.json"), false)
+end)
+
+test("bootstrap refuses a machine whose contents do not hash to its stored root", function()
+    local store = store_mod.open(support.tmpdir(), json)
+    raises("operator", "hash-tree verification", function()
+        bootstrap_with(store, {}, { { block = 3 } }, { corrupt_tree = true })
+    end)
+    eq(store:exists("config.json"), false)
+    eq(#store:checkpoints(), 0)
 end)
 
 test("bootstrap refuses a machine the tick cannot run in place", function()
