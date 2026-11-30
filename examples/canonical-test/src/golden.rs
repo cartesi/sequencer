@@ -4,7 +4,8 @@
 //! Golden guest cases from `tests/fixtures/consensus_vectors_v1.json`: pinned
 //! payloads go into the built image unchanged (nothing is signed or encoded here)
 //! and its raw outputs must equal the pinned bytes; a mismatch is a finding.
-//! Reports are diagnostics, not consensus, and are not compared.
+//! Reports are diagnostics, not consensus, and are not compared. Deposits come
+//! from the image's own portal, which is deployment configuration.
 
 use std::collections::BTreeMap;
 
@@ -12,7 +13,7 @@ use rollups_types::alloy_primitives::{Address, Bytes, U256};
 use serde::Deserialize;
 use testsi::{InputBuilder, Output, TestResult};
 
-use crate::{TEST_CHAIN_ID, TEST_DAPP_ADDRESS, devnet_machine};
+use crate::{TEST_CHAIN_ID, TEST_DAPP_ADDRESS, WalletConfig, devnet_machine};
 
 const CONSENSUS_VECTORS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -84,10 +85,25 @@ impl GuestVectors {
             .unwrap_or_else(|| panic!("no golden scenario {name}"))
     }
 
-    fn input(&self, step: &Step) -> InputBuilder {
+    /// The step's input as pinned, sender included.
+    fn pinned_input(&self, step: &Step) -> InputBuilder {
         InputBuilder::from_address(self.senders[&step.from])
             .at_block(step.block)
             .with_payload(&self.payloads[&step.payload])
+    }
+
+    /// The step's input for the machine under test. The portal a guest
+    /// trusts moves with every rollups-contracts release, so the `portal`
+    /// role sends from the image's configured one; no pinned payload or
+    /// output holds its address.
+    fn input(&self, step: &Step) -> InputBuilder {
+        if step.from == "portal" {
+            InputBuilder::from_address(WalletConfig::devnet().erc20_portal_address)
+                .at_block(step.block)
+                .with_payload(&self.payloads[&step.payload])
+        } else {
+            self.pinned_input(step)
+        }
     }
 
     /// Replays `name` on a fresh machine and compares every step's outputs.
@@ -135,7 +151,7 @@ pub fn golden_deposit_emits_the_pinned_notice() -> TestResult {
     let first = &guest.scenario("deposit").steps[0];
     assert_eq!(
         guest
-            .input(first)
+            .pinned_input(first)
             .encode(TEST_CHAIN_ID as usize, U256::ZERO, TEST_DAPP_ADDRESS),
         guest.first_input_envelope.as_ref()
     );
