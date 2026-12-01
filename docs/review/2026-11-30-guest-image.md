@@ -15,12 +15,12 @@ hash, and why the image is built this way, is in
 
 - Hashes: `just canonical-build-machine-image`,
   `just canonical-build-machine-image-sepolia` and the test guest's
-  `build-image` at `f8ff88a`, each printing its hash; cartesi-machine 0.23.0,
+  `build-image` at `8fab005f`, each printing its hash; cartesi-machine 0.23.0,
   kernel `6.18.56-ctsi-1`, cross 0.2.5, xgenext2fs 1.5.6, on macOS arm64.
 - Reproduction: a fresh clone at another path, with no `target/` and no build
   outputs, gave the same three hashes and the same SHA-256 for the rootfs tar,
   the ext2 image, both dapps and `xhalt`.
-- Behavior: [`tests/fixtures/consensus_vectors_v1.json`](https://github.com/cartesi/sequencer/blob/0713b8dfb90728e4949aed11866ba0330a7a7105/tests/fixtures/consensus_vectors_v1.json)
+- Behavior: [`tests/fixtures/consensus_vectors_v1.json`](https://github.com/cartesi/sequencer/blob/8fab005f54f09f3bc83b2fb402bf83a89cd845a3/tests/fixtures/consensus_vectors_v1.json)
   is byte-identical, and `just canonical-test-guest` checks it in the built
   image (17 cases, 5 golden, 1 of hostile inputs against the native scheduler).
   The devnet and watchdog e2e suites pass on these images.
