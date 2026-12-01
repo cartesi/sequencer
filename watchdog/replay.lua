@@ -25,6 +25,10 @@ function replay.run(cfg, deps, args)
     end
     local from = canonical.trusted_start(l1, args.from_dir, args.from_block)
     local ok, advanced = pcall(canonical.advance, machine, l1, from, args.to_block, args.out_dir)
+    if ok and advanced.close_error then
+        -- The output directory is replay's product.
+        ok, advanced = false, advanced.close_error
+    end
     if not ok then
         -- Leave nothing half-built behind for a retry to trip over.
         store.remove_tree(args.out_dir)

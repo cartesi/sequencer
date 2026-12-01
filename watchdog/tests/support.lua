@@ -228,7 +228,11 @@ function support.fake_machine(script)
                 end
                 return status
             end,
-            close = function() end,
+            close = function()
+                if script.close_error then
+                    error(script.close_error, 0)
+                end
+            end,
         }
     end
     function fake.state_bytes(dir)

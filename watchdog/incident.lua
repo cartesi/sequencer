@@ -145,6 +145,10 @@ function incident.collect(store, event, evidence)
     end
     if evidence.machine then
         keep("canonical_machine", function()
+            -- A machine that failed to close is not evidence to publish.
+            if evidence.machine_error then
+                error(evidence.machine_error, 0)
+            end
             evidence.publish(evidence.machine, store:path("incident", "canonical"))
             return "incident/canonical"
         end)
