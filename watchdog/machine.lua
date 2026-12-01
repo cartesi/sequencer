@@ -289,9 +289,9 @@ function machine.new(cartesi)
         return st
     end
 
-    --- Reading the root first completes the stored hash tree. A tree stored
-    --- with pages still marked dirty rehashes them on the next load, so its
-    --- root would follow damage to those pages instead of exposing it.
+    --- Reading the root first hashes the pages the last input wrote. A
+    --- stored tree rehashes the pages it marks dirty on the next load, so its
+    --- root follows damage to them; this leaves only the write TLB's dirty.
     function Executor:close()
         self.m:get_root_hash()
         self.m:destroy()

@@ -58,13 +58,14 @@ template hash. Every later load is of a head the watchdog published from such
 a machine, and trusts its tree.
 
 The stored root catches damage only in pages the stored tree had hashed: a
-page it marks dirty is rehashed on load, so the root follows the damage
-([hashing](../cartesi-machine.md#hashing)). The watchdog reads the root before
-it closes a machine, so the heads and replay outputs it writes store a
-complete tree and a damaged copy of one starts nothing. A checkpoint from
-another source is covered up to the pages its tree had hashed. Either way this
-checks storage consistency, not canonical provenance: a non-genesis checkpoint
-still needs independently trusted provenance.
+page it marks dirty is rehashed on load, so the root follows the damage, and
+no stored tree is complete ([hashing](../cartesi-machine.md#hashing)). The
+watchdog reads the root before it closes a machine, which leaves the heads and
+replay outputs it writes with only the write TLB's pages unhashed, two in the
+test guest. So the check catches most storage damage, not all of it, and it
+never checks canonical provenance: a non-genesis checkpoint still needs
+independently trusted provenance. The watchdog keeps no root apart from the
+checkpoint, since a damaged start it misses surfaces as a latched divergence.
 
 The watchdog drives the machine in-process through the `cartesi` Lua module,
 with the rollup host semantics of Dave's sling node and the CLI's epoch driver

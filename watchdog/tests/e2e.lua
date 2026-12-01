@@ -388,8 +388,9 @@ test("an external start with stale hash sidecars is refused", function()
 end)
 
 test("a checkpoint the executor wrote is refused when its last input's bytes are damaged", function()
-    -- The last input's pages are the ones a stored tree would still mark
-    -- dirty, and a dirty page is rehashed on load: damage there would pass.
+    -- Without the executor's root read before closing, the stored tree
+    -- would mark the last input's pages dirty, and a dirty page is rehashed
+    -- on load: damage to the guest's state would pass.
     local image = require_image(GUEST_IMAGE)
     local _, _, checkpoint = execute(image, { "hello", "abc", "world!" })
     local dir = support.tmpdir()
