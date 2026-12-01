@@ -298,6 +298,10 @@ answering an inspect query:
   dirty pages only, and `get_proof` ties it to the machine root hash. Any party
   comparing against that root must reproduce the same tree.
 - A stored machine carries its hash tree, and a load reads the root from it.
+  The tree is updated lazily: a machine stored without a root read keeps the
+  pages written since the last one marked dirty, and a load rehashes them from
+  whatever they hold. Its root is a recorded value only for a machine whose
+  root was read just before it was stored, as `--final-hash` does for an image.
   `verify_hash_tree` checks each page's stored hash and dirty mark against
   memory, not the tree's inner nodes or root. `clear_hash_tree` (a method and a
   runtime option) discards the stored tree, so the next root is computed from

@@ -53,9 +53,16 @@ A stored machine carries its hash tree, and a load takes the tree's word for
 the root ([hashing](../cartesi-machine.md#hashing)). `init` and `replay` are
 the only commands that load a machine from outside the state directory, so
 they open its clone with the tree rebuilt from the machine's contents. The
-rebuilt root must be the one the machine stored, so a damaged copy starts
-nothing, and at genesis the on-chain template hash. Every later load is of a
-head the watchdog published from such a machine, and trusts its tree. This
+rebuilt root must be the one the machine stored, and at genesis the on-chain
+template hash. Every later load is of a head the watchdog published from such
+a machine, and trusts its tree.
+
+The stored root catches damage only in pages the stored tree had hashed: a
+page it marks dirty is rehashed on load, so the root follows the damage
+([hashing](../cartesi-machine.md#hashing)). The watchdog reads the root before
+it closes a machine, so the heads and replay outputs it writes store a
+complete tree and a damaged copy of one starts nothing. A checkpoint from
+another source is covered up to the pages its tree had hashed. Either way this
 checks storage consistency, not canonical provenance: a non-genesis checkpoint
 still needs independently trusted provenance.
 
