@@ -15,7 +15,7 @@ hash, and why the image is built this way, is in
 
 - Hashes: `just canonical-build-machine-image`,
   `just canonical-build-machine-image-sepolia` and the test guest's
-  `build-image` at `f8ff88a`, each printing its hash; cartesi-machine 0.23.0,
+  `build-image` at `8fab005f`, each printing its hash; cartesi-machine 0.23.0,
   kernel `6.18.56-ctsi-1`, cross 0.2.5, xgenext2fs 1.5.6, on macOS arm64.
 - Reproduction: a fresh clone at another path, with no `target/` and no build
   outputs, gave the same three hashes and the same SHA-256 for the rootfs tar,
