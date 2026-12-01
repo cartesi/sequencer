@@ -289,7 +289,11 @@ function machine.new(cartesi)
         return st
     end
 
+    --- Reading the root first completes the stored hash tree. A tree stored
+    --- with pages still marked dirty rehashes them on the next load, so its
+    --- root would follow damage to those pages instead of exposing it.
     function Executor:close()
+        self.m:get_root_hash()
         self.m:destroy()
     end
 

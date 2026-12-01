@@ -387,6 +387,33 @@ test("an external start with stale hash sidecars is refused", function()
     support.remove_tree(dir)
 end)
 
+test("a checkpoint the executor wrote is refused when its last input's bytes are damaged", function()
+    -- The last input's pages are the ones a stored tree would still mark
+    -- dirty, and a dirty page is rehashed on load: damage there would pass.
+    local image = require_image(GUEST_IMAGE)
+    local _, _, checkpoint = execute(image, { "hello", "abc", "world!" })
+    local dir = support.tmpdir()
+    local copy = dir .. "/machine"
+    machine.clone(checkpoint, copy)
+    local m = cartesi.new()
+    m:load(copy, {}, cartesi.SHARING_NONE)
+    local nvram = m:get_initial_config().nvram[1]
+    m:destroy()
+    -- Byte 20 of the guest's state holds the last accepted payload.
+    local file = assert(io.open(string.format("%s/%016x-%x.bin", copy, nvram.start, nvram.length), "r+b"))
+    file:seek("set", 20)
+    local byte = file:read(1):byte()
+    file:seek("set", 20)
+    file:write(string.char(byte ~ 1))
+    file:close()
+    local executor = machine.open(copy, dir .. "/damaged", true)
+    executor:close()
+    raises("operator", "hash-tree verification", function()
+        canonical.check_start(machine, { dir = copy }, executor.root)
+    end)
+    support.remove_tree(dir)
+end)
+
 test("the canonical wallet image answers the inspect query with its golden genesis state", function()
     local image = require_image(WALLET_IMAGE)
     local golden = abi.bytes_from_hex(support.read("tests/fixtures/wallet_snapshot_empty.hex"):gsub("%s", ""))

@@ -27,9 +27,9 @@ function canonical.trusted_start(l1, dir, block)
 end
 
 --- Fail unless `root`, the root of an external start's contents, is the one
---- its hash tree stores, so a damaged copy starts nothing, and is the
---- template's when it must be, so an image from other source or another
---- network cannot start a canonical history.
+--- its hash tree stores, so a copy damaged since its tree was completed
+--- starts nothing, and is the template's when it must be, so an image from
+--- other source or another network cannot start a canonical history.
 function canonical.check_start(machine, start, root)
     if root ~= machine.root_hash(start.dir) then
         errors.operator("stored machine %s fails hash-tree verification: its contents do not hash to the root "
