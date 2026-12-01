@@ -71,6 +71,20 @@ test("canonical advance reports the failure that stopped it before a failed clos
     -- A machine that cannot save its state must not be published.
     l1.inputs = function() return 0 end
     raises("internal", "close failed", advance)
+    -- A fixed point already reached is returned, with the close failure.
+    machine.open = function()
+        return {
+            advance = function() return { kind = "halted", exit_code = 7 } end,
+            close = function() error("close failed", 0) end,
+        }
+    end
+    l1.inputs = function(_, _, _, first_index, on_input)
+        on_input({ raw = "", index = first_index, block_number = 1 })
+        return first_index, true
+    end
+    local advanced = advance()
+    eq(advanced.stop.status.kind, "halted")
+    eq(advanced.close_error, "close failed")
 end)
 
 test("abi decodes an InputAdded log and keeps the raw envelope", function()
@@ -719,6 +733,31 @@ test("tick latches a dead canonical machine at the input that stopped it", funct
     eq(marker.stop.status, "halted")
     eq(marker.stop.input_index, 1)
     eq(marker.stop.input_block, 12)
+end)
+
+test("tick latches a dead canonical machine whose close fails, without its machine as evidence", function()
+    local store = support.state_dir(json, 11, 1, "a")
+    local outcome = tick_with(store, payloads("a", "b", "c"), { block = 13, sha256 = "abc" }, {
+        statuses = { { kind = "halted", exit_code = 7 } },
+        close_error = "close failed",
+    })
+    eq(outcome.kind, "diverged")
+    eq(incident.marker(store).kind, "canonical_machine_dead")
+    eq(incident.marker(store).stop.input_index, 1)
+    local index = incident.collect(store, outcome.incident, outcome.evidence)
+    eq(index.canonical_machine, nil)
+    eq(index.canonical_machine_missing, "internal: close failed")
+    eq(support.exists(store:path("incident", "canonical")), false)
+    eq(store:head().block, 11)
+end)
+
+test("tick fails without publishing when closing an advanced machine fails", function()
+    local store = support.state_dir(json, 11, 1, "a")
+    raises("internal", "close failed", function()
+        tick_with(store, payloads("a", "b", "c"), { block = 13, sha256 = "abc" }, { close_error = "close failed" })
+    end)
+    eq(incident.marker(store), nil)
+    eq(store:head().block, 11)
 end)
 
 test("tick continues past a rejected input", function()

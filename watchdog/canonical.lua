@@ -45,6 +45,8 @@ end
 --- `working_dir`. Returns the input count through `to_block`, or, when the
 --- machine reaches a fixed point, `stop` = { status, input_index,
 --- input_block } for the input that stopped it; nothing after it can run.
+--- A stop comes with `close_error` when the machine could not be closed:
+--- `working_dir` is then not a machine to keep.
 function canonical.advance(machine, l1, from, to_block, working_dir)
     l1:require_safe_head(to_block)
     local executor = machine.open(from.dir, working_dir, from.external)
@@ -63,13 +65,17 @@ function canonical.advance(machine, l1, from, to_block, working_dir)
         return { input_count = count, stop = stop }
     end)
     -- Closing raises when the machine cannot save its state; the failure
-    -- that stopped the advance is reported first.
+    -- that stopped the advance is reported first. A stop is a fact about the
+    -- canonical machine that a failed close does not undo, so it is returned.
     local closed, close_err = pcall(executor.close, executor)
     if not ok then
         error(result, 0)
     end
     if not closed then
-        error(close_err, 0)
+        if not result.stop then
+            error(close_err, 0)
+        end
+        result.close_error = close_err
     end
     return result
 end
