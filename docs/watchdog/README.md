@@ -49,12 +49,23 @@ retry: a failed tick's retry is the next scheduled one.
 
 ### Canonical execution
 
-External starting checkpoints used by `init` and `replay` pass the pinned
-emulator's diagnostic `verify_hash_tree` check before trust checks. It checks
-the loaded machine state against its stored hash tree; the real-machine
-regression covers modified RAM with unchanged hash sidecars, which a cached
-root read misses. This checks storage consistency, not canonical provenance:
-a non-genesis checkpoint still needs independently trusted provenance.
+A stored machine carries its hash tree, and a load takes the tree's word for
+the root ([hashing](../cartesi-machine.md#hashing)). `init` and `replay` are
+the only commands that load a machine from outside the state directory, so
+they open its clone with the tree rebuilt from the machine's contents. The
+rebuilt root must be the one the machine stored, and at genesis the on-chain
+template hash. Every later load is of a head the watchdog published from such
+a machine, and trusts its tree.
+
+The stored root catches damage only in pages the stored tree had hashed: a
+page it marks dirty is rehashed on load, so the root follows the damage, and
+no stored tree is complete ([hashing](../cartesi-machine.md#hashing)). The
+watchdog reads the root before it closes a machine, which leaves the heads and
+replay outputs it writes with only the write TLB's pages unhashed, two in the
+test guest. So the check catches most storage damage, not all of it, and it
+never checks canonical provenance: a non-genesis checkpoint still needs
+independently trusted provenance. The watchdog keeps no root apart from the
+checkpoint, since a damaged start it misses surfaces as a latched divergence.
 
 The watchdog drives the machine in-process through the `cartesi` Lua module,
 with the rollup host semantics of Dave's sling node and the CLI's epoch driver
@@ -330,10 +341,10 @@ Successful `init` or an idle tick is not evidence of a comparison.
   watchdog advances only a machine at an `RX_ACCEPTED` yield and asserts that
   each input was taken. Running the CLI per tick would add process management
   and a full machine store per tick, so the watchdog runs the CLI's per-input
-  loop with no hash builder, using its stored-mode snapshot and revert without
-  its two per-input fsyncs: `work/` is scratch, reset every tick, and only a
-  published head is made durable, as sling syncs only a batch's final
-  boundary. It tests against the CLI, and against the step's rule where the
+  loop with no hash builder, snapshotting and reverting by clone as its stored
+  mode does, without that mode's syncs: `work/` is scratch, reset every tick,
+  and only a published head is made durable, as sling syncs only a batch's
+  final boundary. It tests against the CLI, and against the step's rule where the
   CLI aborts or departs from it.
 - **Grounded on sling, with deliberate differences.** Where the watchdog
   departs from Dave's sling node
@@ -351,9 +362,8 @@ Successful `init` or an idle tick is not evidence of a comparison.
     ordinary ticks do not repeat bootstrap verification or compare a recorded
     root. A damaged head surfaces as a latched divergence, which the runbook's
     replay from an independently trusted checkpoint attributes to the watchdog.
-    External `init` and `replay` checkpoints use `verify_hash_tree` as described
-    above. The emulator documents this diagnostic for internal tests; its
-    stale-sidecar behavior is pinned by our real-machine regression.
+    An external `init` or `replay` checkpoint has its hash tree rebuilt once,
+    as sling rebuilds its template's before publishing it (above).
   - *An advance the machine does not take.* The references carry on from it
     as an unchanged accept, where the watchdog fails loud (above); the
     InputBox cap keeps every chain input deliverable.
@@ -370,8 +380,6 @@ Successful `init` or an idle tick is not evidence of a comparison.
     margin, not a bound, as sling says of its own.
   - *Inspect.* Sling has no inspect path. The `inspect` source follows the
     CLI's `--cmio-inspect-state`.
-  - *An epoch past 2^24 inputs.* The watchdog, like the sequencer, executes
-    the tail the chain never feeds.
 - **Flat SHA-256 digests.** The comparison is an equality check between two
   parties we operate, for states expected to reach several GiB. SHA-256 is the
   cheapest on the sequencer and couples to nothing. A machine Merkle root

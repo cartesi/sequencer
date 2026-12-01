@@ -13,6 +13,7 @@ package.cpath = (os.getenv("CARTESI_WATCHDOG_LUA_DEPS") or ".deps/lua") .. "/?.s
 
 local abi = require("watchdog.abi")
 local bootstrap = require("watchdog.bootstrap")
+local canonical = require("watchdog.canonical")
 local cartesi = require("cartesi")
 local config = require("watchdog.config")
 local incident = require("watchdog.incident")
@@ -142,9 +143,10 @@ end)
 
 -- ── Bare-metal seams ──────────────────────────────────────────────────────
 
---- The seam guest of sling's `MachineStf` tests (dave@dbcca7d4): it clears
---- fromhost, yields the tohost word in x19, then yields x20 each time it
---- resumes. With imcyclemax = 3 the x19 yield lands on the budget's last cycle.
+--- The seam guest of sling's `MachineStf` tests (`seam_guest`,
+--- dave@v3.0.0-beta.1): it clears fromhost, yields the tohost word in x19,
+--- then yields x20 each time it resumes. With imcyclemax = 3 the x19 yield
+--- lands on the budget's last cycle.
 local SEAM_PROGRAM = string.pack("<I4I4I4I4I4",
     0x400082b7, -- lui t0, 0x40008 (HTIF base)
     0x0002b423, -- sd zero, 8(t0) (fromhost)
@@ -233,9 +235,10 @@ test("executor fails loud on an input the machine does not take", function()
 end)
 
 --- A tohost `word` declaring one byte past the TX buffer, which a guest that
---- bypasses libcmt can yield and `receive_cmio_request` refuses. The CLI
---- aborts reading it, so the step's rule is the oracle: an accept takes the
---- next input, and a reject restores the input's revert root hash.
+--- bypasses libcmt can yield and `receive_cmio_request` clamps to the buffer.
+--- The CLI aborts at an accept that does not declare its 32-byte outputs
+--- root, so the step's rule is the oracle: an accept takes the next input, and
+--- a reject restores the input's revert root hash.
 local function oversized(word)
     return word | ((1 << cartesi.AR_CMIO_TX_BUFFER_LOG2_SIZE) + 1)
 end
@@ -264,7 +267,7 @@ test("executor stops at an exception that declares data past the TX buffer", fun
     local status = executor:advance(input(0, "seam"))
     executor:close()
     eq(status.kind, "exception")
-    eq(status.message, "<unavailable: declared length 2097153>")
+    eq(#status.message, 1 << cartesi.AR_CMIO_TX_BUFFER_LOG2_SIZE)
 end)
 
 -- Execution sets iflags.Y only at a manual yield; only a template presets it
@@ -283,6 +286,19 @@ for _, case in ipairs({
     end)
 end
 
+--- The root hash after the step's delivery of `raw` to the stored machine,
+--- the oracle where the delivered machine cannot run.
+local function delivered_root(dir, raw)
+    local m = cartesi.new()
+    m:load(dir, {}, cartesi.SHARING_NONE)
+    local before = m:get_root_hash()
+    m:send_cmio_response(cartesi.HTIF_YIELD_REASON_ADVANCE_STATE, raw, before)
+    local delivered = m:get_root_hash()
+    m:destroy()
+    assert(delivered ~= before, "the oracle did not deliver the input")
+    return delivered
+end
+
 test("executor delivers an input to a preset halted machine with an accept pending, as the step does", function()
     local dir = bare_machine({ iflags = { H = 1, Y = 1 }, htif = { tohost = manual_yield(RX_ACCEPTED) } })
     local raw = input(0, "seam")
@@ -293,18 +309,24 @@ test("executor delivers an input to a preset halted machine with an accept pendi
     eq(status.kind, "halted")
     eq(status.exit_code, nil)
     -- The CLI ends the epoch at the halt, so the step's delivery is the oracle.
-    local m = cartesi.new()
-    m:load(dir, {}, cartesi.SHARING_NONE)
-    local before = m:get_root_hash()
-    m:send_cmio_response(cartesi.HTIF_YIELD_REASON_ADVANCE_STATE, raw, before)
-    local delivered = m:get_root_hash()
-    m:destroy()
-    assert(delivered ~= before, "the oracle did not deliver the input")
-    eq(hex(machine.root_hash(working)), hex(delivered))
+    eq(hex(machine.root_hash(working)), hex(delivered_root(dir, raw)))
     -- An inspect query cannot run on a halted machine.
     raises("operator", "inspect query 'state' ended at halt", function()
         machine.check_source(dir, { kind = "inspect" })
     end)
+end)
+
+test("executor delivers an input at a saturated cycle counter and stops at the overflow, as the step does", function()
+    -- Delivery cannot renew a budget at 2^64 - 1; only a preset image is there.
+    local dir = bare_machine({ mcycle = cartesi.MCYCLE_MAX, iflags = { Y = 1 },
+        htif = { tohost = manual_yield(RX_ACCEPTED) } })
+    local raw = input(0, "seam")
+    local working = support.tmpdir() .. "/working"
+    local executor = machine.open(dir, working)
+    local status = executor:advance(raw)
+    executor:close()
+    eq(status.kind, "mcycle_overflow")
+    eq(hex(machine.root_hash(working)), hex(delivered_root(dir, raw)))
 end)
 
 -- ── State sources ─────────────────────────────────────────────────────────
@@ -328,12 +350,20 @@ test("an unknown range label is an operator error", function()
     end)
 end)
 
-test("a stored machine with stale hash sidecars fails verification", function()
+test("an external start with stale hash sidecars is refused", function()
     local image = require_image(WALLET_IMAGE)
     local dir = support.tmpdir()
     local copy = dir .. "/machine"
     machine.clone(image, copy)
-    machine.verify(copy)
+    --- The root of the copy's contents, as `init` and `replay` rebuild it.
+    local function rebuilt_root(name)
+        local executor = machine.open(copy, dir .. "/" .. name, true)
+        executor:close()
+        -- The rebuilt tree is stored: a plain load reads the same root.
+        eq(hex(machine.root_hash(dir .. "/" .. name)), hex(executor.root))
+        return executor.root
+    end
+    canonical.check_start(machine, { dir = copy }, rebuilt_root("intact"))
     -- Replace the clone's RAM file to preserve the source even if storage
     -- sharing changes. Leave all cached hash files untouched.
     local path = copy .. "/0000000080000000-8000000.bin"
@@ -350,7 +380,39 @@ test("a stored machine with stale hash sidecars fails verification", function()
     output:close()
     assert(os.rename(path .. ".tmp", path))
     eq(hex(machine.root_hash(copy)), hex(machine.root_hash(image)), "cached root alone misses corruption")
-    raises("operator", "hash-tree verification", function() machine.verify(copy) end)
+    local root = rebuilt_root("damaged")
+    assert(root ~= machine.root_hash(image), "the rebuilt root follows the contents")
+    raises("operator", "hash-tree verification", function()
+        canonical.check_start(machine, { dir = copy }, root)
+    end)
+    support.remove_tree(dir)
+end)
+
+test("a checkpoint the executor wrote is refused when its last input's bytes are damaged", function()
+    -- Without the executor's root read before closing, the stored tree
+    -- would mark the last input's pages dirty, and a dirty page is rehashed
+    -- on load: damage to the guest's state would pass.
+    local image = require_image(GUEST_IMAGE)
+    local _, _, checkpoint = execute(image, { "hello", "abc", "world!" })
+    local dir = support.tmpdir()
+    local copy = dir .. "/machine"
+    machine.clone(checkpoint, copy)
+    local m = cartesi.new()
+    m:load(copy, {}, cartesi.SHARING_NONE)
+    local nvram = m:get_initial_config().nvram[1]
+    m:destroy()
+    -- Byte 20 of the guest's state holds the last accepted payload.
+    local file = assert(io.open(string.format("%s/%016x-%x.bin", copy, nvram.start, nvram.length), "r+b"))
+    file:seek("set", 20)
+    local byte = file:read(1):byte()
+    file:seek("set", 20)
+    file:write(string.char(byte ~ 1))
+    file:close()
+    local executor = machine.open(copy, dir .. "/damaged", true)
+    executor:close()
+    raises("operator", "hash-tree verification", function()
+        canonical.check_start(machine, { dir = copy }, executor.root)
+    end)
     support.remove_tree(dir)
 end)
 

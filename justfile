@@ -22,7 +22,7 @@ root_anvil_dump_tar := anvil_dump_name + ".tar.gz"
 # The release publishes no checksum file, so the hash is pinned here
 # (trust-on-first-use, same model as toolchain-pins.env) to catch a
 # replaced/corrupted release asset.
-anvil_dump_sha256 := "fb38dc6e1faf238a152453dfd351ae5899d99fd35e9c675b4dce97cd6b05a68b"
+anvil_dump_sha256 := "e33bd8d641533667257046ca5c7626fdf265d3e617fabdd44ba589653e6fadc0"
 
 default:
     @just --list
@@ -79,6 +79,7 @@ setup-devnet-deps:
     forge build --root tests/contracts
 
 setup:
+    git submodule update --init
     just canonical download-deps
     just setup-devnet-deps
     just watchdog-lua-deps

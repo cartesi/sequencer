@@ -74,11 +74,11 @@ pub struct WalletApp {
     l2_tx_count: L2TxCount,
 }
 
-/// Rollups-contracts v3.0.0-alpha.10 Erc20Portal. The contracts deploy at
+/// Rollups-contracts v3.0.0-beta.1 Erc20Portal. The contracts deploy at
 /// deterministic addresses, identical on every chain — this same value serves
 /// Sepolia and the devnet Anvil dump (which is why `devnet()` reuses it).
 pub const SEPOLIA_ERC20_PORTAL_ADDRESS: Address =
-    address!("0x3332DE61a8BB9aC84893b2f552Fe81C9a6dC5419");
+    address!("0x42a32B3bB9d7BB2C804d5a4341a202Cf7d385F35");
 pub const SEPOLIA_USDC_ADDRESS: Address = address!("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238");
 pub const DEVNET_MOCK_USDC_ADDRESS: Address =
     address!("0x95d0c8A7d11342299807A2Fc19ac44C2321cCc68");
@@ -1341,10 +1341,13 @@ mod tests {
                 .map(|(name, value)| (name.as_str(), address(value)))
                 .collect();
             assert_eq!(senders["sequencer"], config.sequencer_address);
-            assert_eq!(
-                senders["portal"],
-                WalletConfig::devnet().erc20_portal_address
-            );
+            // The portal is deployment configuration, and the devnet's moves
+            // with every rollups-contracts release: the reference runs under
+            // the one the vectors pin.
+            let wallet_config = WalletConfig {
+                erc20_portal_address: senders["portal"],
+                ..WalletConfig::devnet()
+            };
             let payloads = &guest["payloads"];
             let outputs = &guest["outputs"];
 
@@ -1352,8 +1355,7 @@ mod tests {
             assert!(!scenarios.is_empty());
             for scenario in scenarios {
                 let name = text(&scenario["name"]);
-                let mut runner =
-                    CanonicalRunner::genesis(WalletApp::new(WalletConfig::devnet()), config);
+                let mut runner = CanonicalRunner::genesis(WalletApp::new(wallet_config), config);
                 let mut invariant = Invariant {
                     admitted: BTreeMap::new(),
                     executed: BTreeSet::new(),

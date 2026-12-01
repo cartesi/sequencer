@@ -18,13 +18,12 @@ The Nix/direnv development shell provides the tools. Without it, install:
   with;
 - Foundry and the pinned Rust toolchain
   ([shell and commands](../../AGENTS.md#shell-and-commands)) for the devnet;
-- `cross`, Docker buildx able to build `linux/riscv64`, and `xgenext2fs`, to
-  build machine images.
+- `cross`, Docker buildx, and `xgenext2fs`, to build machine images.
 
 Then, from the repository root:
 
 ```bash
-just setup                                  # Anvil state, test contracts, kernel, native modules
+just setup                                  # submodule, Anvil state, test contracts, kernel, busybox, native modules
 just canonical-build-machine-image          # devnet canonical image
 just canonical-build-machine-image-sepolia  # Sepolia canonical image
 just doctor                                 # Lua, the emulator, the native modules, the devnet image
@@ -42,7 +41,7 @@ guest and how to rebuild it. `just test-watchdog-compare-harness` and
 reuses an image that exists, so remove `examples/canonical-app/out` or
 `watchdog/test-guest/out` after changing the wallet, its guest, or a Cartesi
 Machine or kernel pin in `toolchain-pins.env`: an image stored by another
-emulator version fails to load with `expected "archive_version" 8 (got 7)`. The
+emulator version fails to load with `expected "archive_version" 9 (got 8)`. The
 README's [Tests](README.md#tests) table says what each recipe exercises.
 
 ## Path A: the automated harness

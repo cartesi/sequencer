@@ -14,31 +14,28 @@ are not published.
   at rev `ed14b98ecfe9796dc3ca7c9b96bfdbf0ef9baf22`
   (`guest/libcmt-sys`, `guest/trolley`, `host/testsi`, and `types`, renamed
   here to `rollups-types`; its examples were not imported). Since then they
-  have been updated here for Cartesi Machine v0.22.0 and machine-guest-tools
-  v0.18.0. Apache-2.0 licensed.
-- **libcmt C sources** (`libcmt-sys/libcmt/`): the `sys-utils/libcmt`
-  `Makefile`, `include/` and `src/`, plus the top-level `LICENSE` (Apache-2.0)
-  and `AUTHORS`, from
+  have been updated here for later Cartesi Machine releases. Apache-2.0
+  licensed.
+- **Guest tools** (`machine-guest-tools/`): a git submodule of
   [cartesi/machine-guest-tools](https://github.com/cartesi/machine-guest-tools)
-  tag `v0.18.0` (commit `5222250c69371f7cbe96e6082699a8ca22b5969c`), taken
-  from `https://github.com/cartesi/machine-guest-tools/archive/refs/tags/v0.18.0.tar.gz`
-  (sha256 `a16ee31a7abb0522ae70497721bf4856665297e1dd26d875a43fadbe48814bb6`).
-  The files are unmodified. libcmt must match `MACHINE_GUEST_TOOLS_VERSION`
-  in `toolchain-pins.env`, which pairs with the emulator release there;
-  `scripts/verify-toolchain-pins.sh` checks both rootfs Dockerfiles and this
-  provenance line against it.
+  at the release `MACHINE_GUEST_TOOLS_VERSION` names in `toolchain-pins.env`,
+  which pairs with the emulator release there. It supplies libcmt's sources
+  and `cartesi-init`. Fetch it with `git submodule update --init`, which
+  `just setup` runs. `scripts/verify-toolchain-pins.sh --upstream` checks that
+  its commit is the one the release's tag names.
 
 ## Crates
 
-- **`libcmt-sys`**: raw bindgen bindings to libcmt. On `riscv64` targets
-  `build.rs` builds the real library with `riscv64-unknown-linux-musl-gcc` (from
-  the pinned `cross` image). On the host it builds libcmt's mock I/O backend, so
-  the guest crates still compile and lint there.
+- **`libcmt-sys`**: raw bindgen bindings to libcmt, built from the submodule.
+  On `riscv64` targets `build.rs` builds the real library with
+  `riscv64-unknown-linux-musl-gcc` (from the pinned `cross` image). On the host
+  it builds libcmt's mock I/O backend, so the guest crates still compile and
+  lint there.
 - **`trolley`**: a safe guest-side rollup API over libcmt: the input loop,
   vouchers, notices, reports and GIO.
 - **`testsi`** (with its proc-macro crate `testsi-macros`): a host-side test
   harness that loads a stored machine image and feeds it advance-state inputs.
-  It uses the Cartesi Machine v0.22 Rust bindings from
+  It uses the Cartesi Machine v0.23 Rust bindings from
   [cartesi/dave](https://github.com/cartesi/dave), pinned by rev in
   `testsi/Cargo.toml`. These link the prebuilt emulator named by
   `LIBCARTESI_PATH` / `INCLUDECARTESI_PATH`: the dev flake exports both, and so
@@ -46,11 +43,22 @@ are not published.
 - **`rollups-types`**: the Cartesi Rollups ABI types (`EvmAdvance` input,
   vouchers, notices, portal deposit encodings), shared by the guest and host
   crates; `examples/app-core` decodes portal deposits with it.
+- **`xhalt`**: the helper `cartesi-init` calls to halt the machine with a
+  failing entrypoint's exit status
+  ([why](../../docs/cartesi-machine.md#the-guest-side)).
 
-## Updating libcmt
+## Guest image
 
-1. Download the new machine-guest-tools tag tarball and record its sha256.
-2. Replace `libcmt-sys/libcmt/{Makefile,include,src,LICENSE,AUTHORS}` with the
-   new tag's files.
-3. Update the version and hashes above.
-4. Bump the guest-tools pin in `examples/canonical-app/Dockerfile` to match.
+[`rootfs/mkrootfs.py`](rootfs/mkrootfs.py) writes the root filesystem every
+guest image here boots: a static busybox, `cartesi-init`, `xhalt`, the account
+files under `rootfs/etc`, and the application, with every entry's metadata
+fixed in the script. [Cartesi Machine facts](../../docs/cartesi-machine.md#the-guest-side)
+says why it holds nothing else.
+
+## Updating the guest tools
+
+1. Check out the new release's tag in `machine-guest-tools/` and stage the
+   submodule.
+2. Set `MACHINE_GUEST_TOOLS_VERSION` in `toolchain-pins.env`.
+3. Run `scripts/verify-toolchain-pins.sh --upstream`, and review the
+   submodule's diff between the two tags: it is the change to the guest.

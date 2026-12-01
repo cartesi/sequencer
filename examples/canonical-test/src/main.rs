@@ -3,6 +3,7 @@
 
 mod export;
 mod golden;
+mod hostile;
 
 use std::path::PathBuf;
 

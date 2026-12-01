@@ -1515,12 +1515,13 @@ dependencies = [
 [[package]]
 name = "cartesi-machine"
 version = "2.0.0"
-source = "git+https://github.com/cartesi/dave?rev=612c54cf22d73b364cd57a7058ba6aa449e5c77a#612c54cf22d73b364cd57a7058ba6aa449e5c77a"
+source = "git+https://github.com/cartesi/dave?rev=a50b12a09de6ed98cf8b9bfbdfa02a883a990954#a50b12a09de6ed98cf8b9bfbdfa02a883a990954"
 dependencies = [
  "base64 0.22.1",
  "cartesi-machine-sys",
  "derive_builder",
  "hex",
+ "log",
  "serde",
  "serde_json",
  "thiserror",
@@ -1529,7 +1530,7 @@ dependencies = [
 [[package]]
 name = "cartesi-machine-sys"
 version = "2.0.0"
-source = "git+https://github.com/cartesi/dave?rev=612c54cf22d73b364cd57a7058ba6aa449e5c77a#612c54cf22d73b364cd57a7058ba6aa449e5c77a"
+source = "git+https://github.com/cartesi/dave?rev=a50b12a09de6ed98cf8b9bfbdfa02a883a990954#a50b12a09de6ed98cf8b9bfbdfa02a883a990954"
 dependencies = [
  "bindgen",
  "link-cplusplus",
@@ -1538,9 +1539,9 @@ dependencies = [
 
 [[package]]
 name = "cartesi-rollups-contracts"
-version = "3.0.0-alpha.10"
+version = "3.0.0-beta.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ace1d02fcf0617adac8936690b0026d19de872007b479e228e5fab754e0ba6a7"
+checksum = "c5c148bb7bb83d637b4bab460517ee1b6894fe0ceac0ef5db78e36911ad85fbd"
 dependencies = [
  "alloy",
  "serde",
@@ -5706,6 +5707,13 @@ checksum = "32e45ad4206f6d2479085147f02bc2ef834ac85886624a23575ae137c8aa8156"
 dependencies = [
  "libc",
  "rustix",
+]
+
+[[package]]
+name = "xhalt"
+version = "0.1.0"
+dependencies = [
+ "libc",
 ]
 
 [[package]]

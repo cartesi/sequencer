@@ -168,6 +168,8 @@ jobs:
         with:
           ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
           persist-credentials: false
+          # libcmt and cartesi-init come from the machine-guest-tools submodule.
+          submodules: true
 
       - name: Load toolchain pins
         uses: ./.github/actions/load-toolchain-pins
@@ -196,12 +198,21 @@ jobs:
           mkdir -p dist
           tar -C examples/canonical-app/out -czf "dist/canonical-machine-image-devnet-${TAG}.tar.gz" canonical-machine-image
           tar -C examples/canonical-app/out -czf "dist/canonical-machine-image-sepolia-${TAG}.tar.gz" canonical-machine-image-sepolia
+          # The release manifest records each image's template hash.
+          template_hash() { cartesi-machine --load="examples/canonical-app/out/$1" --initial-hash 2>&1 | grep -oE '0x[0-9a-f]{64}'; }
+          {
+            echo "devnet=$(template_hash canonical-machine-image)"
+            echo "sepolia=$(template_hash canonical-machine-image-sepolia)"
+          } > dist/canonical-template-hashes.txt
+          cat dist/canonical-template-hashes.txt
 
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: canonical-machine-images
-          path: dist/canonical-machine-image-*.tar.gz
+          path: |
+            dist/canonical-machine-image-*.tar.gz
+            dist/canonical-template-hashes.txt
 
   build-watchdog-image:
     name: Build and push watchdog image
@@ -320,6 +331,7 @@ jobs:
           bash scripts/generate-release-manifest.sh \
             --tag "${TAG}" \
             --git-sha "$(git rev-parse HEAD)" \
+            --template-hashes "$(find dist -type f -name canonical-template-hashes.txt)" \
             --output "out/release-manifest-${TAG}.json"
 
       - name: Generate checksums

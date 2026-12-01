@@ -491,6 +491,13 @@ checks hold them:
 | In the machine | The golden tests in [`golden.rs`](../../examples/canonical-test/src/golden.rs), on the built image | The guest scenarios' outputs, whether a reject report appears, and both inspect reports. |
 | Through the header | [`conformance.rs`](../../bindings/c-scheduler/tests/conformance.rs) in `c-scheduler` | For both kinds of scenario, each input's outcome and reject reason, every handed-out transaction, the state after it, and whether each resume is refused. |
 
+The portal is deployment configuration, not consensus: the devnet's address
+moves with every rollups-contracts release, while the file pins the one its
+template had, under the sender role `portal`. The native check runs the
+reference under the pinned portal. The golden tests feed the image from its own
+portal and compare its `state` report with the pinned portal put back, since
+the report opens with that address.
+
 The last check is the one a C or C++ port of
 [`scheduler.h`](../../bindings/c-scheduler/include/scheduler.h) is held to. It
 calls only the header's functions and reads only the file, but it links this

@@ -13,6 +13,11 @@ local machine = {}
 --- words are incident evidence.
 local RUNTIME = { console = { output_destination = "to_stderr" } }
 
+--- A load takes the stored hash tree's word for the root. This one discards
+--- the tree, so the root is computed from the machine's contents
+--- (docs/cartesi-machine.md#hashing).
+local REBUILD = { console = RUNTIME.console, clear_hash_tree = true }
+
 function machine.new(cartesi)
     cartesi = cartesi or require("cartesi")
 
@@ -28,19 +33,16 @@ function machine.new(cartesi)
 
     local api = {}
 
-    --- An exception's payload is evidence only: one declared past the TX
-    --- buffer cannot be read, and the yield is an exception all the same.
+    --- An exception's payload is evidence only. The emulator clamps the
+    --- length a guest declares to the TX buffer, so the read cannot fail.
     local function exception_message(m)
-        local ok, _, _, data = pcall(m.receive_cmio_request, m)
-        if ok then
-            return data
-        end
-        return string.format("<unavailable: declared length %d>", m:read_reg("htif_tohost_data"))
+        local _, _, data = m:receive_cmio_request()
+        return data
     end
 
     --- Where a machine at rest stands, from register reads only, in the
     --- step's order (sling's `MachineStf::terminal_fixed` and
-    --- `manual_yield_reason`, dave@dbcca7d4): a pending yield, classified by
+    --- `manual_yield_reason`, dave@v3.0.0-beta.1): a pending yield, classified by
     --- tohost's device, command and reason, then a halt, then an exhausted
     --- budget. The emulator's break reason ranks a halt first; only a preset
     --- image sets both flags. `accepted` alone can take another request.
@@ -107,16 +109,16 @@ function machine.new(cartesi)
                 and reason ~= cartesi.BREAK_REASON_CONSOLE_OUTPUT
             then
                 -- At the MCYCLE_MAX target, with a console that neither
-                -- buffers output nor reads input, v0.22 returns no other
+                -- buffers output nor reads input, v0.23 returns no other
                 -- reason: a new one is a tripwire.
                 error("machine run stopped for unexpected break reason " .. tostring(reason))
             end
         end
     end
 
-    local function load(dir, sharing)
+    local function load(dir, sharing, runtime)
         local m = cartesi.new()
-        local ok, err = pcall(m.load, m, dir, RUNTIME, sharing)
+        local ok, err = pcall(m.load, m, dir, runtime or RUNTIME, sharing)
         if not ok then
             errors.operator("cannot load stored machine %s: %s", dir, tostring(err))
         end
@@ -142,15 +144,7 @@ function machine.new(cartesi)
         m:rename_stored(from_dir, to_dir)
     end
 
-    function api.verify(dir)
-        local m = load(dir, SHARING_NONE)
-        local ok, valid = pcall(m.verify_hash_tree, m)
-        m:destroy()
-        if not ok or not valid then
-            errors.operator("stored machine %s fails hash-tree verification", dir)
-        end
-    end
-
+    --- The root hash a stored machine's hash tree holds.
     function api.root_hash(dir)
         local m = load(dir, SHARING_NONE)
         local root = m:get_root_hash()
@@ -247,20 +241,25 @@ function machine.new(cartesi)
     end
 
     --- An executor advances a private working clone of `head_dir` in place.
-    --- Each input snapshots the working directory first (`<working>.revert`),
-    --- as the CLI's `--revert-mode=stored` does, without its per-input
-    --- `sync_stored`: `work/` is scratch, and only a published head is durable.
+    --- Each input snapshots the working directory first (`<working>.revert`)
+    --- and a rejection renames the snapshot back: the clone family of the
+    --- CLI's `--revert-mode=stored`, without its syncs. `work/` is scratch,
+    --- and only a published head is durable.
     local Executor = {}
     Executor.__index = Executor
 
-    function api.open(head_dir, working_dir)
+    --- An `external` head is one the watchdog did not publish: the clone's
+    --- hash tree is rebuilt in place, as sling rebuilds its template's, and
+    --- `executor.root` is the root of its contents.
+    function api.open(head_dir, working_dir, external)
         api.clone(head_dir, working_dir)
-        local m = load(working_dir, SHARING_ALL)
+        local m = load(working_dir, SHARING_ALL, external and REBUILD or RUNTIME)
         require_accepted(m, head_dir)
         return setmetatable({
             m = m,
             working = working_dir,
             snapshot = working_dir .. ".revert",
+            root = external and m:get_root_hash() or nil,
         }, Executor)
     end
 
@@ -290,7 +289,11 @@ function machine.new(cartesi)
         return st
     end
 
+    --- Reading the root first hashes the pages the last input wrote. A
+    --- stored tree rehashes the pages it marks dirty on the next load, so its
+    --- root follows damage to them; this leaves only the write TLB's dirty.
     function Executor:close()
+        self.m:get_root_hash()
         self.m:destroy()
     end
 

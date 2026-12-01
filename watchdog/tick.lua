@@ -78,7 +78,7 @@ function tick.run(cfg, deps)
                 input_index = advanced.stop.input_index,
                 input_block = advanced.stop.input_block,
             },
-        }, { machine = working })
+        }, { machine = working, machine_error = advanced.close_error })
     end
 
     local bytes = machine.state_bytes(working, cfg.state_source)

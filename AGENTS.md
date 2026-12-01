@@ -130,7 +130,7 @@ signing, and SSZ batch encoding.
 - `examples/canonical-app/` — on-chain scheduler reference implementation.
 - `examples/canonical-test/` — e2e test harness for the canonical app.
 - `sdk/rust-client/` — Rust client library for the sequencer API.
-- `sdk/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), and `testsi` (host-side guest image tests); provenance in its README.
+- `sdk/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), `testsi` (host-side guest image tests), and the guest images' root filesystem; provenance in its README.
 - `watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](docs/watchdog/README.md)).
 - `tests/{benchmarks,e2e,harness}/` — test infrastructure.
 
@@ -280,7 +280,9 @@ compiler is selected. Correct the toolchain selection before interpreting build
 or dependency errors. `cross` builds the guest with the channel's
 `x86_64-unknown-linux-gnu` toolchain on every host; the guest recipes install
 it, with the riscv64 target and `rust-src`, before each build
-(`just canonical cross-toolchain`).
+(`just canonical cross-toolchain`). libcmt is built from the
+`sdk/guest/machine-guest-tools` submodule, so the workspace needs
+`git submodule update --init` after a clone (`just setup` runs it).
 
 ```bash
 direnv exec . cargo check

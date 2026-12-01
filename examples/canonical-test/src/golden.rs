@@ -6,11 +6,13 @@
 //! in unchanged (nothing is signed or encoded here), and the raw outputs, the
 //! `scheduler` report after every input and the final `state` report must equal
 //! the pinned bytes; a mismatch is a finding. A rejected batch's report is a
-//! diagnostic, so only whether one appears is checked.
+//! diagnostic, so only whether one appears is checked. Deposits come from the
+//! image's own portal, which is deployment configuration, so the `state`
+//! report is compared with the pinned portal put back in its place.
 
 use std::collections::BTreeMap;
 
-use app_core::application::{DEVNET_SEQUENCER_ADDRESS, WalletApp};
+use app_core::application::{DEVNET_SEQUENCER_ADDRESS, WalletApp, WalletConfig};
 use canonical_app::{INVALID_BATCH_REPORT, SCHEDULER_INSPECT_QUERY, STATE_INSPECT_QUERY};
 use rollups_types::alloy_primitives::{Address, B256, Bytes, U256, keccak256};
 use sequencer_core::scheduler::{SchedulerConfig, SchedulerExport};
@@ -29,6 +31,9 @@ const SIGNED_TRANSFER_NOTICE: &str = "transfer_notice_alice_bob";
 
 /// The scenarios the earlier template held, restated under strict frames.
 const RESTATED: [&str; 4] = ["deposit", "transfer", "withdrawal", "spill_batch"];
+
+/// The sender role whose address is the image's configured portal.
+const PORTAL: &str = "portal";
 
 /// Scenarios named with this prefix carry one signature variant each.
 const SIGNATURE_PREFIX: &str = "signature_";
@@ -73,7 +78,7 @@ struct PinnedConfig {
 
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case")]
-enum PinnedOutput {
+pub(crate) enum PinnedOutput {
     Notice(Bytes),
     Voucher {
         destination: Address,
@@ -147,13 +152,45 @@ impl GuestVectors {
             .unwrap_or_else(|| panic!("no golden scenario {name}"))
     }
 
-    fn input(&self, step: &Step) -> InputBuilder {
-        InputBuilder::from_address(self.senders[&step.from])
+    /// The step's input from `sender`.
+    fn input_from(&self, sender: Address, step: &Step) -> InputBuilder {
+        InputBuilder::from_address(sender)
             .at_block(usize::try_from(step.block).expect("a pinned block fits usize"))
             .with_block_timestamp(
                 usize::try_from(step.timestamp).expect("a pinned timestamp fits usize"),
             )
             .with_payload(&self.payloads[&step.payload])
+    }
+
+    /// The step's input as pinned, sender included.
+    fn pinned_input(&self, step: &Step) -> InputBuilder {
+        self.input_from(self.senders[&step.from], step)
+    }
+
+    /// The step's input for the machine under test. The portal a guest
+    /// trusts moves with every rollups-contracts release, so the `portal`
+    /// role sends from the image's configured one; no pinned payload or
+    /// output holds its address.
+    fn input(&self, step: &Step) -> InputBuilder {
+        if step.from == PORTAL {
+            self.input_from(WalletConfig::devnet().erc20_portal_address, step)
+        } else {
+            self.pinned_input(step)
+        }
+    }
+
+    /// The image's `state` report with the pinned portal in place of the
+    /// image's own. The report opens with the portal's address, the one
+    /// field of the state that is deployment configuration.
+    fn with_pinned_portal(&self, mut state: Vec<u8>) -> Vec<u8> {
+        let configured = WalletConfig::devnet().erc20_portal_address;
+        assert_eq!(
+            state.get(..Address::len_bytes()),
+            Some(configured.as_slice()),
+            "the state report opens with the image's portal"
+        );
+        state[..Address::len_bytes()].copy_from_slice(self.senders[PORTAL].as_slice());
+        state
     }
 
     /// Replays `scenario` on a fresh machine and compares every step.
@@ -185,7 +222,7 @@ impl GuestVectors {
             );
         }
 
-        let state = inspect_report(&mut machine, STATE_INSPECT_QUERY)?;
+        let state = self.with_pinned_portal(inspect_report(&mut machine, STATE_INSPECT_QUERY)?);
         match (&scenario.state, &scenario.state_keccak256) {
             (Some(pinned), None) => assert_eq!(state, pinned.as_ref(), "{name}: state report"),
             (None, Some(pinned)) => assert_eq!(keccak256(&state), *pinned, "{name}: state report"),
@@ -195,7 +232,7 @@ impl GuestVectors {
     }
 }
 
-fn pinned_form(output: &Output) -> PinnedOutput {
+pub(crate) fn pinned_form(output: &Output) -> PinnedOutput {
     match output {
         Output::Notice(notice) => PinnedOutput::Notice(notice.payload.clone()),
         Output::Voucher(voucher) => PinnedOutput::Voucher {
@@ -237,7 +274,7 @@ pub fn golden_vectors_pin_the_devnet_template() -> TestResult {
     let first = &guest.scenarios[0].steps[0];
     assert_eq!(
         guest
-            .input(first)
+            .pinned_input(first)
             .encode(TEST_CHAIN_ID as usize, U256::ZERO, TEST_DAPP_ADDRESS),
         guest.first_input_envelope.as_ref()
     );

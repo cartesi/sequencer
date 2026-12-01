@@ -19,6 +19,7 @@ members = [
   "watchdog/test-guest",
   "sdk/guest/libcmt-sys",
   "sdk/guest/trolley",
+  "sdk/guest/xhalt",
   "sdk/guest/testsi",
   "sdk/guest/testsi/testsi-macros",
   "sdk/guest/rollups-types",
@@ -48,7 +49,7 @@ rollups-types = { version = "0.1", path = "sdk/guest/rollups-types" }
 
 # ── Contracts (exact pin; equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env,
 #    checked by scripts/verify-toolchain-pins.sh) ──
-cartesi-rollups-contracts = "=3.0.0-alpha.10"
+cartesi-rollups-contracts = "=3.0.0-beta.1"
 
 # ── Alloy family (must stay on the 2.x line: the contracts crate
 #    requires alloy ^2; the alloy-core crates below stay on 1.x;

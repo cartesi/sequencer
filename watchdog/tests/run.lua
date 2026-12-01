@@ -38,17 +38,53 @@ end
 
 -- ── abi ───────────────────────────────────────────────────────────────────
 
-test("trusted checkpoints reject corrupt hash trees at genesis and after inputs", function()
+test("an external start must hash to the root it stores, at genesis and after inputs", function()
     local canonical = require("watchdog.canonical")
+    local machine = support.fake_machine()
     for _, count in ipairs({ 0, 1 }) do
-        local machine = support.fake_machine({ corrupt_tree = true })
+        local start = canonical.trusted_start({
+            require_safe_head = function() end,
+            input_count_at = function() return count end,
+            template_hash = function() return machine.root_hash() end,
+        }, "/snapshot", 0)
+        eq(start.template ~= nil, count == 0)
+        canonical.check_start(machine, start, machine.root_hash())
         raises("operator", "hash-tree verification", function()
-            canonical.trusted_start(machine, {
-                require_safe_head = function() end,
-                input_count_at = function() return count end,
-            }, "/snapshot", 0)
+            canonical.check_start(machine, start, string.rep("\0", 32))
         end)
     end
+end)
+
+test("canonical advance reports the failure that stopped it before a failed close", function()
+    local canonical = require("watchdog.canonical")
+    local machine = {
+        open = function()
+            return { close = function() error("close failed", 0) end }
+        end,
+    }
+    local l1 = { require_safe_head = function() end }
+    local function advance()
+        return canonical.advance(machine, l1, { dir = "/head", block = 0, input_count = 0 }, 1, "/working")
+    end
+    l1.inputs = function() error("advance failed", 0) end
+    raises("internal", "advance failed", advance)
+    -- A machine that cannot save its state must not be published.
+    l1.inputs = function() return 0 end
+    raises("internal", "close failed", advance)
+    -- A fixed point already reached is returned, with the close failure.
+    machine.open = function()
+        return {
+            advance = function() return { kind = "halted", exit_code = 7 } end,
+            close = function() error("close failed", 0) end,
+        }
+    end
+    l1.inputs = function(_, _, _, first_index, on_input)
+        on_input({ raw = "", index = first_index, block_number = 1 })
+        return first_index, true
+    end
+    local advanced = advance()
+    eq(advanced.stop.status.kind, "halted")
+    eq(advanced.close_error, "close failed")
 end)
 
 test("abi decodes an InputAdded log and keeps the raw envelope", function()
@@ -504,10 +540,11 @@ end)
 
 --- A fake `cartesi` module whose machines read their registers, the pending
 --- yield's header included, from `regs`, for the facade's status checks. Like
---- the emulator, `receive_cmio_request` refuses data past the 2 MiB TX buffer.
+--- the emulator, `receive_cmio_request` reads a yield whatever length it
+--- declares.
 local function fake_cartesi(regs)
     local cartesi = {
-        SHARING_ALL = 1,
+        SHARING_ALL = 2,
         SHARING_NONE = 0,
         HTIF_DEV_HALT = 0,
         HTIF_DEV_CONSOLE = 1,
@@ -528,10 +565,7 @@ local function fake_cartesi(regs)
                 return assert(regs[name], name)
             end,
             receive_cmio_request = function()
-                if regs.htif_tohost_data > 1 << 21 then
-                    error("CMIO request data is too large")
-                end
-                return regs.htif_tohost_cmd, regs.htif_tohost_reason, ""
+                return regs.htif_tohost_cmd, regs.htif_tohost_reason, "payload"
             end,
             get_initial_config = function()
                 return { nvram = { { label = "state", start = 0x1000, length = 0x1000 } } }
@@ -601,7 +635,7 @@ test("machine classifies a pending yield from the HTIF header, never its declare
     raises("operator", "is at rejected", function()
         check(YIELD, MANUAL, cartesi.HTIF_YIELD_MANUAL_REASON_RX_REJECTED)
     end)
-    raises("operator", 'is at exception "<unavailable: declared length 2097153>"', function()
+    raises("operator", 'is at exception "payload"', function()
         check(YIELD, MANUAL, cartesi.HTIF_YIELD_MANUAL_REASON_TX_EXCEPTION)
     end)
     -- Only a preset template carries iflags.Y under another command or device.
@@ -699,6 +733,31 @@ test("tick latches a dead canonical machine at the input that stopped it", funct
     eq(marker.stop.status, "halted")
     eq(marker.stop.input_index, 1)
     eq(marker.stop.input_block, 12)
+end)
+
+test("tick latches a dead canonical machine whose close fails, without its machine as evidence", function()
+    local store = support.state_dir(json, 11, 1, "a")
+    local outcome = tick_with(store, payloads("a", "b", "c"), { block = 13, sha256 = "abc" }, {
+        statuses = { { kind = "halted", exit_code = 7 } },
+        close_error = "close failed",
+    })
+    eq(outcome.kind, "diverged")
+    eq(incident.marker(store).kind, "canonical_machine_dead")
+    eq(incident.marker(store).stop.input_index, 1)
+    local index = incident.collect(store, outcome.incident, outcome.evidence)
+    eq(index.canonical_machine, nil)
+    eq(index.canonical_machine_missing, "internal: close failed")
+    eq(support.exists(store:path("incident", "canonical")), false)
+    eq(store:head().block, 11)
+end)
+
+test("tick fails without publishing when closing an advanced machine fails", function()
+    local store = support.state_dir(json, 11, 1, "a")
+    raises("internal", "close failed", function()
+        tick_with(store, payloads("a", "b", "c"), { block = 13, sha256 = "abc" }, { close_error = "close failed" })
+    end)
+    eq(incident.marker(store), nil)
+    eq(store:head().block, 11)
 end)
 
 test("tick continues past a rejected input", function()
@@ -819,6 +878,15 @@ test("bootstrap requires the template when no input precedes the block", functio
         bootstrap_with(store, {}, {}, { root_hash = string.rep("\1", 32) })
     end)
     eq(store:exists("config.json"), false)
+end)
+
+test("bootstrap refuses a machine whose contents do not hash to its stored root", function()
+    local store = store_mod.open(support.tmpdir(), json)
+    raises("operator", "hash-tree verification", function()
+        bootstrap_with(store, {}, { { block = 3 } }, { corrupt_tree = true })
+    end)
+    eq(store:exists("config.json"), false)
+    eq(#store:checkpoints(), 0)
 end)
 
 test("bootstrap refuses a machine the tick cannot run in place", function()
