@@ -26,7 +26,12 @@ machine_image := out_dir / "test-machine-image"
 default:
     @just --list --justfile {{justfile()}}
 
-build-guest:
+# The canonical recipe: without it, building this guest first on a fresh
+# toolchain gives another image hash than building it second.
+cross-toolchain:
+    just --justfile ../../examples/canonical-app/justfile cross-toolchain
+
+build-guest: cross-toolchain
     mkdir -p {{out_dir}}
     SOURCE_DATE_EPOCH={{source_date_epoch}} CARGO_PROFILE_RELEASE_STRIP=symbols CARGO_TARGET_DIR={{target_dir}} CROSS_CONFIG=Cross.toml DOCKER_DEFAULT_PLATFORM=linux/amd64 cross build --locked --package watchdog-test-guest --bin watchdog-test-guest --package xhalt --bin xhalt --target {{target}} --release
     cp {{target_dir}}/{{target}}/release/watchdog-test-guest {{dapp_binary}}
