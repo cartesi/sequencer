@@ -5,26 +5,28 @@
 //! oracle. Anyone can add an input, the portal relays its caller's bytes, and
 //! the sequencer may be Byzantine, so no input may stop the guest: testsi
 //! reports a halt, an exception or a rejection as an error, and a step that
-//! returns left the guest waiting for the next input. Each step's outputs must
-//! be the ones the native scheduler emits for the same input.
+//! returns left the guest waiting for the next input. Each step's outputs and
+//! `scheduler` report must be the ones the native scheduler gives for the same
+//! input.
 
 use app_core::application::{
-    DEVNET_SEQUENCER_ADDRESS, Method, Transfer, WalletApp, WalletConfig, Withdrawal,
+    DEVNET_SEQUENCER_ADDRESS, Method, Transfer, WALLET_SCHEDULER_LIMITS, WalletApp, WalletConfig,
+    Withdrawal,
 };
-use canonical_app::SchedulerConfig;
-use rollups_types::Erc20Deposit;
 use rollups_types::alloy_primitives::{Address, U256, address};
+use rollups_types::{ERC20_DEPOSIT_PREFIX_BYTES, Erc20Deposit};
 use sequencer_core::application::AppOutput;
 use sequencer_core::batch::{Batch, WireUserOp};
 use sequencer_core::fee::MAX_EXPONENT;
-use sequencer_core::scheduler::{ProcessOutcome, Scheduler, SchedulerInput};
+use sequencer_core::scheduler::{CanonicalRunner, InputOutcome, L1Input};
 use testsi::{InputBuilder, Machine, TestResult};
 
 use crate::golden::{PinnedOutput, pinned_form};
 use crate::{
-    INVALID_BATCH_REPORT, TEST_CHAIN_ID, TEST_DAPP_ADDRESS, address_from_signing_key,
-    batch_with_frame, batch_with_frame_fee, batch_with_safe_blocks, devnet_machine, input_domain,
-    signed_user_op, signed_user_op_with_fee, signing_key,
+    INVALID_BATCH_REPORT, SCHEDULER_INSPECT_QUERY, SchedulerConfig, TEST_CHAIN_ID,
+    TEST_DAPP_ADDRESS, address_from_signing_key, batch_with_frame, batch_with_frame_fee,
+    batch_with_safe_blocks, devnet_machine, inspect_report, signed_user_op,
+    signed_user_op_with_fee, signing_key,
 };
 
 /// The InputBox takes an encoded input of at most 65,536 bytes, which leaves
@@ -32,13 +34,17 @@ use crate::{
 const MAX_PAYLOAD: usize = 65_216;
 const INPUT_BOX_LIMIT: usize = 65_536;
 
-type Fed = Result<(ProcessOutcome, usize), Box<dyn std::error::Error + Send + Sync>>;
+/// The timestamp of block 0; each block is twelve seconds after the last.
+const FIRST_TIMESTAMP: usize = 1_700_000_000;
+
+type Fed = Result<(InputOutcome, usize), Box<dyn std::error::Error + Send + Sync>>;
 
 /// The image and the native scheduler, fed the same inputs.
 struct Twin {
     machine: Machine,
-    native: Scheduler<WalletApp>,
+    native: CanonicalRunner<WalletApp>,
     block: usize,
+    input_index: u64,
     batch_nonce: u64,
 }
 
@@ -46,11 +52,12 @@ impl Twin {
     fn new() -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
         Ok(Self {
             machine: devnet_machine()?,
-            native: Scheduler::new(
+            native: CanonicalRunner::genesis(
                 WalletApp::new(WalletConfig::devnet()),
-                SchedulerConfig::new(DEVNET_SEQUENCER_ADDRESS),
+                SchedulerConfig::for_application::<WalletApp>(DEVNET_SEQUENCER_ADDRESS),
             ),
             block: 10,
+            input_index: 0,
             batch_nonce: 0,
         })
     }
@@ -59,8 +66,10 @@ impl Twin {
     /// the number of outputs both emitted.
     fn feed(&mut self, what: &str, sender: Address, payload: Vec<u8>) -> Fed {
         self.block += 1;
+        let timestamp = FIRST_TIMESTAMP + 12 * self.block;
         let input = InputBuilder::from_address(sender)
             .at_block(self.block)
+            .with_block_timestamp(timestamp)
             .with_payload(&payload);
         let (outputs, reports) = self
             .machine
@@ -68,23 +77,33 @@ impl Twin {
             .map_err(|err| format!("{what}: {err}"))?;
         let native = self
             .native
-            .process_input(SchedulerInput {
+            .process_input(L1Input {
+                index: self.input_index,
                 sender,
-                inclusion_block: self.block as u64,
-                domain: input_domain(),
+                block: self.block as u64,
+                timestamp: timestamp as u64,
+                chain_id: TEST_CHAIN_ID,
+                app_contract: TEST_DAPP_ADDRESS,
                 payload,
             })
-            .unwrap_or_else(|err| panic!("{what}: the native scheduler failed: {err}"));
+            .unwrap_or_else(|err| panic!("{what}: the native scheduler failed: {err:?}"));
+        self.input_index += 1;
 
         let emitted: Vec<PinnedOutput> = outputs.list().iter().map(pinned_form).collect();
         let expected: Vec<PinnedOutput> = native.outputs.iter().map(native_form).collect();
         assert_eq!(emitted, expected, "{what}");
         let expected_reports: Vec<Vec<u8>> = match native.outcome {
-            ProcessOutcome::BatchRejected(_) => vec![INVALID_BATCH_REPORT.to_vec()],
+            InputOutcome::BatchRejected(_) => vec![INVALID_BATCH_REPORT.to_vec()],
             _ => Vec::new(),
         };
         assert_eq!(reports, expected_reports, "{what}");
-        if native.outcome == ProcessOutcome::BatchExecuted {
+        assert_eq!(
+            inspect_report(&mut self.machine, SCHEDULER_INSPECT_QUERY)
+                .map_err(|err| format!("{what}: {err:?}"))?,
+            self.native.export().encode(),
+            "{what}: scheduler report"
+        );
+        if native.outcome == InputOutcome::BatchAccepted {
             self.batch_nonce += 1;
         }
         Ok((native.outcome, emitted.len()))
@@ -93,7 +112,14 @@ impl Twin {
     /// An input from anyone but the sequencer: queued, silent until drained.
     fn direct(&mut self, what: &str, sender: Address, payload: Vec<u8>) -> TestResult {
         let fed = self.feed(what, sender, payload)?;
-        assert_eq!(fed, (ProcessOutcome::DirectEnqueued, 0), "{what}");
+        assert_eq!(fed, (InputOutcome::DirectQueued, 0), "{what}");
+        Ok(())
+    }
+
+    /// A direct over the payload cap: it never joins the queue.
+    fn dropped(&mut self, what: &str, sender: Address, payload: Vec<u8>) -> TestResult {
+        let fed = self.feed(what, sender, payload)?;
+        assert_eq!(fed, (InputOutcome::DirectDropped, 0), "{what}");
         Ok(())
     }
 
@@ -101,7 +127,7 @@ impl Twin {
     fn refused(&mut self, what: &str, payload: Vec<u8>) -> TestResult {
         let (outcome, outputs) = self.feed(what, DEVNET_SEQUENCER_ADDRESS, payload)?;
         assert!(
-            matches!(outcome, ProcessOutcome::BatchRejected(_)) && outputs == 0,
+            matches!(outcome, InputOutcome::BatchRejected(_)) && outputs == 0,
             "{what}: {outcome:?}, {outputs} outputs"
         );
         Ok(())
@@ -111,7 +137,7 @@ impl Twin {
     fn runs(&mut self, what: &str, batch: &Batch, outputs: usize) -> TestResult {
         let payload = ssz::Encode::as_ssz_bytes(batch);
         let fed = self.feed(what, DEVNET_SEQUENCER_ADDRESS, payload)?;
-        assert_eq!(fed, (ProcessOutcome::BatchExecuted, outputs), "{what}");
+        assert_eq!(fed, (InputOutcome::BatchAccepted, outputs), "{what}");
         Ok(())
     }
 
@@ -159,6 +185,8 @@ pub fn hostile_inputs_match_the_native_scheduler() -> TestResult {
     let bob = address!("0x8888888888888888888888888888888888888888");
     let alice_key = signing_key(1);
     let alice = address_from_signing_key(&alice_key);
+    let cap = usize::try_from(WALLET_SCHEDULER_LIMITS.max_direct_payload_bytes)
+        .expect("the cap fits usize");
     let mut twin = Twin::new()?;
 
     let largest = InputBuilder::from_address(stranger)
@@ -169,14 +197,25 @@ pub fn hostile_inputs_match_the_native_scheduler() -> TestResult {
     // Anyone can add an input.
     twin.direct("empty direct", stranger, Vec::new())?;
     twin.direct("one-byte direct", stranger, vec![0])?;
-    twin.direct("largest direct of ones", stranger, vec![0xff; MAX_PAYLOAD])?;
-    twin.direct("largest direct of zeros", stranger, vec![0; MAX_PAYLOAD])?;
+    twin.direct("direct at the payload cap", stranger, vec![0xff; cap])?;
+    // Over the application's payload cap a direct never joins the queue.
+    twin.dropped(
+        "direct one byte over the cap",
+        stranger,
+        vec![0xff; cap + 1],
+    )?;
+    twin.dropped("largest direct of ones", stranger, vec![0xff; MAX_PAYLOAD])?;
+    twin.dropped("largest direct of zeros", stranger, vec![0; MAX_PAYLOAD])?;
     let from_a_stranger = ssz::Encode::as_ssz_bytes(&batch_with_safe_blocks(0, &[1]));
     twin.direct("batch from a stranger", stranger, from_a_stranger)?;
 
     // The portal relays its caller's token, amount and trailing data.
     twin.direct("empty portal input", portal, Vec::new())?;
-    twin.direct("portal input one byte short", portal, vec![0xff; 71])?;
+    twin.direct(
+        "portal input one byte short",
+        portal,
+        vec![0xff; ERC20_DEPOSIT_PREFIX_BYTES - 1],
+    )?;
     let unsupported = deposit(stranger, alice, U256::from(100), Vec::new());
     twin.direct("unsupported token", portal, unsupported)?;
     twin.direct(
@@ -193,14 +232,24 @@ pub fn hostile_inputs_match_the_native_scheduler() -> TestResult {
             deposit(token, mallory, U256::MAX, Vec::new()),
         )?;
     }
-    // Alice's funds, enough for the highest fee price below.
+    // The largest deposit the InputBox carries is over the cap, so it never
+    // executes and funds nobody.
+    let over_cap = deposit(
+        token,
+        alice,
+        U256::from(1) << 200,
+        vec![0xab; MAX_PAYLOAD - ERC20_DEPOSIT_PREFIX_BYTES],
+    );
+    twin.dropped("deposit with the largest trailing data", portal, over_cap)?;
+    // Alice's funds, enough for the highest fee price below, with the most
+    // trailing data the cap admits.
     let funds = deposit(
         token,
         alice,
         U256::from(1) << 200,
-        vec![0xab; MAX_PAYLOAD - 72],
+        vec![0xab; cap - ERC20_DEPOSIT_PREFIX_BYTES],
     );
-    twin.direct("deposit with the largest trailing data", portal, funds)?;
+    twin.direct("deposit with the trailing data at the cap", portal, funds)?;
 
     // A Byzantine sequencer: none of this is a batch the scheduler accepts.
     twin.refused("empty batch bytes", Vec::new())?;
@@ -229,7 +278,7 @@ pub fn hostile_inputs_match_the_native_scheduler() -> TestResult {
     // nothing, and takes the nonce the whole batch was signed for.
     let head = covering[..12].to_vec();
     let fed = twin.feed("batch cut after its head", DEVNET_SEQUENCER_ADDRESS, head)?;
-    assert_eq!(fed, (ProcessOutcome::BatchExecuted, 0));
+    assert_eq!(fed, (InputOutcome::BatchAccepted, 0));
     twin.refused("batch behind the nonce", covering)?;
 
     // The queued directs drain in one frame: a notice for the zero deposit,
@@ -267,8 +316,8 @@ pub fn hostile_inputs_match_the_native_scheduler() -> TestResult {
     let hostile_ops = twin.frame(ops);
     twin.runs("hostile user ops", &hostile_ops, 2)?;
 
-    // The highest fee price the scheduler accepts: alice pays it, and an
-    // account with nothing cannot.
+    // The highest fee price the scheduler accepts: alice pays it. An account
+    // with nothing pays what it has, and its op runs all the same.
     let paid = signed_user_op_with_fee(&alice_key, 4, u16::MAX, transfer(U256::from(1), bob));
     let unpaid = signed_user_op_with_fee(&signing_key(2), 0, u16::MAX, transfer(U256::ZERO, bob));
     let at_the_bound = batch_with_frame_fee(
@@ -277,7 +326,7 @@ pub fn hostile_inputs_match_the_native_scheduler() -> TestResult {
         MAX_EXPONENT,
         vec![paid, unpaid],
     );
-    twin.runs("frame at the highest fee price", &at_the_bound, 1)?;
+    twin.runs("frame at the highest fee price", &at_the_bound, 2)?;
 
     // The largest batch the InputBox carries: every op is a transfer to an
     // account the wallet has not seen, and every one emits its notice.

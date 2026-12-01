@@ -20,7 +20,7 @@ hash, and why the image is built this way, is in
 - Reproduction: a fresh clone at another path, with no `target/` and no build
   outputs, gave the same three hashes and the same SHA-256 for the rootfs tar,
   the ext2 image, both dapps and `xhalt`.
-- Behavior: [`tests/fixtures/consensus_vectors_v1.json`](../../tests/fixtures/consensus_vectors_v1.json)
+- Behavior: [`tests/fixtures/consensus_vectors_v1.json`](https://github.com/cartesi/sequencer/blob/8fab005f54f09f3bc83b2fb402bf83a89cd845a3/tests/fixtures/consensus_vectors_v1.json)
   is byte-identical, and `just canonical-test-guest` checks it in the built
   image (17 cases, 5 golden, 1 of hostile inputs against the native scheduler).
   The devnet and watchdog e2e suites pass on these images.
