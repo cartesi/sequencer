@@ -19,7 +19,7 @@ repository = { workspace = true }
 [dependencies]
 cartesi-machine-sys = { path = "../cartesi-machine-sys" }
 
-base64 = "0.22"
+base64 = "0.23"
 derive_builder = "0.20"
 hex = "0.4"
 log = "0.4"

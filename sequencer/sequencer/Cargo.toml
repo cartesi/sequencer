@@ -24,7 +24,7 @@ tower = "0.5"
 # CORS `Vary` header under our constant config: pin `.vary(...)` and test it.
 tower-http = { version = "0.6.8", features = ["trace", "cors"] }
 rusqlite = { workspace = true }
-rusqlite_migration = "2.6.0"
+rusqlite_migration = "2.9"
 alloy-primitives = { workspace = true }
 alloy-sol-types = { workspace = true }
 alloy = { workspace = true, features = ["contract", "network", "reqwest", "rpc-types", "sol-types", "json-rpc", "signer-local", "signers"] }

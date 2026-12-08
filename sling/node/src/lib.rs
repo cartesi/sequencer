@@ -1,6 +1,10 @@
 // (c) Cartesi and individual authors (see AUTHORS)
 // SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 
+// The layout of the node's setup future overflows rustc's default query
+// depth on alloy 2.8 (main.rs has the same line for its own future).
+#![recursion_limit = "256"]
+
 // Pub: what the binaries and integration tests import, and
 // blockchain_reader, whose AddressBook is a NodeConfig field. The rest
 // stays crate-private so rustc reports its dead code.

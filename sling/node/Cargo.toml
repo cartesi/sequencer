@@ -37,7 +37,7 @@ alloy = { workspace = true, features = [
     "signers",
     "sol-types",
 ] }
-alloy-transport = "2.5"
+alloy-transport = "2.8"
 alloy-chains = "0.2"
 # reqwest's own defaults, which the workspace line turns off.
 reqwest = { workspace = true, features = [
@@ -67,6 +67,6 @@ alloy = { workspace = true, features = ["node-bindings", "rpc-types"] }
 serde_json = { workspace = true }
 tempfile = { workspace = true }
 # the kms module's localstack round-trip test
-testcontainers-modules = { version = "0.13.0", default-features = false, features = [
+testcontainers-modules = { version = "0.15", default-features = false, features = [
     "localstack",
 ] }

@@ -62,7 +62,7 @@ cartesi-rollups-contracts = "=3.0.0-beta.2"
 # ── Alloy family (must stay on the 2.x line: the contracts crate
 #    requires alloy ^2; the alloy-core crates below stay on 1.x;
 #    feature lists are member-specific) ──
-alloy = "2.5"
+alloy = "2.8"
 alloy-primitives = { version = "1.7", features = ["serde", "k256"] }
 alloy-sol-types = "1.7"
 
@@ -74,7 +74,7 @@ futures-util = "0.3"
 k256 = "0.13.4"
 libtest-mimic = "0.8.2"
 reqwest = { version = "0.13", default-features = false }
-rusqlite = { version = "0.40.1", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ssz = { package = "ethereum_ssz", version = "0.10" }
@@ -82,7 +82,7 @@ ssz_derive = { package = "ethereum_ssz_derive", version = "0.10" }
 tar = "0.4"
 tempfile = "3.10"
 thiserror = "2"
-tokio = "1.53"
+tokio = "1.54"
 # Same tungstenite stack as axum's `ws` feature; move to 0.30 with the
 # axum release that requires it.
 tokio-tungstenite = "0.29"
