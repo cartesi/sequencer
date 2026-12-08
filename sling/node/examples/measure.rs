@@ -1295,11 +1295,11 @@ mod versus {
             std::thread::available_parallelism().map_or(0, |n| n.get()),
             format_emulator_version(EXPECTED_EMULATOR_VERSION),
         )?;
-        let (source, fingerprint) = provenance(image);
+        let (source, workload) = provenance(image)?;
         writeln!(report)?;
         writeln!(
             report,
-            "Source tree `{source}`; workload fingerprint `{fingerprint}`."
+            "Source tree `{source}`; workload root hash `{workload}`."
         )?;
         writeln!(report)?;
         writeln!(
@@ -1363,10 +1363,10 @@ mod versus {
     }
 
     /// The source tree (dirty when tracked files are uncommitted) and the
-    /// workload's fingerprint line, so runs can be compared. A tree hash,
-    /// not a commit: the repository merges by rebase, which rewrites every
-    /// commit hash, while a tree hash names the measured content itself.
-    fn provenance(image: &Path) -> (String, String) {
+    /// root hash of the stored workload, so runs can be compared. A tree
+    /// hash, not a commit: the repository merges by rebase, which rewrites
+    /// every commit hash, while a tree hash names the measured content itself.
+    fn provenance(image: &Path) -> Result<(String, String)> {
         let git = |args: &[&str]| {
             std::process::Command::new("git")
                 .args(args)
@@ -1383,10 +1383,8 @@ mod versus {
             (Some(tree), Some(_)) => format!("{tree}-dirty"),
             _ => "unknown".into(),
         };
-        let fingerprint = fs::read_to_string(image.with_extension("fingerprint"))
-            .map(|text| text.trim().to_string())
-            .unwrap_or_else(|_| "unknown".into());
-        (source, fingerprint)
+        let workload = Digest::from(load(image)?.root_hash()?);
+        Ok((source, workload.to_string()))
     }
 
     /// Runs one row in a child process and returns its JSON line.
