@@ -2,7 +2,7 @@
 -- SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 
 --- The canonical Cartesi Machine, driven in-process with the rollup host
---- semantics of Dave's sling node and the CLI's epoch driver
+--- semantics of the sling node and the CLI's epoch driver
 --- (docs/cartesi-machine.md#rollup-host-semantics).
 
 local errors = require("watchdog.errors")

@@ -68,7 +68,7 @@ independently trusted provenance. The watchdog keeps no root apart from the
 checkpoint, since a damaged start it misses surfaces as a latched divergence.
 
 The watchdog drives the machine in-process through the `cartesi` Lua module,
-with the rollup host semantics of Dave's sling node and the CLI's epoch driver
+with the rollup host semantics of the sling node and the CLI's epoch driver
 ([grounding and pins](../../../docs/cartesi-machine.md#rollup-host-semantics)). It clones
 the head into a working directory and runs the machine in place on it; before
 each input it clones the working directory as a snapshot:
@@ -326,7 +326,7 @@ Successful `init` or an idle tick is not evidence of a comparison.
   final boundary. It tests against the CLI, and against the step's rule where the
   CLI aborts or departs from it.
 - **Grounded on sling, with deliberate differences.** Where the watchdog
-  departs from Dave's sling node
+  departs from the sling node
   ([grounding and pins](../../../docs/cartesi-machine.md#rollup-host-semantics)), it does
   so on purpose:
   - *L1 head.* Sling ingests at `finalized`. The watchdog reads at `safe`,
@@ -404,7 +404,7 @@ LuaFileSystem (`lfs.so`). The `cartesi` module ships with the emulator.
 |---|---|
 | `just test-watchdog` | Unit tests: every module against fakes, including the shared partition and log-sort vectors and metrics golden files |
 | `just watchdog lint` | `luacheck` |
-| `just test-watchdog-e2e` | The real emulator with the test guest: executor against the CLI oracle (accept, reject, exception, halt), the bare-metal seam machines of Dave's sling node (budget seams, delivery tripwire, oversized and preset yields, a preset halt with an accept pending), both state sources, full ticks, `replay`, and the wallet image's golden genesis state. Builds the test guest image on first use; needs the sepolia canonical image |
+| `just test-watchdog-e2e` | The real emulator with the test guest: executor against the CLI oracle (accept, reject, exception, halt), the bare-metal seam machines of the sling node (budget seams, delivery tripwire, oversized and preset yields, a preset halt with an accept pending), both state sources, full ticks, `replay`, and the wallet image's golden genesis state. Builds the test guest image on first use; needs the sepolia canonical image |
 | `just test-rollups-e2e` | Devnet scenarios: the watchdog genesis compare and `watchdog_divergence_drill_test` on the Rust host, and the non-genesis compare through both hosts |
 | `just watchdog docker-smoke` | The release image: native modules, commands, and the lock |
 | `just doctor` | Toolchain: Lua, emulator, native modules, and the devnet image's state query |

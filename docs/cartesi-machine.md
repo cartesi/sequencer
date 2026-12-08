@@ -88,10 +88,11 @@ on-chain hash.
 ## Rollup host semantics
 
 The Solidity step defines the per-input transition: Dave treats it as the
-authority, and the release CLI as no independent reference (Dave's
+authority, and the release CLI as no independent reference (cartesi/dave,
 `docs/computation-hash.md`). The watchdog follows two pinned implementations of
-it: Dave's sling node, `MachineStf` (`feed`, `run_big`, `restore_rejected`,
-`terminal_fixed`, `manual_yield_reason`) at dave@v3.0.0-beta.1, and the v0.23.0
+it: the sling node's `MachineStf` (`feed`, `run_big`, `restore_rejected`,
+`terminal_fixed`, `manual_yield_reason`) at dave@v3.0.0-beta.1, the node's
+repository before it moved to [`sling/`](../sling/README.md), and the v0.23.0
 CLI's epoch driver without a hash builder (`run_advance_state_epoch` and
 `run_advance_state_input`, running `run_to_stop` with the null builder), which
 is the test oracle. They differ only at the corners stated below, at the rule
@@ -127,8 +128,8 @@ differ only on a preset image with both `iflags.H` and `iflags.Y` set, which
 execution never produces and our image recipes reject
 (`--assert-rolling-template` exits 2 on it): the step delivers the next input
 and the machine then stays halted, while the CLI ends the epoch at the halt, a
-case Dave's `docs/computation-hash.md` lists, as an unverified lead, among the
-CLI's named exclusions.
+case [`sling/docs/computation-hash.md`](../sling/docs/computation-hash.md)
+lists, as an unverified lead, among the cases where the CLI is no reference.
 
 - The host reads the root hash, snapshots, then sends the input together with
   that root as the *revert root hash*. At an `RX_ACCEPTED` yield the emulator
@@ -161,14 +162,16 @@ CLI's named exclusions.
 A fixed point is permanent: once the canonical machine reaches one, no later
 input is ever processed for that application. The inputs still arrive: sling
 records each later input as a window that carries the frozen state and
-defends the epoch, which can never be staged (Dave's `docs/epoch-lifecycle.md`),
+defends the epoch, which can never be staged
+([`sling/docs/epoch-lifecycle.md`](../sling/docs/epoch-lifecycle.md)),
 and the CLI ends the epoch at the fixed point. Both hold the same state.
 
 Epochs change no machine state. Under Dave each epoch starts from the previous
 one's final state (`DaveConsensus` instantiates the next tournament from it;
 sling's `roll_epoch` re-registers it as the next epoch's first snapshot) and
 at the input after its last: sealing takes at most 2^24 pending inputs and
-leaves the excess to later epochs (Dave's `docs/epoch-lifecycle.md`). So the
+leaves the excess to later epochs
+([`sling/docs/epoch-lifecycle.md`](../sling/docs/epoch-lifecycle.md)). So the
 uninterrupted InputBox sequence is the machine's history.
 
 ## Storage, sharing, and snapshots
@@ -205,7 +208,7 @@ uninterrupted InputBox sequence is the machine's history.
   snapshots by destroying the machine, cloning its directory, and loading
   again. The CLI's `--revert-mode=stored` keeps one synced backup,
   `<directory>.revert`, replaced after every accepted input and cloned back
-  over the directory on a rejection or an inspect query. Dave's sling node
+  over the directory on a rejection or an inspect query. The sling node
   clones the directory after every accepted input, keeps running on the
   directory it wrote, and holds the clone as the rollback checkpoint. The
   CLI's default `--revert-mode=fork` instead forks a JSON-RPC machine server
