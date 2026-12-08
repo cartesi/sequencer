@@ -191,6 +191,48 @@ ties the collector's bundling to the node's Merkle assembly. The toy spec
 mitigates from the other side. No second implementation of the commitment
 checks the node's epoch by epoch.
 
+## Against unreleased contracts
+
+The node takes two things from one release of cartesi/rollups-contracts: the
+`cartesi-rollups-contracts` crate, which carries every contract interface
+the node calls, PRT's included, and the devnet state its tests load. To try
+the node against a PRT or a `DaveConsensus` that no release carries, give it
+both from a rollups-contracts tree that has the change. For a change in PRT
+that tree first points its PRT dependency at the commit (cartesi/dave,
+`docs/build-system.md`, A change that crosses the pin). Two ways are known
+to work. Both are steps by hand: there is no tool and no CI job for them.
+
+From a clone, before any tag:
+
+1. In the rollups-contracts clone, `make rust-bindings` writes the crate
+   under `out/bindings`, and the devnet target writes `state.json` and
+   `deployments/31337`.
+2. Here, a `[patch.crates-io]` entry in the root `Cargo.toml` names a copy
+   of that crate, and the requirement there asks for the version the crate
+   declares. A copy inside this tree also goes in the workspace's
+   `exclude`. A patch applies only in the workspace that writes it, so the
+   consumer manifest that `sequencer/c-application-smoke.sh` writes needs
+   the same entry.
+3. Pack the state and `deployments/` as the release asset packs them, and
+   give the root `justfile` the archive's path and SHA-256; `just
+   setup-devnet-deps` unpacks it where the tests look.
+4. Run `cargo test -p cartesi-sling-node`, `just sling test-harness` and
+   `just sling test-e2e`. The node's tests read every address from
+   `deployments/31337`; the sequencer's tests and the example hold some as
+   constants, and their gates fail where one moved.
+
+From a pre-release tag of rollups-contracts: the tag publishes the crate,
+the Soldeer package and the devnet state, and the node moves to it as to
+any release. That is `ROLLUPS_CONTRACTS_VERSION` in `toolchain-pins.env`,
+the requirement in the root `Cargo.toml`, the archive's hash in the root
+`justfile`, and the versioned name in the test sources that
+`scripts/verify-toolchain-pins.sh` lists.
+
+The first way costs no release, and its addresses are a release's only if
+the release builds the same bytes; the second gives what a consumer can
+pin. This repository never lands on the first: a patch entry is for a
+branch.
+
 ## Scenario inventory
 
 Machine programs (`machine/test-programs/`): `echo` (accepts and rejects

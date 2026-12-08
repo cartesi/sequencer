@@ -74,7 +74,8 @@ The recipes need what `just setup` prepares: the stock programs in
 `machine/test-programs/` and the devnet state. Every ignored test names the
 recipe that runs it, and CI's `sling` job runs the `just sling` recipes above;
 `just sling test-live-rpc` runs against third-party providers and stays out of
-CI.
+CI. To run them against a PRT or a `DaveConsensus` that no release carries,
+see [`docs/test-harness.md`](docs/test-harness.md#against-unreleased-contracts).
 
 ## Change discipline
 
