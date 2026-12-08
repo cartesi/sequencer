@@ -6,9 +6,9 @@
 # what it flags, then run `bash scripts/verify-action-pins.sh --upstream` and
 # bump, or knowingly keep, each pin it flags. An action only this workflow uses gets
 # no CI run, so a bumped one first runs at the tag; if it fails, fix it on main
-# and dispatch this workflow for the same tag. If sequencer/src/storage/migrations/
+# and dispatch this workflow for the same tag. If sequencer/sequencer/src/storage/migrations/
 # changed since the previous tag, say so in the release notes: operators upgrade
-# across a schema change by rebuilding (docs/running.md#upgrades).
+# across a schema change by rebuilding (sequencer/docs/running.md#upgrades).
 
 name: Release
 
@@ -119,7 +119,7 @@ jobs:
             echo
             echo "The sequencer library composed with the example toy wallet, configured for Sepolia."
             echo "Setup, configuration, exit codes, and upgrades:"
-            echo "https://github.com/cartesi/sequencer/blob/${TAG}/docs/running.md"
+            echo "https://github.com/cartesi/sequencer/blob/${TAG}/sequencer/docs/running.md"
           } > "package/wallet-sequencer-${TAG}-linux-${ARCH}/RUNNING.md"
 
           tar -C package -czf "dist/wallet-sequencer-${TAG}-linux-${ARCH}.tar.gz" "wallet-sequencer-${TAG}-linux-${ARCH}"
@@ -166,13 +166,13 @@ jobs:
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
           set -euo pipefail
-          test -d examples/canonical-app/out/canonical-machine-image
-          test -d examples/canonical-app/out/canonical-machine-image-sepolia
+          test -d examples/wallet/canonical-app/out/canonical-machine-image
+          test -d examples/wallet/canonical-app/out/canonical-machine-image-sepolia
           mkdir -p dist
-          tar -C examples/canonical-app/out -czf "dist/canonical-machine-image-devnet-${TAG}.tar.gz" canonical-machine-image
-          tar -C examples/canonical-app/out -czf "dist/canonical-machine-image-sepolia-${TAG}.tar.gz" canonical-machine-image-sepolia
+          tar -C examples/wallet/canonical-app/out -czf "dist/canonical-machine-image-devnet-${TAG}.tar.gz" canonical-machine-image
+          tar -C examples/wallet/canonical-app/out -czf "dist/canonical-machine-image-sepolia-${TAG}.tar.gz" canonical-machine-image-sepolia
           # The release manifest records each image's template hash.
-          template_hash() { cartesi-machine --load="examples/canonical-app/out/$1" --initial-hash 2>&1 | grep -oE '0x[0-9a-f]{64}'; }
+          template_hash() { cartesi-machine --load="examples/wallet/canonical-app/out/$1" --initial-hash 2>&1 | grep -oE '0x[0-9a-f]{64}'; }
           {
             echo "devnet=$(template_hash canonical-machine-image)"
             echo "sepolia=$(template_hash canonical-machine-image-sepolia)"
@@ -250,8 +250,8 @@ jobs:
           # Also skips the build-record artifact, which broke publish's download.
           DOCKER_BUILD_SUMMARY: "false"
         with:
-          context: .
-          file: watchdog/Dockerfile
+          context: sequencer
+          file: sequencer/watchdog/Dockerfile
           platforms: linux/amd64,linux/arm64
           push: true
           tags: |

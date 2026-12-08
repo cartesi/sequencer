@@ -1,0 +1,23 @@
+[package]
+name = "sequencer-rust-client"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description.workspace = true
+homepage.workspace = true
+repository.workspace = true
+readme = "../../README.md"
+authors.workspace = true
+
+[dependencies]
+alloy-primitives = { workspace = true }
+sequencer-core = { path = "../sequencer-core" }
+reqwest = { workspace = true, features = ["json", "query", "rustls"] }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+tokio-tungstenite = { workspace = true }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["macros", "rt", "io-util", "net", "time"] }

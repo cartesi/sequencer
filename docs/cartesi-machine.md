@@ -19,7 +19,7 @@ release therefore invalidates every stored image, release tarball, and
 watchdog checkpoint: rebuild the canonical images and the watchdog test guest
 (the recipes reuse an image that exists), and start each new deployment's
 watchdog from a new state directory
-([upgrades](watchdog/operator-deployment.md#upgrades)). A patch release of the
+([upgrades](../sequencer/docs/watchdog/operator-deployment.md#upgrades)). A patch release of the
 same minor loads them and, by the emulator's design since 0.15.2, keeps the
 root hash; the pins name the exact release all the same. The kernel and guest
 tools are the ones the emulator release's `dependencies.lock` names, and move
@@ -45,7 +45,7 @@ not:
 - the emulator's minor release, even with every other input fixed (the machine
   identifiers and the microarchitecture's state are part of the root hash, and
   execution fixes change what runs), and its kernel (`toolchain-pins.env`);
-- the rootfs: what [`mkrootfs.py`](../sdk/guest/rootfs/mkrootfs.py) puts in
+- the rootfs: what [`mkrootfs.py`](../machine/guest/rootfs/mkrootfs.py) puts in
   it (the busybox of `BUSYBOX_SHA256`, `cartesi-init` from the
   `machine-guest-tools` submodule, `xhalt`, and two account files), and
   `xgenext2fs`. Nothing in it comes from a package repository or runs at build
@@ -57,7 +57,7 @@ not:
   (`cross-toolchain`) and a cold build is reproducible;
 - the dapp binary: the `rust-toolchain.toml` channel, every `Cargo.lock` entry
   in `canonical-app`'s build graph, the cross image digest in
-  `examples/canonical-app/Cross.toml`, `CROSS_VERSION`, libcmt's sources in the
+  `examples/wallet/canonical-app/Cross.toml`, `CROSS_VERSION`, libcmt's sources in the
   submodule (the cross image's C compiler builds them), and the static-linking
   flag in `.cargo/config.toml`. The build graph
   includes the proc macros and build-dependencies that only run on the host
@@ -69,14 +69,14 @@ not:
   machine; `cargo tree -p canonical-app --target all -e normal,build` lists a
   superset from any machine, and an update outside it leaves the binary
   byte-identical;
-- any source change in a guest crate (`sequencer-core`, `sdk/guest/*`,
-  `examples/app-core`, `examples/canonical-app`), even in code the guest never
+- any source change in a guest crate (`sequencer-core`, `machine/guest/*`,
+  `examples/wallet/app-core`, `examples/wallet/canonical-app`), even in code the guest never
   calls: recompiling a crate shifts its constants and code layout.
 
 The checkout path does not enter the hash, and `just canonical-print-build-hashes`
 prints all four inputs to compare; compare cold builds, since a warm `target/`
 can hold crates compiled before `rust-src` arrived. A move that is meant to preserve behavior is
-checked against [`tests/fixtures/consensus_vectors_v1.json`](../tests/fixtures/consensus_vectors_v1.json),
+checked against [`sequencer/tests/fixtures/consensus_vectors_v1.json`](../sequencer/tests/fixtures/consensus_vectors_v1.json),
 which pins the consensus bytes (EIP-712 hashes, signature recovery, SSZ, fee
 table, output payloads) natively and, through `canonical-test`'s golden cases,
 in the built image, where each signature variant is checked for running as the
@@ -97,7 +97,7 @@ CLI's epoch driver without a hash builder (`run_advance_state_epoch` and
 is the test oracle. They differ only at the corners stated below, at the rule
 each qualifies; there the watchdog follows the step and sling, apart from the
 deliberate differences the
-[watchdog README](watchdog/README.md#why-it-is-built-this-way) lists.
+[watchdog README](../sequencer/docs/watchdog/README.md#why-it-is-built-this-way) lists.
 
 | Guest outcome after an input | Host action |
 |---|---|
@@ -259,7 +259,7 @@ answering an inspect query:
   kernel headers.
 - **The guest image holds no distribution.** Its root filesystem is a static
   busybox, `cartesi-init`, `xhalt`, two account files and the application, a
-  static musl binary ([`sdk/guest/rootfs`](../sdk/guest/rootfs)): no loader, no
+  static musl binary ([`machine/guest/rootfs`](../machine/guest/rootfs)): no loader, no
   shared library, and no package. `cartesi-init` runs every command as
   `busybox <applet>` and the image has no applet links, so an entrypoint or a
   helper script names busybox the same way.
@@ -279,7 +279,7 @@ answering an inspect query:
   or chowns. The upstream binaries do not run in this image, so the watchdog
   test guest ships a shell stand-in for `nvram`.
 - **trolley has no exception call.** A guest that must raise a CMIO exception
-  does it through `libcmt-sys` directly (see `watchdog/test-guest`).
+  does it through `libcmt-sys` directly (see `sequencer/watchdog/test-guest`).
 - **The last input stays in the machine.** The CMIO receive buffer keeps it,
   and it is part of the machine state: root hashes agree only for byte-identical
   inputs, metadata included.

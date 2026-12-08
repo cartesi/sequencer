@@ -3,20 +3,20 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # Nested justfiles as modules: `just watchdog <r>`, `just canonical <r>`,
 # `just bench <r>` (also `just <mod> --list`). The curated recipes below are
 # top-level shortcuts for the common cross-cutting operations.
-mod watchdog 'watchdog/justfile'
-mod canonical 'examples/canonical-app/justfile'
-mod bench 'tests/benchmarks/justfile'
+mod watchdog 'sequencer/watchdog/justfile'
+mod canonical 'examples/wallet/canonical-app/justfile'
+mod bench 'sequencer/tests/benchmarks/justfile'
 
 # ── Devnet dependency pins ───────────────────────────────────────────
 # The pre-deployed Anvil state published by the rollups-contracts release,
-# plus the forge-built MockERC20 fixture. Consumed by tests/harness — and
+# plus the forge-built MockERC20 fixture. Consumed by sequencer/tests/harness — and
 # through it e2e, benchmarks, and the watchdog compare harness — so the
 # setup recipe lives here at the root; the versions come from toolchain-pins.env.
 rollups_contracts_version := `grep '^ROLLUPS_CONTRACTS_VERSION=' toolchain-pins.env | cut -d= -f2`
 anvil_version := `sed -n 's/^FOUNDRY_VERSION=v//p' toolchain-pins.env`
 anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version
-anvil_dump_dir := "tests/.deps/" + anvil_dump_name
-anvil_dump_tar := "tests/.deps/" + anvil_dump_name + ".tar.gz"
+anvil_dump_dir := "sequencer/tests/.deps/" + anvil_dump_name
+anvil_dump_tar := "sequencer/tests/.deps/" + anvil_dump_name + ".tar.gz"
 anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version + "/" + anvil_dump_name + ".tar.gz"
 root_anvil_dump_tar := anvil_dump_name + ".tar.gz"
 # The release publishes no checksum file, so the hash is pinned here
@@ -42,7 +42,7 @@ test-watchdog:
 test-watchdog-e2e:
     just watchdog test-e2e
 
-# Build the watchdog's vendored native Lua modules (lcurl, lfs) into .deps/lua.
+# Build the watchdog's vendored native Lua modules (lcurl, lfs) into sequencer/.deps/lua.
 watchdog-lua-deps:
     @just watchdog lua-deps
 
@@ -65,18 +65,18 @@ test-rollups-e2e: setup ensure-machine-image ensure-sepolia-machine-image
     cargo run -p rollups-e2e --bin rollups-e2e
 
 ensure-machine-image:
-    @test -d examples/canonical-app/out/canonical-machine-image || just canonical build-machine-image
+    @test -d examples/wallet/canonical-app/out/canonical-machine-image || just canonical build-machine-image
 
 ensure-sepolia-machine-image:
-    @test -d examples/canonical-app/out/canonical-machine-image-sepolia || just canonical build-machine-image-sepolia
+    @test -d examples/wallet/canonical-app/out/canonical-machine-image-sepolia || just canonical build-machine-image-sepolia
 
-# Rollups-contracts anvil dump (SHA256-verified) + tests/contracts fixtures.
+# Rollups-contracts anvil dump (SHA256-verified) + sequencer/tests/contracts fixtures.
 setup-devnet-deps:
-    @mkdir -p tests/.deps
+    @mkdir -p sequencer/tests/.deps
     @if [[ ! -f {{anvil_dump_tar}} ]]; then if [[ -f {{root_anvil_dump_tar}} ]]; then cp {{root_anvil_dump_tar}} {{anvil_dump_tar}}; else wget {{anvil_dump_url}} -O {{anvil_dump_tar}}; fi; fi
     @echo "{{anvil_dump_sha256}}  {{anvil_dump_tar}}" | shasum -a 256 -c - >/dev/null || { echo "SHA256 mismatch for {{anvil_dump_tar}} — delete it and re-run 'just setup'"; exit 1; }
     @if [[ ! -f {{anvil_dump_dir}}/state.json ]]; then rm -rf {{anvil_dump_dir}}; mkdir -p {{anvil_dump_dir}}; tar -xzf {{anvil_dump_tar}} -C {{anvil_dump_dir}}; fi
-    forge build --root tests/contracts
+    forge build --root sequencer/tests/contracts
 
 setup:
     git submodule update --init
@@ -102,8 +102,8 @@ canonical-print-build-hashes:
 clean:
     cargo clean
     rm -rf sequencer-data
-    rm -rf tests/.deps
-    rm -rf tests/contracts/out tests/contracts/cache
+    rm -rf sequencer/tests/.deps
+    rm -rf sequencer/tests/contracts/out sequencer/tests/contracts/cache
     just canonical clean
     just bench clean
 

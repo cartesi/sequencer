@@ -1,29 +1,29 @@
 [workspace]
 resolver = "2"
 members = [
-  "sequencer",
-  "sequencer-core",
-  "sdk/rust-client",
-  "bindings/c-app-engine",
-  "bindings/c-app-sequencer",
-  "examples/app-core",
-  "examples/canonical-app",
-  "examples/canonical-test",
-  "examples/wallet-sequencer",
-  "examples/c-wallet-engine",
-  "examples/c-wallet-sequencer",
-  "tests/benchmarks",
-  "tests/harness",
-  "tests/e2e",
-  "watchdog/test-guest",
-  "sdk/guest/libcmt-sys",
-  "sdk/guest/trolley",
-  "sdk/guest/xhalt",
-  "sdk/guest/testsi",
-  "sdk/guest/testsi/testsi-macros",
-  "sdk/guest/rollups-types",
+  "sequencer/sequencer",
+  "sequencer/sequencer-core",
+  "sequencer/sequencer-rust-client",
+  "sequencer/c-app-engine",
+  "sequencer/c-app-sequencer",
+  "examples/wallet/app-core",
+  "examples/wallet/canonical-app",
+  "examples/wallet/canonical-test",
+  "examples/wallet/wallet-sequencer",
+  "examples/wallet/c-wallet-engine",
+  "examples/wallet/c-wallet-sequencer",
+  "sequencer/tests/benchmarks",
+  "sequencer/tests/harness",
+  "sequencer/tests/e2e",
+  "sequencer/watchdog/test-guest",
+  "machine/guest/libcmt-sys",
+  "machine/guest/trolley",
+  "machine/guest/xhalt",
+  "machine/testsi",
+  "machine/testsi/testsi-macros",
+  "machine/guest/rollups-types",
 ]
-default-members = ["sequencer", "examples/wallet-sequencer"]
+default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]
 
 [workspace.package]
 version = "0.1.0"
@@ -40,11 +40,11 @@ authors = [
 ]
 
 [workspace.dependencies]
-# ── Guest SDK: canonical-guest crates (see sdk/guest/README.md) ──
-libcmt-sys = { version = "0.1", path = "sdk/guest/libcmt-sys" }
-trolley = { version = "0.1", path = "sdk/guest/trolley" }
-testsi = { version = "0.1", path = "sdk/guest/testsi" }
-rollups-types = { version = "0.1", path = "sdk/guest/rollups-types" }
+# ── Guest SDK: canonical-guest crates (see machine/guest/README.md) ──
+libcmt-sys = { version = "0.1", path = "machine/guest/libcmt-sys" }
+trolley = { version = "0.1", path = "machine/guest/trolley" }
+testsi = { version = "0.1", path = "machine/testsi" }
+rollups-types = { version = "0.1", path = "machine/guest/rollups-types" }
 
 # ── Contracts (exact pin; equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env,
 #    checked by scripts/verify-toolchain-pins.sh) ──

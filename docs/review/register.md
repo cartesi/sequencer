@@ -18,7 +18,7 @@ are proposed work.
 
 ### Bound the canonical direct-input fridge
 
-The shared [scheduler](../../sequencer-core/src/scheduler/mod.rs) retains raw
+The shared [scheduler](../../sequencer/sequencer-core/src/scheduler/mod.rs) retains raw
 direct payloads without a byte budget. The age backstop does not bound memory,
 and HTTP controls cannot limit canonical L1 traffic. QA's guest/node OOM
 evidence supports investigating this independently of the toy wallet's state
@@ -46,10 +46,10 @@ strategy.
 
 Next: settle that transition and measure headroom, then exercise delayed fresh
 batches, same-block overflow, outages, and replay/rebuild agreement. Preserve
-the [checkpoint eligibility rule](../recovery/cockroach.md#checkpoint-eligibility):
+the [checkpoint eligibility rule](../../sequencer/docs/recovery/cockroach.md#checkpoint-eligibility):
 forcing one direct while leaving another from the same block queued can require
-an earlier checkpoint or genesis. The [scheduler contract](../protocol/scheduler-semantics.md)
-and [application contract](../protocol/application-contract.md) own the boundaries
+an earlier checkpoint or genesis. The [scheduler contract](../../sequencer/docs/protocol/scheduler-semantics.md)
+and [application contract](../../sequencer/docs/protocol/application-contract.md) own the boundaries
 the implementation must update together.
 
 ### Batch-size accounting omits SSZ overhead
@@ -61,9 +61,9 @@ understates a maximum-size operation; smaller actual payloads can mask it.
 This is a batch-target accounting discrepancy, not a demonstrated protocol-size
 overflow. The discrepancy is not a universal percentage.
 
-Evidence: [`SignedUserOp`](../../sequencer-core/src/user_op.rs),
-[`Batch` / `Frame` / `WireUserOp`](../../sequencer-core/src/batch.rs), and
-`user_op_count_to_bytes` in the [lane](../../sequencer/src/ingress/inclusion_lane/mod.rs).
+Evidence: [`SignedUserOp`](../../sequencer/sequencer-core/src/user_op.rs),
+[`Batch` / `Frame` / `WireUserOp`](../../sequencer/sequencer-core/src/batch.rs), and
+`user_op_count_to_bytes` in the [lane](../../sequencer/sequencer/src/ingress/inclusion_lane/mod.rs).
 Next: compare the intended bound with serialized batches across payload/frame
 counts, then correct the estimate and check the separately configured
 `batch_policy.log_user_op_bytes` used for fee accounting.
@@ -78,7 +78,7 @@ counts, then correct the estimate and check the separately configured
   cancels the wait. Under the fail-stop model this costs nothing, since nothing
   useful can happen meanwhile. Revisit on a partial failure where block polling
   stalls while the endpoint otherwise serves; the fix is an outer timeout around
-  the watch. Evidence: [`submitter/poster.rs`](../../sequencer/src/l1/submitter/poster.rs).
+  the watch. Evidence: [`submitter/poster.rs`](../../sequencer/sequencer/src/l1/submitter/poster.rs).
 - **Intermittent C-host recovery WebSocket reset.** At `dc4dd78` on
   2026-09-19, `c_host_recovery_after_stale_batches_test` failed an expected
   message receive with `Connection reset without closing handshake` in the
@@ -86,11 +86,11 @@ counts, then correct the estimate and check the separately configured
   The [PR run](https://github.com/cartesi/sequencer/actions/runs/35456514750/job/105934071941)
   passed all 49 scenarios on the same source tree. The failed run retained no
   child-process log artifact, so the reset's cause is unclassified. CI now
-  uploads `tests/e2e/results/*.log` on failure. On recurrence, use those logs
+  uploads `sequencer/tests/e2e/results/*.log` on failure. On recurrence, use those logs
   to identify the server's last events and the failing receive before changing
   timeouts, teardown, or retry behavior. Evidence: the
-  [recovery scenario](../../tests/e2e/src/test_cases.rs) and
-  [WS receive helper](../../tests/harness/src/ws.rs).
+  [recovery scenario](../../sequencer/tests/e2e/src/test_cases.rs) and
+  [WS receive helper](../../sequencer/tests/harness/src/ws.rs).
 - **Transient SQLite contention stops the submitter and the input reader**
   (input-reader half checked 2026-10-13 at `1a9615d`).
   Submitter read handles use a 50 ms busy timeout; the input reader opens
@@ -100,24 +100,24 @@ counts, then correct the estimate and check the separately configured
   under a restarting supervisor. Frequency and benefit of local retry are
   unmeasured. Check contention for both workers before choosing a bounded
   retry or timeout change; preserve other errors. Evidence:
-  [`storage/open.rs`](../../sequencer/src/storage/open.rs),
-  [`submitter/worker.rs`](../../sequencer/src/l1/submitter/worker.rs),
-  [`l1/reader.rs`](../../sequencer/src/l1/reader.rs),
-  [`commands/error.rs`](../../sequencer/src/commands/error.rs).
+  [`storage/open.rs`](../../sequencer/sequencer/src/storage/open.rs),
+  [`submitter/worker.rs`](../../sequencer/sequencer/src/l1/submitter/worker.rs),
+  [`l1/reader.rs`](../../sequencer/sequencer/src/l1/reader.rs),
+  [`commands/error.rs`](../../sequencer/sequencer/src/commands/error.rs).
 - **Overlapping admission policies.** The generic
-  [`lifecycle` preflight](../../sequencer/src/storage/lifecycle.rs) contains
+  [`lifecycle` preflight](../../sequencer/sequencer/src/storage/lifecycle.rs) contains
   setup/rebuild branches, but production calls it only for run/flush; setup
   and rebuild reach the shared completion rule only inside
-  `complete_baseline_setup`. [`setup`](../../sequencer/src/commands/setup/mod.rs)
+  `complete_baseline_setup`. [`setup`](../../sequencer/sequencer/src/commands/setup/mod.rs)
   has its own admission path with an intentionally tested already-complete
   no-op. Consolidate when the shared recovery tool reshapes setup; there is no
   demonstrated conflicting live route.
 - **Fee-observation visibility.**
-  [`log_gas_price_updated_at_ms`](../../sequencer/src/storage/fee_oracle.rs)
+  [`log_gas_price_updated_at_ms`](../../sequencer/sequencer/src/storage/fee_oracle.rs)
   is persisted, with no production reader. Decide whether operator SQL
   inspection suffices or a real consumer needs exposure before adding an
   endpoint or removing the stamp. The accepted
-  [oracle outage policy](../threat-model/README.md#fee-oracle) is an
+  [oracle outage policy](../../sequencer/docs/threat-model/README.md#fee-oracle) is an
   economic tradeoff, independent of whether a health field exposes age. The
   oracle rewrites the stamp on every successful poll, unchanged price included,
   so a stale stamp means failing polls. That is one FULL-sync commit per
@@ -127,10 +127,10 @@ counts, then correct the estimate and check the separately configured
   cascade commit. Before adding harness machinery, identify the missing
   observation: safe nonce consumption must exclude a later original landing,
   and a restarted recovery must rederive facts without reusing the previous
-  attempt's flush witness. Use the [recovery model](../recovery/README.md) to
+  attempt's flush witness. Use the [recovery model](../../sequencer/docs/recovery/README.md) to
   bound a scenario and assess whether existing component tests suffice.
-- **OpenAPI drift.** [`openapi.yaml`](../../openapi.yaml) is hand-maintained
-  beside the [API contract](../api.md). CI lints its structure, but
+- **OpenAPI drift.** [`sequencer/openapi.yaml`](../../sequencer/openapi.yaml) is hand-maintained
+  beside the [API contract](../../sequencer/docs/api.md). CI lints its structure, but
   nothing checks it against the routes or serde wire types; only the
   change-together rule in [AGENTS.md](../../AGENTS.md#http-endpoints) keeps them
   aligned. Checked 2026-10-04 against the code at `27e55ce`. Next: if a
@@ -162,8 +162,8 @@ at `6b2a233`.
   own rolled-back volume. A covering `(sender, nonce, batch_index)` index would
   skip the table fetch per entry. Revisit with a measurement on production-like
   Linux storage, or when lane throughput is the limit. Evidence:
-  [`0001_schema.sql`](../../sequencer/src/storage/migrations/0001_schema.sql),
-  [`storage/ingress.rs`](../../sequencer/src/storage/ingress.rs).
+  [`0001_schema.sql`](../../sequencer/sequencer/src/storage/migrations/0001_schema.sql),
+  [`storage/ingress.rs`](../../sequencer/sequencer/src/storage/ingress.rs).
 - **Checkpoints run inside the lane's commit.** No connection sets
   `wal_autocheckpoint`, so SQLite's default 1,000-page checkpoint runs inline in
   the `COMMIT` of whichever writer crosses it, usually the lane. It is the p99
@@ -171,7 +171,7 @@ at `6b2a233`.
   is to disable autocheckpoint on the lane's connection and run `PASSIVE`
   checkpoints from a background connection; the risk to bound is WAL growth
   while readers hold snapshots. Unmeasured beyond that record. Evidence:
-  [`storage/open.rs`](../../sequencer/src/storage/open.rs).
+  [`storage/open.rs`](../../sequencer/sequencer/src/storage/open.rs).
 - **Per-request read connections.** `/fee`, `/nonce`, `/history`, and the
   finalized-state routes open a fresh read-only connection per request, so each
   pays a file open, a schema parse on its first statement, and cold page and
@@ -181,8 +181,8 @@ at `6b2a233`.
   `current_fee_quote` builds a full `WriteHead`, including two `COUNT(*)` scans
   of the Tip's user ops, to return two numbers; that cost is bounded by batch
   size and unmeasured. Evidence:
-  [`ingress/api.rs`](../../sequencer/src/ingress/api.rs),
-  [`storage/queries.rs`](../../sequencer/src/storage/queries.rs).
+  [`ingress/api.rs`](../../sequencer/sequencer/src/ingress/api.rs),
+  [`storage/queries.rs`](../../sequencer/sequencer/src/storage/queries.rs).
 - **Per-batch snapshots run on the lane.** Every batch close writes its
   snapshot before the sealing commit, so admission waits for
   `Application::create_dump` and the sequencer's fsyncs. Closes fire on the fee
@@ -190,15 +190,15 @@ at `6b2a233`.
   load several land per L1 block and the stall grows with throughput over target
   size. Exact per-batch snapshots stay: restart, acceptance comparison, and
   recovery select the exact batch's snapshot
-  ([lifecycle](../snapshots/lifecycle.md#creation-and-restart)). For a
+  ([lifecycle](../../sequencer/docs/snapshots/lifecycle.md#creation-and-restart)). For a
   large-state native engine, the mitigation is a `create_dump` that clones files
   on a copy-on-write filesystem (XFS with `reflink=1`, btrfs, APFS); see the
   [clone costs](../cartesi-machine.md). Unmeasured beyond the batch-close
   event's `snapshot_ms`. Revisit, per the
-  [capacity assumption](../protocol/application-contract.md#5-operational-capacity-for-l1-reconciliation),
+  [capacity assumption](../../sequencer/docs/protocol/application-contract.md#5-operational-capacity-for-l1-reconciliation),
   when its p99 on deployment storage exceeds about 250 ms or retained snapshots
   exceed the deployment's disk budget. Evidence:
-  [`inclusion_lane/snapshot.rs`](../../sequencer/src/ingress/inclusion_lane/snapshot.rs)
+  [`inclusion_lane/snapshot.rs`](../../sequencer/sequencer/src/ingress/inclusion_lane/snapshot.rs)
   (added 2026-10-13 at `462e4d1`).
 - **Bounded ingestion for syncs without a lane** (checked 2026-10-13 at
   `1a9615d`). A reader tick fetches `[cursor, safe]` whole, holds every event in
@@ -222,9 +222,9 @@ at `6b2a233`.
   loads every input after its checkpoint. Act when `safe_inputs` payload bytes
   approach a quarter of the recovery host's memory, when a recovery sync fails
   on a transient mid-crawl, or when the reader becomes a crate shared with
-  another node. Evidence: [`l1/reader.rs`](../../sequencer/src/l1/reader.rs),
-  [`l1/partition.rs`](../../sequencer/src/l1/partition.rs),
-  [`storage/l1_inputs.rs`](../../sequencer/src/storage/l1_inputs.rs).
+  another node. Evidence: [`l1/reader.rs`](../../sequencer/sequencer/src/l1/reader.rs),
+  [`l1/partition.rs`](../../sequencer/sequencer/src/l1/partition.rs),
+  [`storage/l1_inputs.rs`](../../sequencer/sequencer/src/storage/l1_inputs.rs).
 
 ## Verification gaps
 
@@ -234,12 +234,12 @@ at the smallest useful boundary when working on that behavior.
 
 | Boundary | Existing evidence and remaining check |
 |---|---|
-| Elapsed-time danger | Storage/procedure coverage exists. Add a process scenario isolating `EstimatedBatchInDanger` from stale-view refusal: retry at exit 20 without a speculative cascade. Start in [recovery](../../sequencer/src/recovery/mod.rs) and the [E2E scenarios](../../tests/e2e/src/test_cases.rs). |
-| Canonical divergence | Storage freeze and startup refusal are covered separately. Compose accepted divergent input, runtime stop, and refusal after respawn in a process test; frontier must remain frozen. See [I15](../invariants.md#i15-divergence-marker-present--acceptance-frontier-frozen). |
-| Rebuilt anchor | Anchor unit mechanics and rebuild round-trip are covered. Exercise a later full-tear cascade after a nonzero-anchor rebuild and verify submission resumes at that anchor. See [I16](../invariants.md#i16-the-batch-tree-has-exactly-one-valid-parentless-root-carrying-the-deployments-anchor-nonce). |
-| Same-block directs | `multi_deposit_reconciliation_test` accumulates directs in separate blocks. Queue portal sends, mine once, assert equal receipt blocks, and verify canonical/WS order and attribution in the [E2E scenarios](../../tests/e2e/src/test_cases.rs). |
-| Boot failure exits | Exit 20 now has a process assertion; exits 40/1 still need exact assertions in applicable setup/failure scenarios, so the supervisor receives the intended recovery/retry hint. Start in the [E2E scenarios](../../tests/e2e/src/test_cases.rs) and [exit contract](../../sequencer/src/commands/error.rs). |
-| SDK HTTPS | A test pins that `https://` endpoints open with a TLS ClientHello. Certificate rejection is untested; it relies on reqwest's rustls platform verifier, with no override in the SDK. Add a rejection test if the SDK gains custom roots. See the [client](../../sdk/rust-client/src/lib.rs). |
+| Elapsed-time danger | Storage/procedure coverage exists. Add a process scenario isolating `EstimatedBatchInDanger` from stale-view refusal: retry at exit 20 without a speculative cascade. Start in [recovery](../../sequencer/sequencer/src/recovery/mod.rs) and the [E2E scenarios](../../sequencer/tests/e2e/src/test_cases.rs). |
+| Canonical divergence | Storage freeze and startup refusal are covered separately. Compose accepted divergent input, runtime stop, and refusal after respawn in a process test; frontier must remain frozen. See [I15](../../sequencer/docs/invariants.md#i15-divergence-marker-present--acceptance-frontier-frozen). |
+| Rebuilt anchor | Anchor unit mechanics and rebuild round-trip are covered. Exercise a later full-tear cascade after a nonzero-anchor rebuild and verify submission resumes at that anchor. See [I16](../../sequencer/docs/invariants.md#i16-the-batch-tree-has-exactly-one-valid-parentless-root-carrying-the-deployments-anchor-nonce). |
+| Same-block directs | `multi_deposit_reconciliation_test` accumulates directs in separate blocks. Queue portal sends, mine once, assert equal receipt blocks, and verify canonical/WS order and attribution in the [E2E scenarios](../../sequencer/tests/e2e/src/test_cases.rs). |
+| Boot failure exits | Exit 20 now has a process assertion; exits 40/1 still need exact assertions in applicable setup/failure scenarios, so the supervisor receives the intended recovery/retry hint. Start in the [E2E scenarios](../../sequencer/tests/e2e/src/test_cases.rs) and [exit contract](../../sequencer/sequencer/src/commands/error.rs). |
+| SDK HTTPS | A test pins that `https://` endpoints open with a TLS ClientHello. Certificate rejection is untested; it relies on reqwest's rustls platform verifier, with no override in the SDK. Add a rejection test if the SDK gains custom roots. See the [client](../../sequencer/sequencer-rust-client/src/lib.rs). |
 | Uniswap-mode boot | Source-boundary tests pin setup validation, lazy runtime refresh, and transient quote retention. Existing sequencer E2Es use fixed mode. Decide whether a mock-pool boot scenario warrants its harness cost when changing oracle integration. |
 
 Warm restore already has state/cursor agreement tests and snapshot downloads
@@ -249,13 +249,13 @@ replay; no new snapshot lifecycle is implied.
 
 ## Canonical rules open for the C++ port
 
-The [scheduler spec](../protocol/scheduler-semantics.md) marks these rules
+The [scheduler spec](../../sequencer/docs/protocol/scheduler-semantics.md) marks these rules
 **pending**. Each changes the canonical machine image or its wire format, so
 they are agreed with the port's author. The wire-format bump ships first, on
 its own, after draining sealed batches and before the first production deploy;
 the rest ship in the port's image. Checked 2026-10-14 at `32bf8de`;
 evidence: the spec's links and
-[`consensus_vectors_v1.json`](../../tests/fixtures/consensus_vectors_v1.json).
+[`consensus_vectors_v1.json`](../../sequencer/tests/fixtures/consensus_vectors_v1.json).
 
 - **Signature acceptance set.** The guest and `POST /tx` accept every `v ≥ 35`
   and the high-`s` twin, as alloy does. Proposed: `v ∈ {27, 28}` and low `s`

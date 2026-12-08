@@ -62,7 +62,7 @@ jobs:
             shellcheck
 
       - name: Shell lint
-        run: shellcheck scripts/*.sh watchdog/sequencer-watchdog watchdog/test-guest/nvram.sh
+        run: shellcheck scripts/*.sh sequencer/c-application-smoke.sh sequencer/watchdog/lua-deps.sh sequencer/watchdog/docker-smoke.sh sequencer/watchdog/sequencer-watchdog sequencer/watchdog/test-guest/nvram.sh
 
       # canonical-test links the emulator through testsi's cartesi-machine
       # bindings, so the workspace build needs the pinned CM .deb and the
@@ -96,19 +96,19 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Watchdog Lua lint
-        run: cd watchdog && luacheck --no-color *.lua tests/*.lua tests/fixtures/*.lua
+        run: cd sequencer/watchdog && luacheck --no-color *.lua tests/*.lua tests/fixtures/*.lua
 
       - name: Watchdog Lua unit tests
         run: |
-          bash scripts/watchdog-lua-deps.sh
-          lua5.4 watchdog/tests/run.lua
+          bash sequencer/watchdog/lua-deps.sh
+          lua5.4 sequencer/watchdog/tests/run.lua
 
       - name: Test
         timeout-minutes: 15
         run: cargo test --workspace --all-targets --all-features --locked
 
       - name: C application archive and downstream consumer
-        run: bash scripts/ci-c-application-smoke.sh
+        run: bash sequencer/c-application-smoke.sh
 
   openapi:
     runs-on: ubuntu-24.04
@@ -129,6 +129,7 @@ jobs:
           node-version: 22
 
       - name: Lint OpenAPI definition
+        working-directory: sequencer
         run: npx --yes "@redocly/cli@${REDOCLY_CLI_VERSION}" lint openapi.yaml
 
   # Policy in deny.toml: crate sources block; advisories report without
@@ -207,7 +208,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rollups-e2e-logs-${{ github.run_attempt }}
-          path: tests/e2e/results/*.log
+          path: sequencer/tests/e2e/results/*.log
           retention-days: 7
           if-no-files-found: ignore
 
@@ -230,4 +231,4 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build and smoke-test watchdog image
-        run: bash scripts/ci-watchdog-docker-smoke.sh
+        run: bash sequencer/watchdog/docker-smoke.sh

@@ -12,7 +12,7 @@ Build and evolve a **DeFi sequencer** — the off-chain component that gives use
 
 This is **security-critical infrastructure**. Treat every change with the care that financial systems demand. Correctness, determinism, and safety come before features.
 
-The application in this repository (`examples/app-core/`) is a **toy wallet** (deposit, transfer, withdrawal), kept as the example application for development, tests, and the Sepolia reference deployment. Production applications compose the sequencer library from their own crates. The sequencer itself is the product.
+The application in this repository (`examples/wallet/app-core/`) is a **toy wallet** (deposit, transfer, withdrawal), kept as the example application for development, tests, and the Sepolia reference deployment. Production applications compose the sequencer library from their own crates. The sequencer itself is the product.
 
 ## Requirements
 
@@ -60,22 +60,22 @@ freezes `safe_block`, staleness forces recovery and invalidates them.
 
 The precise acceptance algorithm — decode → sender → nonce → structural →
 staleness → frame execution order → nonce advance — is **owned by
-[`docs/protocol/scheduler-semantics.md`](docs/protocol/scheduler-semantics.md)**.
+[`sequencer/docs/protocol/scheduler-semantics.md`](sequencer/docs/protocol/scheduler-semantics.md)**.
 This section is the map.
 
 Scheduler-acceptance semantics exist in exactly three implementations that must agree:
 
-1. the canonical fold — `Scheduler<A>` ([`sequencer-core/src/scheduler/mod.rs`](sequencer-core/src/scheduler/mod.rs)), the same source compiled into the on-chain machine and driven bare-metal by the recovery fold;
-2. the off-chain acceptance predicate — `ProtocolTiming::scheduler_accepts` ([`sequencer-core/src/protocol.rs`](sequencer-core/src/protocol.rs)), which feeds `safe_accepted_batches`;
+1. the canonical fold — `Scheduler<A>` ([`sequencer/sequencer-core/src/scheduler/mod.rs`](sequencer/sequencer-core/src/scheduler/mod.rs)), the same source compiled into the on-chain machine and driven bare-metal by the recovery fold;
+2. the off-chain acceptance predicate — `ProtocolTiming::scheduler_accepts` ([`sequencer/sequencer-core/src/protocol.rs`](sequencer/sequencer-core/src/protocol.rs)), which feeds `safe_accepted_batches`;
 3. the inclusion lane's live prediction (drain + execution order).
 
-[I1](docs/invariants.md#i1-scheduler-acceptance-semantics-agree-across-all-implementations)
+[I1](sequencer/docs/invariants.md#i1-scheduler-acceptance-semantics-agree-across-all-implementations)
 maps them and their one deliberate difference. Changing one requires checking
 the others.
 
 Two mechanical facts the agreement rests on:
 
-- **Drain attribution.** Accumulated newly-safe directs land in the clock-advanced frame — frame K reads "directs ≤ S_K, then user ops validated on top", exactly the scheduler's drain-before-ops rule ([I2](docs/invariants.md)).
+- **Drain attribution.** Accumulated newly-safe directs land in the clock-advanced frame — frame K reads "directs ≤ S_K, then user ops validated on top", exactly the scheduler's drain-before-ops rule ([I2](sequencer/docs/invariants.md)).
 - **Empty batches are never stale and consume the nonce** (no first frame to measure staleness against). Consistent across all implementations, test-pinned.
 
 ## Batch Staleness and Recovery
@@ -86,23 +86,23 @@ freezing `safe_block` to hold back directs. The scheduler skips a stale batch
 without consuming its nonce, and overdue directs are force-drained anyway, which
 bounds censorship at ~4h. Every later batch then arrives at an unexpected nonce,
 so invalidation cascades through the suffix, open batch included
-([scheduler semantics](docs/protocol/scheduler-semantics.md)).
+([scheduler semantics](sequencer/docs/protocol/scheduler-semantics.md)).
 
 - **Automatic recovery** repairs optimistic history after liveness failures: the
   danger detector stops the process at a threshold before staleness, and startup
   settles outstanding submissions and replaces the invalid suffix
-  ([automatic recovery](docs/recovery/README.md)).
+  ([automatic recovery](sequencer/docs/recovery/README.md)).
 - **Cockroach recovery** (`setup --recovery`) rebuilds a fresh data directory from
   a trusted canonical checkpoint and L1 history, including after a sequencer bug
-  ([cockroach recovery](docs/recovery/cockroach.md)).
+  ([cockroach recovery](sequencer/docs/recovery/cockroach.md)).
 
 ## Threat Model (brief)
 
-See [`docs/threat-model/README.md`](docs/threat-model/README.md) for the full model. Key points when reading or writing code:
+See [`sequencer/docs/threat-model/README.md`](sequencer/docs/threat-model/README.md) for the full model. Key points when reading or writing code:
 
 - **Trusted:** InputBox contract, our own Ethereum node (fail-stop, not byzantine), operator config, batch-submitter key.
 - **Adversarial:** `POST /tx` callers, direct-input senders, the L1 mempool and block builders (zombie transactions are a first-class threat).
-- **RPC endpoint:** single (`CARTESI_SEQUENCER_BLOCKCHAIN_HTTP_ENDPOINT`), trusted fail-stop, **must be one consistent node** — no fallback tier exists yet ([RPC endpoint](docs/threat-model/README.md#rpc-endpoint)).
+- **RPC endpoint:** single (`CARTESI_SEQUENCER_BLOCKCHAIN_HTTP_ENDPOINT`), trusted fail-stop, **must be one consistent node** — no fallback tier exists yet ([RPC endpoint](sequencer/docs/threat-model/README.md#rpc-endpoint)).
 - **Self-trust:** normal operation assumes the sequencer's own code is correct; a bug needs a fix and, when state cannot be trusted, cockroach recovery. Automatic recovery does not repair software defects.
 - **In scope:** correctness bugs *and* exploitation. Under rollup semantics, a correctness bug that causes scheduler/sequencer state divergence is as severe as direct theft.
 
@@ -115,24 +115,25 @@ signing, and SSZ batch encoding.
 
 ### Workspace
 
-- `sequencer/` — sequencer **library** (no binary). App crates compose it into a binary.
-- `sequencer-core/` — shared domain types (`Application`, `SignedUserOp`, `SequencedL2Tx`, `Batch`, `Frame`).
-- `examples/app-core/` — toy wallet app implementing the `Application` trait.
-- `examples/wallet-sequencer/` — binary crate: wallet app + sequencer library. The model for what an app author builds (their `Application` impl ≙ `app-core`; their binary crate ≙ this).
-- `bindings/c-app-engine/` — reusable C ABI adapter implementing `Application` for a native engine.
-- `bindings/c-app-sequencer/` — optional C-engine CLI host and external-archive binary.
-- `examples/c-wallet-engine/` — reference wallet engine exporting the C ABI, plus its genesis tool and conformance tests.
-- `examples/c-wallet-sequencer/` — binary composing the C-engine host with the reference wallet engine.
-- `examples/canonical-app/` — on-chain scheduler reference implementation.
-- `examples/canonical-test/` — e2e test harness for the canonical app.
-- `sdk/rust-client/` — Rust client library for the sequencer API.
-- `sdk/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), `testsi` (host-side guest image tests), and the guest images' root filesystem; provenance in its README.
-- `watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](docs/watchdog/README.md)).
-- `tests/{benchmarks,e2e,harness}/` — test infrastructure.
+- `sequencer/sequencer/` — sequencer **library** (no binary). App crates compose it into a binary.
+- `sequencer/sequencer-core/` — shared domain types (`Application`, `SignedUserOp`, `SequencedL2Tx`, `Batch`, `Frame`).
+- `examples/wallet/app-core/` — toy wallet app implementing the `Application` trait.
+- `examples/wallet/wallet-sequencer/` — binary crate: wallet app + sequencer library. The model for what an app author builds (their `Application` impl ≙ `app-core`; their binary crate ≙ this).
+- `sequencer/c-app-engine/` — reusable C ABI adapter implementing `Application` for a native engine.
+- `sequencer/c-app-sequencer/` — optional C-engine CLI host and external-archive binary.
+- `examples/wallet/c-wallet-engine/` — reference wallet engine exporting the C ABI, plus its genesis tool and conformance tests.
+- `examples/wallet/c-wallet-sequencer/` — binary composing the C-engine host with the reference wallet engine.
+- `examples/wallet/canonical-app/` — on-chain scheduler reference implementation.
+- `examples/wallet/canonical-test/` — e2e test harness for the canonical app.
+- `sequencer/sequencer-rust-client/` — Rust client library for the sequencer API.
+- `machine/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), and the guest images' root filesystem; provenance in its README.
+- `machine/testsi/` — `testsi` and `testsi-macros`: host-side guest image tests.
+- `sequencer/watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](sequencer/docs/watchdog/README.md)).
+- `sequencer/tests/{benchmarks,e2e,harness}/` — test infrastructure.
 
 ### Sequencer module layout
 
-Paths below are relative to `sequencer/src/`:
+Paths below are relative to `sequencer/sequencer/src/`:
 
 - `lib.rs` and `harness.rs` — public API and shared CLI harness; app binaries supply their genesis-app constructor.
 - `commands/` — `setup`, `run` (including worker supervision), and `flush`, with command configuration and exit-code classification.
@@ -149,23 +150,23 @@ Paths below are relative to `sequencer/src/`:
 - **Chunk** — bounded list of user ops processed and persisted together to amortize SQLite cost.
 - **Frame** — ordering boundary; commits `safe_block` + user ops.
 - **Batch** — list of frames posted on-chain as one L1 transaction (SSZ-encoded).
-- **Tip** — the open batch at the end of the valid branch; recovery invalidates a suffix and opens a new Tip ([automatic recovery](docs/recovery/README.md#the-state-being-repaired)).
-- **Inclusion lane** — the single ordering lane ([ADR mechanism 4](docs/plans/2026-08-authority-boundary-adr.md)); the only writer of open batch/frame state ([I17](docs/invariants.md)) and the system's execution bottleneck.
+- **Tip** — the open batch at the end of the valid branch; recovery invalidates a suffix and opens a new Tip ([automatic recovery](sequencer/docs/recovery/README.md#the-state-being-repaired)).
+- **Inclusion lane** — the single ordering lane ([ADR mechanism 4](docs/plans/2026-08-authority-boundary-adr.md)); the only writer of open batch/frame state ([I17](sequencer/docs/invariants.md)) and the system's execution bottleneck.
 - **Soft confirmation** — sequencer's predicted ordering, emitted before the batch lands on L1.
-- **Snapshot** — immutable artifact registered at every batch close; acceptance selects the comparison and recovery checkpoint ([snapshot lifecycle](docs/snapshots/lifecycle.md)).
+- **Snapshot** — immutable artifact registered at every batch close; acceptance selects the comparison and recovery checkpoint ([snapshot lifecycle](sequencer/docs/snapshots/lifecycle.md)).
 
 ## Domain Truths
 
 - API validates the EIP-712 signature and enqueues a `SignedUserOp`. Method payload decoding happens during application execution, not at ingress.
 - **Deposits are direct-input-only** (L1 → L2) and must not be represented as user ops.
-- **InputBox payload classification** is by authenticated sender, never by a tag byte: the batch submitter's inputs are batches; any other sender's are direct inputs, stored verbatim ([scheduler semantics](docs/protocol/scheduler-semantics.md#the-one-stream-the-one-classification)).
-- A rejected user op changes no state and is not persisted; the [application contract](docs/protocol/application-contract.md) owns which layer produces each rejection. The charge is a "fee", not "gas": it tracks DA.
-- **The user-nonce rule is contract, not wallet detail** ([user nonces](docs/protocol/application-contract.md#user-nonces)); `GET /nonce` relies on it instead of asking the app.
-- **EIP-712 domain:** both sides build it with `sequencer_core::build_input_domain` ([user-op signatures](docs/protocol/scheduler-semantics.md#user-op-signatures)); setup pins the chain id and app address, validating the chain id against RPC.
+- **InputBox payload classification** is by authenticated sender, never by a tag byte: the batch submitter's inputs are batches; any other sender's are direct inputs, stored verbatim ([scheduler semantics](sequencer/docs/protocol/scheduler-semantics.md#the-one-stream-the-one-classification)).
+- A rejected user op changes no state and is not persisted; the [application contract](sequencer/docs/protocol/application-contract.md) owns which layer produces each rejection. The charge is a "fee", not "gas": it tracks DA.
+- **The user-nonce rule is contract, not wallet detail** ([user nonces](sequencer/docs/protocol/application-contract.md#user-nonces)); `GET /nonce` relies on it instead of asking the app.
+- **EIP-712 domain:** both sides build it with `sequencer_core::build_input_domain` ([user-op signatures](sequencer/docs/protocol/scheduler-semantics.md#user-op-signatures)); setup pins the chain id and app address, validating the chain id against RPC.
 
 ## Application Trait Contract
 
-The [application contract](docs/protocol/application-contract.md) owns the `Application` trait; the [C binding guide](docs/protocol/c-application-binding.md) maps it to native engines. Two rules carry the duality: **any input that succeeded live must succeed on replay** (`AppError` is fatal and defines no canonical successor), and the inclusion lane, canonical scheduler, catch-up, and recovery fold execute inputs only through the shared boundary in `sequencer_core::application`, which checks the engine's reported progress.
+The [application contract](sequencer/docs/protocol/application-contract.md) owns the `Application` trait; the [C binding guide](sequencer/docs/protocol/c-application-binding.md) maps it to native engines. Two rules carry the duality: **any input that succeeded live must succeed on replay** (`AppError` is fatal and defines no canonical successor), and the inclusion lane, canonical scheduler, catch-up, and recovery fold execute inputs only through the shared boundary in `sequencer_core::application`, which checks the engine's reported progress.
 
 ## Type Boundaries
 
@@ -182,17 +183,17 @@ The [application contract](docs/protocol/application-contract.md) owns the `Appl
 
 Only the ingress routes (`POST /tx`, `GET /fee`, `GET /nonce`, `GET /domain`) are
 public; every other route, snapshot and state downloads included, is internal,
-unauthenticated, and **must not be exposed publicly**. The [API contract](docs/api.md)
-owns routes, listeners, shapes, caps, and codes; [`openapi.yaml`](openapi.yaml)
+unauthenticated, and **must not be exposed publicly**. The [API contract](sequencer/docs/api.md)
+owns routes, listeners, shapes, caps, and codes; [`sequencer/openapi.yaml`](sequencer/openapi.yaml)
 renders it for client generation and documentation tools, so change both in the
-same patch. CI lints it; run `direnv exec . redocly lint openapi.yaml` locally.
+same patch. CI lints it; run `cd sequencer && direnv exec . redocly lint openapi.yaml` locally.
 
 ## Command Configuration
 
 Plain `setup` is L1-read-only and never signs; `run` and `flush-mempool` take the
-signing key and read the pinned identity from the database. [Running the sequencer](docs/running.md)
+signing key and read the pinned identity from the database. [Running the sequencer](sequencer/docs/running.md)
 owns invocation and why the submitter address must be dedicated (the devnet uses
-Anvil account 9). [`commands/config.rs`](sequencer/src/commands/config.rs) owns
+Anvil account 9). [`commands/config.rs`](sequencer/sequencer/src/commands/config.rs) owns
 every variable name, default, and validation; check it before documenting or
 changing configuration.
 
@@ -202,7 +203,7 @@ changing configuration.
 - Keep application validation and execution deterministic for a given input/state. No `SystemTime::now()`, `HashMap` iteration order, or floating-point in consensus paths.
 - Surface user-facing errors via `ApiError` (in `http.rs`); keep internal failures descriptive but safe. An error that wraps a cause ends its Display with `: {source}`, because log sinks print Display only. A dependency error whose Display omits its cause (reqwest names only the request kind) is rendered with `l1::provider::error_chain` where it becomes text, in a `String` variant or a log field; it appends only causes the line does not already hold, so it is also safe on our own wrappers of such an error. A failure logs at its verdict's level: ERROR when the cause is a fault or unknown (terminal, unclassified), WARN when the verdict names a planned procedure (a recovery boot, a retry, `setup --recovery`).
 - Avoid introducing heavy dependencies without strong reason.
-- **Impossible states fail loud; they are never handled or absorbed.** The [check policy](docs/invariants.md#the-check-policy-fail-loud) owns the decision test and its reasons; [Self-trust](docs/threat-model/README.md#self-trust) owns the trust boundary.
+- **Impossible states fail loud; they are never handled or absorbed.** The [check policy](sequencer/docs/invariants.md#the-check-policy-fail-loud) owns the decision test and its reasons; [Self-trust](sequencer/docs/threat-model/README.md#self-trust) owns the trust boundary.
 
 ## Documentation Practice
 
@@ -244,8 +245,8 @@ black-box tests around `POST /tx` and commit outcomes for integration.
 Test placement: unit tests are a child module of the code under test, inline
 `#[cfg(test)] mod tests` or `<module>/tests.rs` (or `<topic>_tests.rs`) once
 large, never `#[path]`. Cross-module in-process tests go in
-`sequencer/src/integration_tests/`; devnet, machine and binary tests go in the
-`tests/*` crates. Shared fixtures live in `crate::test_support`;
+`sequencer/sequencer/src/integration_tests/`; devnet, machine and binary tests go in the
+`sequencer/tests/*` crates. Shared fixtures live in `crate::test_support`;
 `storage::test_helpers` keeps the storage-domain ones (seeding, the recovery
 fixture trait, divergence markers); cross-crate signing helpers live in
 `sequencer_core::test_support` behind its `test-support` feature.
@@ -269,7 +270,7 @@ or dependency errors. `cross` builds the guest with the channel's
 `x86_64-unknown-linux-gnu` toolchain on every host; the guest recipes install
 it, with the riscv64 target and `rust-src`, before each build
 (`just canonical cross-toolchain`). libcmt is built from the
-`sdk/guest/machine-guest-tools` submodule, so the workspace needs
+`machine/guest/machine-guest-tools` submodule, so the workspace needs
 `git submodule update --init` after a clone (`just setup` runs it).
 
 ```bash
@@ -280,8 +281,8 @@ direnv exec . cargo fmt --all
 direnv exec . cargo clippy --all-targets --all-features -- -D warnings
 ```
 
-The shared command harness is in [`sequencer/src/harness.rs`](sequencer/src/harness.rs).
-See [Running the sequencer](docs/running.md) for the two-phase `setup` / `run` workflow.
+The shared command harness is in [`sequencer/sequencer/src/harness.rs`](sequencer/sequencer/src/harness.rs).
+See [Running the sequencer](sequencer/docs/running.md) for the two-phase `setup` / `run` workflow.
 
 ## Always / Ask First / Never
 
@@ -293,7 +294,7 @@ See [Running the sequencer](docs/running.md) for the two-phase `setup` / `run` w
 - Run at least `cargo check` before finishing.
 - Read the relevant recovery guide and both current TLA+ models before touching
   recovery code, and the threat model before touching trust-boundary code.
-- Check [`docs/invariants.md`](docs/invariants.md) before changing anything it lists as load-bearing (storage changes cross writer boundaries even when the SQL looks local), the owning design for its assumptions, and [`docs/review/register.md`](docs/review/register.md) for unresolved work in the code you're about to touch. Verify review claims against current code.
+- Check [`sequencer/docs/invariants.md`](sequencer/docs/invariants.md) before changing anything it lists as load-bearing (storage changes cross writer boundaries even when the SQL looks local), the owning design for its assumptions, and [`docs/review/register.md`](docs/review/register.md) for unresolved work in the code you're about to touch. Verify review claims against current code.
 
 ### Ask First
 
@@ -315,7 +316,7 @@ See [Running the sequencer](docs/running.md) for the two-phase `setup` / `run` w
 The schema is one baseline migration, `0001_schema.sql`, edited in place
 whenever the schema changes. There are no forward migrations: a deployment
 upgrades across a schema change by rebuilding its data directory with cockroach
-recovery ([upgrades](docs/running.md#upgrades)). One rehearsed procedure then
+recovery ([upgrades](sequencer/docs/running.md#upgrades)). One rehearsed procedure then
 covers lost state, sequencer bugs, and upgrades, with no migration code to
 maintain and test; the recovery export becomes what carries state between
 releases. Say in the release notes when a release changes the schema. Revisit if
@@ -340,17 +341,17 @@ work reaches another boundary.
 
 | Work | Read first and why |
 |---|---|
-| Scheduler acceptance, batch nonces, direct-input ordering, or frame clock | [Scheduler semantics](docs/protocol/scheduler-semantics.md) — canonical algorithm and the implementations that must agree. |
-| Inclusion lane, storage writes, or runtime concurrency | [Invariant register](docs/invariants.md) — enforcement and consumers; [authority-boundary ADR](docs/plans/2026-08-authority-boundary-adr.md) — ownership, acknowledgement, admission, and terminal stop. |
-| Application implementation, execution, or native integration | [Application contract](docs/protocol/application-contract.md) — determinism, progress, failure, capacity, and checkpoints; [C binding](docs/protocol/c-application-binding.md) for native engines. |
-| Automatic recovery or danger detection | [Automatic recovery](docs/recovery/README.md), then [preemptive.tla](docs/recovery/preemptive.tla) and [admission.tla](docs/recovery/admission.tla) — repair ordering and the models' bounded guarantees. |
-| Manual rebuild after lost state or a sequencer bug | [Cockroach recovery](docs/recovery/cockroach.md) — trusted checkpoint, fixed input boundary, and fresh baseline. |
-| API, subscriber replay, or application-history coordinates | [API contract](docs/api.md) — wire behavior, with [`openapi.yaml`](openapi.yaml) changed alongside it; [application history](docs/protocol/application-history.md) — era, generation, offsets, and recovery boundaries. |
-| Snapshots, restart, export, retention, or watchdog checkpoints | [Snapshot lifecycle](docs/snapshots/lifecycle.md) — durable publication, accepted comparison points, leases, and GC; [wallet format](docs/snapshots/format.md) when changing wallet bytes. |
-| Trust boundaries, provider behavior, or hostile L1 input | [Threat model](docs/threat-model/README.md) — actor assumptions, supported failures, and residual risks. |
-| Submission fees or oracle pricing | [L1 fee policy](docs/l1-fee-policy.md) — estimation and replacement limits; [threat model's fee oracle section](docs/threat-model/README.md#fee-oracle) — oracle source and outage assumptions. |
-| Command setup or deployment configuration | [Running the sequencer](docs/running.md) and [config.rs](sequencer/src/commands/config.rs) — invocation, identity pinning, defaults, and validation. |
-| Watchdog development or operation | [Watchdog README](docs/watchdog/README.md) — contract, state sources, commands, and state; [incident runbook](docs/watchdog/incident-runbook.md) — what a latched divergence requires; [local dev](docs/watchdog/getting-started.md) for Anvil; [operator deployment](docs/watchdog/operator-deployment.md) for Sepolia/mainnet. |
+| Scheduler acceptance, batch nonces, direct-input ordering, or frame clock | [Scheduler semantics](sequencer/docs/protocol/scheduler-semantics.md) — canonical algorithm and the implementations that must agree. |
+| Inclusion lane, storage writes, or runtime concurrency | [Invariant register](sequencer/docs/invariants.md) — enforcement and consumers; [authority-boundary ADR](docs/plans/2026-08-authority-boundary-adr.md) — ownership, acknowledgement, admission, and terminal stop. |
+| Application implementation, execution, or native integration | [Application contract](sequencer/docs/protocol/application-contract.md) — determinism, progress, failure, capacity, and checkpoints; [C binding](sequencer/docs/protocol/c-application-binding.md) for native engines. |
+| Automatic recovery or danger detection | [Automatic recovery](sequencer/docs/recovery/README.md), then [preemptive.tla](sequencer/docs/recovery/preemptive.tla) and [admission.tla](sequencer/docs/recovery/admission.tla) — repair ordering and the models' bounded guarantees. |
+| Manual rebuild after lost state or a sequencer bug | [Cockroach recovery](sequencer/docs/recovery/cockroach.md) — trusted checkpoint, fixed input boundary, and fresh baseline. |
+| API, subscriber replay, or application-history coordinates | [API contract](sequencer/docs/api.md) — wire behavior, with [`sequencer/openapi.yaml`](sequencer/openapi.yaml) changed alongside it; [application history](sequencer/docs/protocol/application-history.md) — era, generation, offsets, and recovery boundaries. |
+| Snapshots, restart, export, retention, or watchdog checkpoints | [Snapshot lifecycle](sequencer/docs/snapshots/lifecycle.md) — durable publication, accepted comparison points, leases, and GC; [wallet format](examples/wallet/snapshot-format.md) when changing wallet bytes. |
+| Trust boundaries, provider behavior, or hostile L1 input | [Threat model](sequencer/docs/threat-model/README.md) — actor assumptions, supported failures, and residual risks. |
+| Submission fees or oracle pricing | [L1 fee policy](sequencer/docs/l1-fee-policy.md) — estimation and replacement limits; [threat model's fee oracle section](sequencer/docs/threat-model/README.md#fee-oracle) — oracle source and outage assumptions. |
+| Command setup or deployment configuration | [Running the sequencer](sequencer/docs/running.md) and [config.rs](sequencer/sequencer/src/commands/config.rs) — invocation, identity pinning, defaults, and validation. |
+| Watchdog development or operation | [Watchdog README](sequencer/docs/watchdog/README.md) — contract, state sources, commands, and state; [incident runbook](sequencer/docs/watchdog/incident-runbook.md) — what a latched divergence requires; [local dev](sequencer/docs/watchdog/getting-started.md) for Anvil; [operator deployment](sequencer/docs/watchdog/operator-deployment.md) for Sepolia/mainnet. |
 | Canonical guest, machine images, or a Cartesi Machine bump | [Cartesi Machine facts](docs/cartesi-machine.md) — version pinning, host semantics, storage, memory ranges, and the guest side. |
 | A release, or adding or bumping a GitHub Action | [`release.yml`](.github/workflows/release.yml) header — what to run before tagging; [`verify-action-pins.sh`](scripts/verify-action-pins.sh) — pin form, upstream audit, and why bumps are manual. |
-| A new mechanism, simplification, or work spanning an active track | Owning design and [invariants](docs/invariants.md) — reasons and assumptions; [review register](docs/review/register.md) — unresolved work; [coordination tracks](docs/plans/2026-07-coordination-tracks.md) — priorities and dependencies. |
+| A new mechanism, simplification, or work spanning an active track | Owning design and [invariants](sequencer/docs/invariants.md) — reasons and assumptions; [review register](docs/review/register.md) — unresolved work; [coordination tracks](docs/plans/2026-07-coordination-tracks.md) — priorities and dependencies. |

@@ -35,7 +35,7 @@ require() { grep -qF -- "$2" "${root}/$1" || fail "$1 does not contain: $2"; }
   || fail "CARTESI_LINUX_KERNEL_SHA512 must be 128 lowercase hex characters"
 
 require Cargo.toml "cartesi-rollups-contracts = \"=${ROLLUPS_CONTRACTS_VERSION}\""
-require tests/harness/src/paths.rs \
+require sequencer/tests/harness/src/paths.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
 
 # The image is named by digest, and the binary it holds by content.
@@ -53,7 +53,7 @@ if [[ "${1:-}" == --upstream ]]; then
   [[ "${tools_tag}" == "v${MACHINE_GUEST_TOOLS_VERSION}" ]] \
     || fail "MACHINE_GUEST_TOOLS_VERSION is ${MACHINE_GUEST_TOOLS_VERSION}; emulator ${CARTESI_MACHINE_VERSION} pairs ${tools_tag:-nothing}"
   # An annotated tag lists its commit on the peeled (^{}) line, after the tag's own.
-  guest_tools=sdk/guest/machine-guest-tools
+  guest_tools=machine/guest/machine-guest-tools
   submodule_commit="$(git -C "${root}" ls-files -s "${guest_tools}" | cut -d' ' -f2)"
   tag_commit="$(git ls-remote https://github.com/cartesi/machine-guest-tools \
     "refs/tags/v${MACHINE_GUEST_TOOLS_VERSION}" "refs/tags/v${MACHINE_GUEST_TOOLS_VERSION}^{}" | tail -n 1 | cut -f1)"
