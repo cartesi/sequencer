@@ -111,9 +111,10 @@ installs its module.
 
 A genesis `init` stores the canonical machine image the application was
 deployed with: its root hash is the application's on-chain template hash, and
-`init` refuses an image that differs. Take it for this chain from the release,
-as `canonical-machine-image-<chain>-vX.tar.gz` (checked against the release's
-`SHA256SUMS`), or build it:
+`init` refuses an image that differs. For the example application (the toy
+wallet), take it for this chain from the release, as
+`example-canonical-machine-image-<chain>-vX.tar.gz` (checked against the
+release's `SHA256SUMS`), or build it:
 
 | Chain | Recipe | Output |
 |---|---|---|
@@ -339,7 +340,7 @@ beside the old release; do not wipe it while its evidence may be needed.
 |---|---|
 | Chain id | `11155111` |
 | InputBox | `0x0905603Fe16FAF152f52C259b19cEe90Cb4e32B8`: rollups-contracts v3.0.0-beta.2, the version `toolchain-pins.env` pins, deploys it at the same address on every chain, the devnet included |
-| Canonical image | `canonical-machine-image-sepolia-vX.tar.gz`, or `just canonical-build-machine-image-sepolia`. Its guest runs `WalletConfig::sepolia()`, the configuration of the release `wallet-sequencer` binary |
+| Canonical image | `example-canonical-machine-image-sepolia-vX.tar.gz`, or `just canonical-build-machine-image-sepolia`. Its guest runs `WalletConfig::sepolia()`, the configuration of the release `wallet-sequencer` binary |
 | State source | `inspect` |
 | Application | Per deployment |
 

@@ -25,7 +25,9 @@ For rebuilding from a trusted checkpoint, follow the
 `setup --recovery` also needs the submitter key because it flushes transactions.
 
 The release binary, `wallet-sequencer`, composes the sequencer with the toy
-wallet configured for Sepolia. From a checkout, `cargo run -p wallet-sequencer
+wallet configured for Sepolia. It is the example, shipped for testers in the
+release's `example-wallet-sequencer-...` tarball: run it against a local devnet
+or Sepolia and nowhere else. From a checkout, `cargo run -p wallet-sequencer
 --release --` stands in for it. Its batch submitter must be
 [`SEPOLIA_SEQUENCER_ADDRESS`](../../examples/wallet/app-core/src/application/wallet.rs),
 the only sender the Sepolia guest accepts batches from ([below](#configuration)).

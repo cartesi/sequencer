@@ -1,4 +1,5 @@
-# Release workflow: git tag v* builds wallet-sequencer tarballs, CM images, and pushes
+# Release workflow: git tag v* builds the example's tarballs and machine images
+# (the toy wallet, shipped for testers and named `example-...`), and pushes
 # watchdog OCI images to ghcr.io + docker.io (requires DOCKERHUB_USERNAME /
 # DOCKERHUB_TOKEN org or repo secrets, same as cartesi/cli).
 # Release builds start cold: no step restores a cache that other refs wrote.
@@ -92,8 +93,9 @@ jobs:
         with:
           tool: cross@${{ env.CROSS_VERSION }}
 
-      # `sequencer` is a library crate; the runnable reference binary is the
-      # `wallet-sequencer` example app (sequencer lib + the toy wallet).
+      # `sequencer` is a library crate: its release is the source at the tag.
+      # What a release can run is the example, `wallet-sequencer` (the library
+      # with the toy wallet), shipped for testers.
       - name: Build (release)
         run: cross build -p wallet-sequencer --release --locked --target ${{ matrix.target }}
 
@@ -106,29 +108,32 @@ jobs:
           set -euo pipefail
           mkdir -p dist
 
-          mkdir -p "package/wallet-sequencer-${TAG}-linux-${ARCH}"
-          cp "target/${TARGET}/release/wallet-sequencer" "package/wallet-sequencer-${TAG}-linux-${ARCH}/wallet-sequencer"
+          mkdir -p "package/example-wallet-sequencer-${TAG}-linux-${ARCH}"
+          cp "target/${TARGET}/release/wallet-sequencer" "package/example-wallet-sequencer-${TAG}-linux-${ARCH}/wallet-sequencer"
           bash scripts/generate-release-manifest.sh \
             --tag "${TAG}" \
             --git-sha "$(git rev-parse HEAD)" \
-            --output "package/wallet-sequencer-${TAG}-linux-${ARCH}/RELEASE.json"
+            --output "package/example-wallet-sequencer-${TAG}-linux-${ARCH}/RELEASE.json"
 
           # Point at the running guide of this tag instead of copying it.
           {
             echo "# wallet-sequencer ${TAG}"
             echo
             echo "The sequencer library composed with the example toy wallet, configured for Sepolia."
+            echo "It is shipped for testers. Run it against a local devnet or Sepolia and nowhere"
+            echo "else: the wallet is not a real application and was not written to be secure."
+            echo
             echo "Setup, configuration, exit codes, and upgrades:"
             echo "https://github.com/cartesi/sequencer/blob/${TAG}/sequencer/docs/running.md"
-          } > "package/wallet-sequencer-${TAG}-linux-${ARCH}/RUNNING.md"
+          } > "package/example-wallet-sequencer-${TAG}-linux-${ARCH}/RUNNING.md"
 
-          tar -C package -czf "dist/wallet-sequencer-${TAG}-linux-${ARCH}.tar.gz" "wallet-sequencer-${TAG}-linux-${ARCH}"
+          tar -C package -czf "dist/example-wallet-sequencer-${TAG}-linux-${ARCH}.tar.gz" "example-wallet-sequencer-${TAG}-linux-${ARCH}"
 
       - name: Upload artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wallet-sequencer-linux-${{ matrix.arch }}
-          path: dist/wallet-sequencer-*.tar.gz
+          path: dist/example-wallet-sequencer-*.tar.gz
 
   build-canonical-machine-image:
     name: Build canonical machine images
@@ -169,8 +174,8 @@ jobs:
           test -d examples/wallet/canonical-app/out/canonical-machine-image
           test -d examples/wallet/canonical-app/out/canonical-machine-image-sepolia
           mkdir -p dist
-          tar -C examples/wallet/canonical-app/out -czf "dist/canonical-machine-image-devnet-${TAG}.tar.gz" canonical-machine-image
-          tar -C examples/wallet/canonical-app/out -czf "dist/canonical-machine-image-sepolia-${TAG}.tar.gz" canonical-machine-image-sepolia
+          tar -C examples/wallet/canonical-app/out -czf "dist/example-canonical-machine-image-devnet-${TAG}.tar.gz" canonical-machine-image
+          tar -C examples/wallet/canonical-app/out -czf "dist/example-canonical-machine-image-sepolia-${TAG}.tar.gz" canonical-machine-image-sepolia
           # The release manifest records each image's template hash.
           template_hash() { cartesi-machine --load="examples/wallet/canonical-app/out/$1" --initial-hash 2>&1 | grep -oE '0x[0-9a-f]{64}'; }
           {
@@ -184,7 +189,7 @@ jobs:
         with:
           name: canonical-machine-images
           path: |
-            dist/canonical-machine-image-*.tar.gz
+            dist/example-canonical-machine-image-*.tar.gz
             dist/canonical-template-hashes.txt
 
   build-watchdog-image:
@@ -332,11 +337,18 @@ jobs:
           # A view that fails for another reason also falls through to create, whose
           # check refuses to duplicate a published release.
           if gh release view --json url -- "${TAG}" > /dev/null; then
+            # A rebuild leaves the release's text alone: someone may have added
+            # notes to it since.
             gh release upload --clobber -- "${TAG}" "${assets[@]}"
             gh release edit --prerelease="${PRERELEASE}" --draft=false -- "${TAG}"
           else
+            # The release's text says what the release is: the library by tag,
+            # and the `example-` assets, which are for testers. Notes on this
+            # release are added to it by hand.
+            body="$(mktemp)"
+            sed "s|@TAG@|${TAG}|g" .github/release-body.md > "${body}"
             # --verify-tag refuses to create a missing tag; gh uploads to a draft
             # and publishes it last, deleting the draft if an upload fails.
-            gh release create --verify-tag --title "${TAG}" --notes "" \
+            gh release create --verify-tag --title "${TAG}" --notes-file "${body}" \
               --prerelease="${PRERELEASE}" -- "${TAG}" "${assets[@]}"
           fi

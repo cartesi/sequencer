@@ -28,9 +28,13 @@ Alongside it are the canonical guest that runs the scheduler on chain
 ([`examples/wallet/canonical-app/`](examples/wallet/canonical-app/)), a Rust client
 ([`sequencer/sequencer-rust-client/`](sequencer/sequencer-rust-client/)), and the
 [watchdog](sequencer/docs/watchdog/README.md), which re-derives canonical state from L1
-and compares it with the sequencer's. Releases ship `wallet-sequencer`
-binaries, canonical machine images, and the
-[watchdog container image](sequencer/docs/watchdog/operator-deployment.md#release-image). The
+and compares it with the sequencer's. The library's release is its source at
+a tag: an application depends on it through Cargo, by git tag. A release also
+ships the
+[watchdog container image](sequencer/docs/watchdog/operator-deployment.md#release-image)
+and, for testers, the example built at that tag: `wallet-sequencer` binaries
+and the wallet's machine images, in assets named `example-...`, meant for a
+local devnet or Sepolia and nowhere else. The
 [architecture map](AGENTS.md#architecture-map) covers the whole workspace.
 
 ## Two Chains Synchronizing

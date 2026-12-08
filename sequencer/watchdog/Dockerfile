@@ -1,6 +1,6 @@
 # Watchdog one-cycle runtime image.
 # Build args RELEASE_TAG, GIT_COMMIT, and cartesi-machine pins must match toolchain-pins.env
-# and the canonical-machine-image-* tarballs produced in the same release.
+# and the example-canonical-machine-image-* tarballs produced in the same release.
 
 # cartesi-machine v0.23 libs require glibc >= 2.38 (bookworm is 2.36).
 ARG DEBIAN_VERSION=trixie-slim
