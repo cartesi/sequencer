@@ -16,6 +16,9 @@
 //! epoch, the state the node claimed at its end. The rest of each
 //! commitment only has to agree with itself; the engine's own tests hold
 //! that (sling/docs/test-harness.md).
+//!
+//! A second test, at the end of this file, starts the node on PRT's
+//! production table and settles two epochs there with no dispute.
 
 use alloy::{
     primitives::{Address, U256},
@@ -25,7 +28,7 @@ use alloy::{
 use anyhow::{Context, Result, ensure};
 use cartesi_rollups_contracts::{dave_consensus::DaveConsensus, i_tournament::ITournament};
 use cartesi_sling_e2e::{
-    chain::{Chain, MAX_PAYLOAD, NODE, OPPONENT},
+    chain::{Chain, MAX_PAYLOAD, NODE, OPPONENT, Table},
     node::{Node, NodeConfig, loud, node_binary, tail},
     opponent::ConstantTree,
 };
@@ -66,28 +69,21 @@ const ONE: u8 = 1;
 /// `ITournament.TournamentKind`.
 const LEAF: u8 = 0;
 
+/// The root's row of PRT's production table as PRT deploys it to a devnet:
+/// the stride's logarithm, the height, and the blocks a root stays open.
+const PRODUCTION_ROOT: (u64, u64, u64) = (38, 54, 8400);
+
 #[tokio::test(flavor = "multi_thread")]
 #[ignore = "starts the node's binary against Anvil over the devnet state; run by `just sling test-e2e`"]
 async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
     let started = Instant::now();
-    let mut chain = Chain::spawn(STAGING).await?;
+    let mut chain = Chain::spawn(Table::ThreeLevel, STAGING).await?;
     // Epoch 0 was sealed at deployment and is empty: this is the first
     // input of epoch 1, the one the dispute's proof will carry.
     chain.add_input(vec![0xab; MAX_PAYLOAD]).await?;
 
     let dir = tempfile::tempdir()?;
-    let mut node = Node::start(NodeConfig {
-        binary: node_binary()?,
-        template: chain.template.clone(),
-        app: chain.app.to_string(),
-        endpoint: chain.anvil.endpoint(),
-        chain_id: chain.anvil.chain_id(),
-        private_key: chain.private_key(NODE),
-        data_dir: dir.path().join("data"),
-        log: dir.path().join("node.log"),
-        polling_interval_seconds: POLLING,
-        snapshot_gap_inputs: SNAPSHOT_GAP,
-    })?;
+    let mut node = start_node(&chain, dir.path())?;
     let node_address = chain.address(NODE);
 
     // Epoch 0: nobody disputes it. The node joins alone, the test mines to
@@ -377,6 +373,92 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         started.elapsed()
     );
     Ok(())
+}
+
+/// The node on PRT's production table, the one a live deployment runs: the
+/// built binary starts on the release's devnet state that carries it and
+/// settles two epochs nobody disputes, the second with a maximum-size
+/// input. A table the node's validator refused would fail the start; a
+/// commitment the deployed tournament refused would fail the join.
+///
+/// No dispute runs here: the table's clocks, even a devnet's, are sized
+/// for commitments that take hours, and its second level is never built.
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "starts the node's binary against Anvil over the devnet state; run by `just sling test-e2e`"]
+async fn the_node_settles_two_epochs_on_the_production_table() -> Result<()> {
+    let started = Instant::now();
+    let mut chain = Chain::spawn(Table::Production, STAGING).await?;
+    chain.add_input(vec![0xab; MAX_PAYLOAD]).await?;
+    let root0 = chain.sealed_epochs().await?[0].tournament;
+    let row = chain
+        .tournament(root0)
+        .tournamentDescriptor()
+        .call()
+        .await?;
+    assert_eq!(
+        (row.log2Stride, row.height, row.allowance),
+        PRODUCTION_ROOT,
+        "the root's stride, height and allowance are not PRT's production table on a devnet"
+    );
+
+    let dir = tempfile::tempdir()?;
+    let mut node = start_node(&chain, dir.path())?;
+    let node_address = chain.address(NODE);
+    settle_undisputed(&mut chain, &mut node, root0, 2).await?;
+    let settled_zero = started.elapsed();
+    let root1 = chain.sealed_epochs().await?[1].tournament;
+    settle_undisputed(&mut chain, &mut node, root1, 3).await?;
+
+    let sealed = chain.sealed_epochs().await?;
+    let inputs = chain.inputs().await?;
+    assert_eq!(inputs.len(), 1);
+    let after_input = chain.emulator_state_after(&dir.path().join("emulator"), &inputs)?;
+    for (epoch, root, state) in [(0, root0, chain.template_hash), (1, root1, after_input)] {
+        let joined = chain.commitments_joined(root).await?;
+        assert_eq!(joined.len(), 1, "epoch {epoch} has one claim");
+        assert_eq!(joined[0].submitter, node_address, "and it is the node's");
+        assert_eq!(
+            joined[0].finalStateHash, state,
+            "the state the node claimed for epoch {epoch}, against the emulator's"
+        );
+        assert_eq!(
+            sealed[epoch + 1].initialMachineStateHash,
+            state,
+            "epoch {} starts at the state the node claimed for epoch {epoch}",
+            epoch + 1
+        );
+    }
+
+    let status = node.stop(libc::SIGTERM, Duration::from_secs(10))?;
+    assert_eq!(status.code(), Some(0));
+    let log = node.log();
+    let unexpected: Vec<_> = loud(&log).collect();
+    assert!(unexpected.is_empty(), "{}", unexpected.join("\n"));
+    eprintln!(
+        "production table: epoch 0 settled after {settled_zero:?}, epoch 1 after {:?}; \
+         {} log lines, none an operator must read; {} blocks mined",
+        started.elapsed(),
+        log.lines().count(),
+        chain.latest().await?
+    );
+    Ok(())
+}
+
+/// Starts the node on `chain`'s application, with its data and its log
+/// under `dir`.
+fn start_node(chain: &Chain, dir: &std::path::Path) -> Result<Node> {
+    Node::start(NodeConfig {
+        binary: node_binary()?,
+        template: chain.template.clone(),
+        app: chain.app.to_string(),
+        endpoint: chain.anvil.endpoint(),
+        chain_id: chain.anvil.chain_id(),
+        private_key: chain.private_key(NODE),
+        data_dir: dir.join("data"),
+        log: dir.join("node.log"),
+        polling_interval_seconds: POLLING,
+        snapshot_gap_inputs: SNAPSHOT_GAP,
+    })
 }
 
 /// Mines until the consensus has sealed `epochs` epochs, for an epoch

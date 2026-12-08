@@ -41,6 +41,9 @@ require sling/node/src/blockchain_reader/test_utils.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}-three-level\""
 require sling/e2e/src/chain.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}-three-level\""
+# The release's other devnet state, with PRT's production table.
+require sling/e2e/src/chain.rs \
+  "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
 
 # The image is named by digest, and the binary it holds by content.
 [[ "${BUSYBOX_IMAGE}" =~ @sha256:[0-9a-f]{64}$ ]] \

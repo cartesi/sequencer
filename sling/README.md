@@ -302,8 +302,11 @@ No recipe here starts the node against a local chain. The tests do it, and
 their code is the reference for how: `e2e/src/chain.rs` (Anvil and the
 application) and `e2e/src/node.rs` (the node's arguments and environment),
 with the same Anvil setup in `node/src/blockchain_reader/test_utils.rs`.
-The chain is Anvil over the devnet state of the rollups-contracts release,
-which `just setup` downloads. Three things the tests do are needed by anyone
+The chain is Anvil over a devnet state of the rollups-contracts release,
+which `just setup` downloads. The release publishes two: one with PRT's
+three-level test table, where a root tournament stays open 450 blocks, and
+one with PRT's production table, where it stays open 8,400. Three things
+the tests do are needed by anyone
 who starts from the `anvil --load-state <file>` that release documents:
 
 - Finality near the head. The tests pass `--slots-in-an-epoch 1`, which puts

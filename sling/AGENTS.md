@@ -87,14 +87,16 @@ see [`docs/test-harness.md`](docs/test-harness.md#against-unreleased-contracts).
   `just sling test-harness`). There is no second client here to compare
   with: the Lua client the node had beside it in cartesi/dave was not
   brought (`docs/test-harness.md`, Known coverage gaps).
-- The end-to-end test (`e2e/`) judges the built node from outside: by the
+- The end-to-end tests (`e2e/`) judge the built node from outside: by the
   chain, the exit status, the log, and the emulator's command line, which
-  computes the state each claim is compared with. Its crate links no code
+  computes the state each claim is compared with. One wins a dispute on
+  PRT's three-level test table; the other settles two undisputed epochs on
+  PRT's production table. Their crate links no code
   of the node, of the machine bindings or of the sequencer, and
-  `just sling test-e2e` checks that. Besides what `just setup` prepares it
-  needs the `cartesi-machine` command line, and its recipe needs `jq`. A
-  release runs it on the packaged binary of each architecture before it
-  publishes.
+  `just sling test-e2e` checks that. Besides what `just setup` prepares
+  they need the `cartesi-machine` command line, and the recipe needs `jq`.
+  A release runs them on the packaged binary of each architecture before
+  it publishes.
 - The node's guards were removed on purpose where the provider, the local disk,
   the contracts or the operator already ensure the property, and every stop is
   a crash that a restart survives. Before adding a check, a retry or a

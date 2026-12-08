@@ -327,7 +327,8 @@ and the ones marked cartesi/dave stayed there.
   re-preparation): the case for stopping as a crash rests on it staying well
   under `G`, and it is unmeasured. Take a dispute there through the height-38
   leaf seal (an even height, so commitment two seals), the step proof and
-  settlement, since nothing has run the canonical table node-against-chain.
+  settlement, since no dispute has run on the canonical table
+  node-against-chain.
   Run it on Linux XFS with `reflink=1`, operated from the README by someone
   who did not write the node, and run the harness once on the canonical devnet
   bundle first (its tail adversary's stride must come from the pinned table).
@@ -434,9 +435,10 @@ and the ones marked cartesi/dave stayed there.
   test compares each epoch's final state with the emulator's command line,
   not the tree), and disputed epochs in a row. (`test-harness.md`, Known
   coverage gaps)
-- The end-to-end test on the two-level tournament table of a production
-  deployment. The devnet state deploys the three-level test table only.
-  (`test-harness.md`, The end-to-end test)
+- A dispute on the two-level tournament table of a production deployment.
+  The end-to-end crate settles two undisputed epochs on the release's
+  devnet state that carries it; its dispute runs on the three-level test
+  table. (`test-harness.md`, The end-to-end test)
 - CI's step "Computation-hash corpus through the released command line"
   (`just sling test-computation-hash-corpus-cli`) has the emulator's release
   as its subject, not the node: it runs the corpus that release published

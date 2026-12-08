@@ -43,7 +43,7 @@ test-reference-cli-goldens:
 # first requires that the tree names the crate itself and the list of
 # members names the node: without that it would also pass on an empty
 # answer, or on one whose format changed.
-# the built node against Anvil: epochs settled and a dispute won, judged from outside
+# the built node against Anvil: a dispute won, epochs settled on both tables
 test-e2e:
     if [ -z "${CARTESI_SLING_NODE_BIN:-}" ]; then cargo build --locked -p cartesi-sling-node; fi
     others="$(cargo metadata --locked --no-deps --format-version 1 \

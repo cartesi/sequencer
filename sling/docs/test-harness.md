@@ -68,11 +68,13 @@ elsewhere.
 
 ## The end-to-end test
 
-`sling/e2e/` holds one test, `the_node_settles_an_epoch_and_wins_a_dispute`
-(`tests/dispute.rs`, `just sling test-e2e`). It is a test of the program
-that ships: the binary, its arguments and environment, its process, and the
-wiring from its store to a transaction. What a proof must contain is judged
-below it, by the engine's tests and the harness.
+`sling/e2e/` holds two tests (`tests/dispute.rs`, `just sling test-e2e`):
+`the_node_settles_an_epoch_and_wins_a_dispute`, which most of this section
+describes, and `the_node_settles_two_epochs_on_the_production_table`,
+described at its end. They are tests of the program that ships: the binary,
+its arguments and environment, its process, and the wiring from its store
+to a transaction. What a proof must contain is judged below them, by the
+engine's tests and the harness.
 
 The crate links no code of the node, of the machine bindings or of the
 sequencer, and the recipe checks that before the test runs. It knows the
@@ -144,10 +146,26 @@ recipe's check of the crate's dependencies needs `jq`.
 What it does not judge. The chain checks one step of the node's
 computation and the emulator one state per epoch; the rest of each
 commitment, the tree between an epoch's start and its end, only has to
-agree with itself. The tournament table is the devnet's three-level
-test table, not the two-level one of a production deployment. The stops
-come at two chosen moments, not at random ones, and none comes at startup
-or while the runner works through a batch of inputs.
+agree with itself. The dispute runs on the three-level test table, not on
+the two-level one of a production deployment, which gets the second test
+and no dispute. The stops come at two chosen moments, not at random ones,
+and none comes at startup or while the runner works through a batch of
+inputs.
+
+On the production table. The second test starts the built node on the
+release's other devnet state, which carries the table PRT deploys to a live
+network: two levels, strides 2^38 and 2^0, heights 54 and 38. It reads the
+root's stride, height and allowance from the chain and requires PRT's
+values. The node then settles the empty epoch 0 and an epoch 1 that holds
+one maximum-size input, nobody disputing. Each claimed state is compared
+with the emulator's, the node stops with status 0, and its log holds no
+line an operator would have to read. This holds that the node's validator
+accepts the table as deployed, and that the deployed tournament accepts a
+commitment the node built at the root's stride. The clocks are the ones
+PRT gives a devnet, not a live network's: a root stays open 8,400 blocks,
+which the test mines in one call. Nothing is disputed, so the table's
+second level is never built against a chain. The test takes about 11 s and
+runs beside the first.
 
 A run can fail on Anvil alone. Anvil 1.5.1 answers a call pinned to the
 current head from its live state, so while it mines a block a call pinned
@@ -207,16 +225,19 @@ From a clone, before any tag:
 1. In the rollups-contracts clone, `make rust-bindings` writes the crate
    under `out/bindings`, and `make devnet-three-level` writes `state.json`
    and `deployments/31337` with PRT's three-level test table, the state
-   the tests load.
+   the tests load. `make devnet` writes the same two with PRT's production
+   table, for the end-to-end crate's second test.
 2. Here, a `[patch.crates-io]` entry in the root `Cargo.toml` names a copy
    of that crate, and the requirement there asks for the version the crate
    declares. A copy inside this tree also goes in the workspace's
    `exclude`. A patch applies only in the workspace that writes it, so the
    consumer manifest that `sequencer/c-application-smoke.sh` writes needs
    the same entry.
-3. Pack the state and `deployments/` as the release asset packs them, and
-   give the root `justfile` the archive's path and SHA-256; `just
-   setup-devnet-deps` unpacks it where the tests look.
+3. Pack each state with its `deployments/` as the release asset packs
+   them, under the asset's name. In the root `justfile`, point
+   `root_anvil_dump_dir` at the directory that holds the archives and pin
+   their SHA-256; `just setup-devnet-deps` unpacks them where the tests
+   look.
 4. Run `cargo test -p cartesi-sling-node`, `just sling test-harness` and
    `just sling test-e2e`. The node's tests read every address from
    `deployments/31337`; the sequencer's tests and the example hold some as
@@ -361,14 +382,15 @@ Other gaps:
   opening and the last stride are pinned in Foundry and the engine toy).
 - Provider misbehavior: RPC errors, long-range log splits, throttling.
 - Multiple honest nodes defending the same epoch concurrently.
-- PRT's production table, as PRT deploys it. No chain here carries it: the
-  devnet state deploys the three-level test table only. So no test here
-  plays a dispute under it, reads it from a deployment at the node's
-  startup, or has a contract open a proof the node made at its heights. The
-  node's tests know the table as rows typed into them
-  (`TournamentGeometry::two_level`) and check what the node builds under it
-  with the node's own code. The node first meets the deployed table at a
-  start on a live chain, where it refuses a table it cannot run.
+- A dispute under PRT's production table. The release's second devnet state
+  carries the table as PRT deploys it, with a devnet's clocks, and the
+  end-to-end crate's second test settles two undisputed epochs on it: the
+  node reads the table from the deployment at its startup, and the deployed
+  tournament opens the node's proof at the root's height. No test plays a
+  dispute under it or builds its second level against a chain, and no chain
+  here has a live network's clocks. The node's other tests know the table
+  as rows typed into them (`TournamentGeometry::two_level`) and check what
+  the node builds under it with the node's own code.
 - A full-stack run: a withdrawal on the example application, settled by
   the node and its voucher executed on chain (the backlog says what it
   needs).

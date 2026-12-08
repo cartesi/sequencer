@@ -39,6 +39,10 @@ use crate::node::workspace_root;
 /// scripts/verify-toolchain-pins.sh).
 const DEVNET: &str =
     "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level";
+/// The release's other devnet state, unpacked beside it: the same
+/// contracts over PRT's production table.
+const DEVNET_PRODUCTION: &str =
+    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1";
 
 /// The stock echo program (`just programs build-programs`).
 const TEMPLATE: &str = "machine/test-programs/echo/machine-image";
@@ -54,6 +58,17 @@ pub const NODE: usize = 0;
 pub const OPPONENT: usize = 1;
 /// The key the test itself sends with: the deployment and the inputs.
 const OPERATOR: usize = 9;
+
+/// The tournament table of the devnet state a chain starts from.
+#[derive(Debug, Clone, Copy)]
+pub enum Table {
+    /// PRT's three-level test table: clocks short enough for a dispute in
+    /// a test (a root stays open 450 blocks).
+    ThreeLevel,
+    /// PRT's production table, two levels, with the clocks PRT gives a
+    /// devnet (a root stays open 8,400 blocks), not a live network's.
+    Production,
+}
 
 /// One mined transaction, as the chain recorded it.
 #[derive(Debug, Clone)]
@@ -82,10 +97,13 @@ pub struct Chain {
 }
 
 impl Chain {
-    /// Anvil over the devnet state, and one application on the echo
-    /// template with the node's key as its only sentry.
-    pub async fn spawn(claim_staging_period: u64) -> Result<Self> {
-        let devnet = workspace_root().join(DEVNET);
+    /// Anvil over the devnet state with `table`, and one application on
+    /// the echo template with the node's key as its only sentry.
+    pub async fn spawn(table: Table, claim_staging_period: u64) -> Result<Self> {
+        let devnet = workspace_root().join(match table {
+            Table::ThreeLevel => DEVNET,
+            Table::Production => DEVNET_PRODUCTION,
+        });
         let state = devnet.join("state.json");
         ensure!(
             state.is_file(),

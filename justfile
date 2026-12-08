@@ -17,18 +17,20 @@ mod sling 'sling/justfile'
 # setup recipe lives here at the root; the versions come from toolchain-pins.env.
 # The release publishes one state per tournament table. The tests load the
 # one with PRT's three-level test table, whose clocks are short enough for
-# a dispute in a test.
+# a dispute in a test. The one under the plain name has PRT's production
+# table, and one test of the node's end-to-end crate starts on it.
 rollups_contracts_version := `grep '^ROLLUPS_CONTRACTS_VERSION=' toolchain-pins.env | cut -d= -f2`
 anvil_version := `sed -n 's/^FOUNDRY_VERSION=v//p' toolchain-pins.env`
-anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version + "-three-level"
-anvil_dump_dir := "sequencer/tests/.deps/" + anvil_dump_name
-anvil_dump_tar := "sequencer/tests/.deps/" + anvil_dump_name + ".tar.gz"
-anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version + "/" + anvil_dump_name + ".tar.gz"
-root_anvil_dump_tar := "provisional/" + anvil_dump_name + ".tar.gz"
-# The release publishes no checksum file, so the hash is pinned here
+production_anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version
+anvil_dump_name := production_anvil_dump_name + "-three-level"
+anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version
+anvil_dump_deps := "sequencer/tests/.deps"
+root_anvil_dump_dir := "provisional"
+# The release publishes no checksum file, so the hashes are pinned here
 # (trust-on-first-use, same model as toolchain-pins.env) to catch a
 # replaced/corrupted release asset.
 anvil_dump_sha256 := "3152f0ec009342ad98264d01c5706ef1f02dc3d18ad876a9d375db04351419e6"
+production_anvil_dump_sha256 := "7fd1f3fc8d50269dd0509cc674a6aa7494065db9d0e0be154d56085dd5e0a359"
 
 default:
     @just --list
@@ -76,12 +78,18 @@ ensure-machine-image:
 ensure-sepolia-machine-image:
     @test -d examples/wallet/canonical-app/out/canonical-machine-image-sepolia || just canonical build-machine-image-sepolia
 
-# Rollups-contracts anvil dump (SHA256-verified) + sequencer/tests/contracts fixtures.
-setup-devnet-deps:
-    @mkdir -p sequencer/tests/.deps
-    @if [[ ! -f {{anvil_dump_tar}} ]]; then if [[ -f {{root_anvil_dump_tar}} ]]; then cp {{root_anvil_dump_tar}} {{anvil_dump_tar}}; else wget {{anvil_dump_url}} -O {{anvil_dump_tar}}; fi; fi
-    @echo "{{anvil_dump_sha256}}  {{anvil_dump_tar}}" | shasum -a 256 -c - >/dev/null || { echo "SHA256 mismatch for {{anvil_dump_tar}} — delete it and re-run 'just setup'"; exit 1; }
-    @if [[ ! -f {{anvil_dump_dir}}/state.json ]]; then rm -rf {{anvil_dump_dir}}; mkdir -p {{anvil_dump_dir}}; tar -xzf {{anvil_dump_tar}} -C {{anvil_dump_dir}}; fi
+# One Anvil dump of the rollups-contracts release under sequencer/tests/.deps:
+# fetched (from the repository if a copy is there), SHA256-verified, unpacked.
+# An archive fetched anew replaces what was unpacked under its name before.
+[private]
+anvil-dump name sha256:
+    @mkdir -p {{anvil_dump_deps}}
+    @if [[ ! -f {{anvil_dump_deps}}/{{name}}.tar.gz ]]; then rm -rf {{anvil_dump_deps}}/{{name}}; if [[ -f {{root_anvil_dump_dir}}/{{name}}.tar.gz ]]; then cp {{root_anvil_dump_dir}}/{{name}}.tar.gz {{anvil_dump_deps}}/; else wget {{anvil_dump_url}}/{{name}}.tar.gz -O {{anvil_dump_deps}}/{{name}}.tar.gz; fi; fi
+    @echo "{{sha256}}  {{anvil_dump_deps}}/{{name}}.tar.gz" | shasum -a 256 -c - >/dev/null || { echo "SHA256 mismatch for {{anvil_dump_deps}}/{{name}}.tar.gz — delete it and re-run 'just setup'"; exit 1; }
+    @if [[ ! -f {{anvil_dump_deps}}/{{name}}/state.json ]]; then rm -rf {{anvil_dump_deps}}/{{name}}; mkdir -p {{anvil_dump_deps}}/{{name}}; tar -xzf {{anvil_dump_deps}}/{{name}}.tar.gz -C {{anvil_dump_deps}}/{{name}}; fi
+
+# Rollups-contracts anvil dumps (SHA256-verified) + sequencer/tests/contracts fixtures.
+setup-devnet-deps: (anvil-dump anvil_dump_name anvil_dump_sha256) (anvil-dump production_anvil_dump_name production_anvil_dump_sha256)
     forge build --root sequencer/tests/contracts
 
 setup:
