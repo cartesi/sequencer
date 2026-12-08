@@ -3,6 +3,11 @@
 This directory exists only while rollups-contracts 3.0.0-beta.2 is not
 released. It is dropped from the branch before the branch lands.
 
+Two commits make the arrangement. One adds this directory, and is dropped
+whole. The other is the bump to 3.0.0-beta.2, which stays: it loses the
+lines that point here, and its addresses are taken again from the release
+(the steps below).
+
 It holds the two things that release will publish and that this repository
 consumes:
 
@@ -38,7 +43,10 @@ so the addresses move once more at the release.
    asset.
 4. Take the addresses from the released `deployments/31337`: the ERC-20
    portal constant in `examples/wallet/app-core/src/application/wallet.rs`,
-   the empty wallet snapshot in `sequencer/tests/fixtures`, the canonical
-   template hashes, and the InputBox address in
-   `sequencer/docs/watchdog/operator-deployment.md`.
+   the empty wallet snapshot in `sequencer/tests/fixtures`, and the InputBox
+   address in `sequencer/docs/watchdog/operator-deployment.md`. The portal
+   constant is built into the example's machine image, so both of its
+   template hashes move again. No tracked file records them (a release
+   computes them, `scripts/generate-release-manifest.sh`), so the commit
+   that takes the addresses states the new ones.
 5. Run the gates again. A change in a binding or in an address shows there.
