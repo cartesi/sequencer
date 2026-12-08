@@ -87,10 +87,13 @@ CI.
   with: the Lua client the node had beside it in cartesi/dave was not
   brought (`docs/test-harness.md`, Known coverage gaps).
 - The end-to-end test (`e2e/`) judges the built node from outside: by the
-  chain, the exit status and the log. Its crate links no code of the node,
-  of the machine bindings or of the sequencer, and `just sling test-e2e`
-  checks that. Besides what `just setup` prepares it needs the
-  `cartesi-machine` command line, and its recipe needs `jq`.
+  chain, the exit status, the log, and the emulator's command line, which
+  computes the state each claim is compared with. Its crate links no code
+  of the node, of the machine bindings or of the sequencer, and
+  `just sling test-e2e` checks that. Besides what `just setup` prepares it
+  needs the `cartesi-machine` command line, and its recipe needs `jq`. A
+  release runs it on the packaged binary of each architecture before it
+  publishes.
 - The node's guards were removed on purpose where the provider, the local disk,
   the contracts or the operator already ensure the property, and every stop is
   a crash that a restart survives. Before adding a check, a retry or a

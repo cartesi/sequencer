@@ -430,8 +430,10 @@ and the ones marked cartesi/dave stayed there.
   disputes in an epoch with inputs took over part of what they held. The
   rest has no test here: kills of the process at moments nobody chose, an
   opponent that shares no code with the node and can be aimed at a
-  transition, a second implementation of the commitment, and disputed
-  epochs in a row. (`test-harness.md`, Known coverage gaps)
+  transition, a second implementation of the commitment (the end-to-end
+  test compares each epoch's final state with the emulator's command line,
+  not the tree), and disputed epochs in a row. (`test-harness.md`, Known
+  coverage gaps)
 - The end-to-end test on the two-level tournament table of a production
   deployment. The devnet state deploys the three-level test table only.
   (`test-harness.md`, The end-to-end test)

@@ -93,14 +93,23 @@ the `echo` program whose only sentry is the node:
    in the meantime.
 4. The node wins each tournament back up to the root, settles the epoch
    and takes its bonds back.
+5. Epoch 2, which holds the five inputs, settles with the node's claim
+   alone.
 
 The test then requires, from the chain: no reverted transaction of any key;
 one tournament per level; the match at every level sealed by the node; the
 leaf match ended by a step proof and each match above it by its child
 tournament, none by timeout; the leaf match sealed at position zero; a
 proof larger than the input; the root won by the node's commitment; epoch 2
-starting at the state the node claimed and holding the five inputs; and,
-for both epochs, the node's sentry claim and that state staged. From the
+starting at the state the node claimed and holding the five inputs; epoch 3
+starting at the state the node claimed for epoch 2; and, for the three
+epochs, the node's sentry claim and that state staged. From the emulator:
+the state the node claimed for epoch 0 is the template's, and the states it
+claimed for epochs 1 and 2 are the ones `cartesi-machine` reaches from the
+template over the inputs as the InputBox emitted them (`src/chain.rs`,
+`emulator_state_after`). That is one hash per epoch from a computation
+the node did not make, and epoch 2's inputs are the ones the node took in
+around its stop and its kill. From the
 process: exit status 0 on each SIGTERM. From the log: no WARN or ERROR
 line but one. On Linux the node warns at every start that its data
 directory is not on XFS, which a temporary directory is not; that line is
@@ -123,14 +132,19 @@ every 250 ms, and the node polls every second. A response in a match is
 free for 25 blocks on the devnet's tournament table, so the node answers
 with blocks to spare. The run takes about three minutes on a laptop with
 either build. CI runs it on the release build, since the claim is about
-what ships. Besides what `just setup` prepares and Anvil, the test needs
-the `cartesi-machine` command line, which hashes the template for the
-deployment (`CARTESI_MACHINE_CLI` names another), and the recipe's check
-of the crate's dependencies needs `jq`.
+what ships, and the release workflow runs it once more on each
+architecture, on the binary taken back out of the archive it is about to
+publish: there the released file is a file a test ran, and on arm64 it is
+the only run of a machine by that build. Besides what `just setup`
+prepares and Anvil, the test needs the `cartesi-machine` command line,
+which hashes the template for the deployment and computes the states the
+claims are compared with (`CARTESI_MACHINE_CLI` names another), and the
+recipe's check of the crate's dependencies needs `jq`.
 
 What it does not judge. The chain checks one step of the node's
-computation; everything else the node commits to in the scenario only has
-to agree with itself. The tournament table is the devnet's three-level
+computation and the emulator one state per epoch; the rest of each
+commitment, the tree between an epoch's start and its end, only has to
+agree with itself. The tournament table is the devnet's three-level
 test table, not the two-level one of a production deployment. The stops
 come at two chosen moments, not at random ones, and none comes at startup
 or while the runner works through a batch of inputs.
@@ -285,7 +299,9 @@ does:
   epoch's first transition, and sends no proof; the harness's adversary,
   which can be aimed, is the node's Hero over a corrupted source.
 - A second implementation's commitment compared with the node's every
-  epoch.
+  epoch. The end-to-end test compares each epoch's final state with the
+  emulator's command line; the commitment itself, the tree, is compared
+  with nothing outside the node on a chain.
 - Disputed epochs in a row. Every test here disputes one epoch.
 - A dispute against a chain that crosses a snapshot boundary at a small
   snapshot gap. The end-to-end test runs at a gap of 2 with one input in
