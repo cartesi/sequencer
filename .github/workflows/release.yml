@@ -431,6 +431,7 @@ jobs:
             gh release edit --prerelease="${PRERELEASE}" --draft=false -- "${TAG}"
           else
             # The release's text says what the release is: the library by tag,
+            # the watchdog and the sling node by their images and tarballs,
             # and the `example-` assets, which are for testers. Notes on this
             # release are added to it by hand.
             body="$(mktemp)"

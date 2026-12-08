@@ -1,7 +1,7 @@
 ## What this release is
 
-Three products, built from one commit: the sequencer, its watchdog and the
-sling node. An example application is shipped beside them, for testers.
+Two products, built from one commit: the sequencer, with its watchdog, and
+the sling node. An example application is shipped beside them, for testers.
 
 ### The sequencer
 

@@ -19,10 +19,10 @@ Three facts about it are easy to misread:
   it. They need an application, and this is the one there is.
 - Its guest crate (`wallet/canonical-app/`) runs a scheduler inside the
   machine. `src/scheduler/mod.rs` reads the inputs and writes the outputs,
-  and the logic is `sequencer_core::scheduler`. Today that scheduler is an
+  and the logic is `sequencer_core::scheduler`. That scheduler is an
   example. Each application implements its own, following the
   specification (`sequencer/docs/protocol/scheduler-semantics.md`). It is
-  not yet a reference implementation for others to link.
+  not a reference implementation for others to link.
 
 None of these makes the wallet a product. The sequencer is the product.
 The layout of the repository and its documents are not arranged around

@@ -12,10 +12,14 @@ Two products, the crates that face the Cartesi Machine, and an example, in one
 Cargo workspace:
 
 - `sequencer/` holds the sequencer (a library), its watchdog, its tests and its
-  documents. From [Mission](#mission) on, this guide is the sequencer's, except
+  documents. From [Mission](#mission) on, this guide is the sequencer's. What
+  holds everywhere: the list of crates in
+  [Architecture Map](#architecture-map), the rule on ignored tests in
+  [Testing Guidance](#testing-guidance),
   [Documentation Practice](#documentation-practice),
-  [Shell and Commands](#shell-and-commands) and
-  [Definition of Done](#definition-of-done), which hold everywhere.
+  [Shell and Commands](#shell-and-commands),
+  [Definition of Done](#definition-of-done) and
+  [Reading Routes](#reading-routes).
 - `sling/` holds the sling node, a validator for Cartesi Rollups applications,
   with or without a sequencer. Its guide is [`sling/AGENTS.md`](sling/AGENTS.md):
   read it before working under `sling/`. It adds to this one, and the
@@ -145,12 +149,12 @@ signing, and SSZ batch encoding.
 - `examples/wallet/canonical-app/` — the wallet's guest: two executables that run the scheduler over the toy wallet inside the machine. An example; each application implements its own scheduler, following `sequencer/docs/protocol/scheduler-semantics.md`.
 - `examples/wallet/canonical-test/` — e2e test harness for the canonical app.
 - `sequencer/sequencer-rust-client/` — Rust client library for the sequencer API.
-- `machine/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), and the guest images' root filesystem; provenance in its README.
+- `machine/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), `xhalt` (halts the machine with the entrypoint's exit status), and the guest images' root filesystem; provenance in its README.
 - `machine/testsi/` — `testsi` and `testsi-macros`: host-side guest image tests.
 - `machine/bindings/` holds `cartesi-machine` and `cartesi-machine-sys`, the host bindings to the Cartesi Machine emulator. They link an installed emulator (`LIBCARTESI_PATH`) and build none.
-- `machine/test-programs/` holds the stock machine images (echo, yield, stress) that the node's tests and measurements run (`just programs build-programs`).
+- `machine/test-programs/` holds the stock machine images (echo, yield, stress) that the node's tests and measurements run (`just programs build-programs` for echo and yield, `just programs build-stress` for stress).
 - `sling/node/` is the sling node, one crate ([`sling/AGENTS.md`](sling/AGENTS.md)). `sling/e2e/` is its end-to-end test, a crate that links no code of the node.
-- `sequencer/watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](sequencer/docs/watchdog/README.md)).
+- `sequencer/watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](sequencer/docs/watchdog/README.md)). `test-guest/` is the guest its tests run.
 - `sequencer/tests/{benchmarks,e2e,harness}/` — test infrastructure.
 
 ### Sequencer module layout

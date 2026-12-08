@@ -8,7 +8,7 @@ from one commit.
 
 ## What Is Here
 
-| Product | The question it answers | Who runs it | How it ships |
+| What | The question it answers | Who runs it | How it ships |
 |---|---|---|---|
 | [Sequencer](sequencer/README.md), a Rust library | In what order did things happen, before L1 says so? | The application's operator, in a binary the application's author builds. | Its source at a tag. |
 | [Watchdog](sequencer/docs/watchdog/README.md), a Lua program | Did the sequencer tell the truth? | Anyone who wants an alarm. | A container image. |

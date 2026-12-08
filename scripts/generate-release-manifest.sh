@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# Emit release-manifest.json: ties the sling node (tarballs and image), the
-# watchdog image, the example's binary and machine images (the toy wallet,
-# shipped for testers; kinds `example_*`), and the toolchain pins to one commit.
+# Emit the release manifest, to --output or to standard output. It ties the
+# sling node (tarballs and image), the watchdog image, the example's binary
+# and machine images (the toy wallet, shipped for testers; kinds `example_*`),
+# and the toolchain pins to one commit.
 # The sequencer itself is a library: its release is the source at `release_tag`.
 # `--template-hashes FILE` takes `<chain>=0x<hash>` lines and records each
 # canonical image's template hash, the value its application deploys with.
