@@ -346,6 +346,26 @@ impl World {
         Ok(deepest)
     }
 
+    /// The transition, counted from the epoch's start, at which the leaf
+    /// tournament below `root` sealed its one match: the tournament's base
+    /// plus the position the seal reported, a leaf of that tournament
+    /// being one transition.
+    pub async fn sealed_transition(&self, root: Address) -> Result<alloy::primitives::U256> {
+        let leaf = self.tournament(self.deepest(root).await?);
+        let sealed = leaf.LeafMatchSealed_filter().from_block(0).query().await?;
+        ensure!(
+            sealed.len() == 1,
+            "the leaf tournament sealed {} matches, not one",
+            sealed.len()
+        );
+        let descriptor = leaf.tournamentDescriptor().call().await?;
+        ensure!(
+            descriptor.log2Stride == 0,
+            "the deepest tournament below the root is not a leaf tournament"
+        );
+        Ok(descriptor.baseCycle + sealed[0].0.divergencePosition)
+    }
+
     pub async fn standing(
         &self,
         tournament: Address,

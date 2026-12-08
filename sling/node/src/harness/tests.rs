@@ -6,6 +6,7 @@
 //! disputes against adversaries.
 
 use super::*;
+use crate::engine::{Hashing, MachineStf, Stf, Structure};
 use crate::{merkle::Digest, provider::gas_limit_for};
 use alloy::{
     network::TransactionBuilder,
@@ -745,6 +746,143 @@ async fn the_node_wins_by_proving_the_divergent_transition() -> Result<()> {
         "the node won every inner tournament on its way back to the root"
     );
     assert_eq!(world.sealed_epochs().await?.len(), 2);
+    Ok(())
+}
+
+// Disputes in an epoch with inputs. Every dispute above diverges in epoch
+// 0, where each transition is idle. In these, epoch 1 holds inputs and the
+// adversary leaves the node's commitment where the machine works, so the
+// node bisects over a guest that runs and proves a transition that reads
+// or writes its state. `harness/witnesses.rs` hands the same kinds of
+// transition to the deployed step directly; here a dispute gets there.
+
+fn echo_image() -> PathBuf {
+    program_path().join("machine-image")
+}
+
+/// Epoch 1 over `payloads` on `template`, rolled by the node; with the
+/// inputs as the node read them.
+async fn rolled_over_inputs(
+    template: PathBuf,
+    payloads: &[&[u8]],
+) -> Result<(World, Node, Vec<Vec<u8>>)> {
+    let mut world = World::spawn_on_template(&[HONEST], 1000, template).await?;
+    for payload in payloads {
+        world.add_input(payload.to_vec()).await?;
+    }
+    let mut node = world.honest_node().await?;
+    settle(&mut node, &mut world, 0).await?;
+    node.roll(&mut world, 1).await?;
+    let inputs = Storage::new(node.state_dir.path())?.inputs(1)?;
+    ensure!(inputs.len() == payloads.len(), "epoch 1 holds the inputs");
+    Ok((world, node, inputs))
+}
+
+/// The big cycles the guest runs on epoch 1's first input before it
+/// yields. Epoch 0 took no input, so epoch 1 starts on the template.
+fn big_cycles_of_the_first_input(world: &World, inputs: &[Vec<u8>]) -> Result<u64> {
+    let work = tempfile::tempdir()?;
+    let mut stf = MachineStf::load(&world.template, Hashing::Sampled)?
+        .with_inputs(inputs.to_vec(), work.path().to_path_buf());
+    stf.feed(0)?;
+    let bigs = stf.run_big(u64::MAX)?;
+    ensure!(
+        stf.yielded()?,
+        "the guest yields once it is done with the input"
+    );
+    Ok(bigs)
+}
+
+/// A rational adversary leaves the node's commitment at `transition` of
+/// epoch 1 and disputes down to the leaf. The node wins the leaf match
+/// with its proof of that transition, and settles the epoch.
+async fn wins_at(world: &mut World, node: &mut Node, transition: U256) -> Result<()> {
+    let diverging = Tail {
+        from: transition,
+        ..idle_tail()
+    };
+    let mut adversary = world.adversary(node, 1, diverging, Policy::Rational)?;
+    node.run_with(
+        world,
+        &mut [&mut adversary],
+        DISPUTE_ROUNDS,
+        |_, storage| completed(storage, 1),
+    )
+    .await?;
+    assert_eq!(world.honest_calls(WIN_LEAF).len(), 1);
+    let sealed = world.sealed_epochs().await?;
+    assert_eq!(sealed.len(), 3, "settling epoch 1 seals epoch 2");
+    assert_eq!(
+        world.sealed_transition(sealed[1].tournament).await?,
+        transition,
+        "the leaf match was sealed at the transition the adversary left at"
+    );
+    Ok(())
+}
+
+/// The first slot of a big cycle halfway through the guest's work on an
+/// input: a step of the micro-architecture, with nothing else in it.
+#[tokio::test]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
+async fn the_node_wins_at_a_step_while_the_guest_runs() -> Result<()> {
+    let (mut world, mut node, inputs) = rolled_over_inputs(echo_image(), &[&[1]]).await?;
+    let bigs = big_cycles_of_the_first_input(&world, &inputs)?;
+    ensure!(bigs >= 2, "the guest runs for {bigs} big cycles, too few");
+    let halfway = U256::from(bigs / 2) * U256::from(Structure::PRODUCTION.big_span());
+    wins_at(&mut world, &mut node, halfway).await
+}
+
+/// The last slot of that big cycle: the closing slot, whose step resets
+/// the micro-architecture and so moves the guest by one cycle.
+#[tokio::test]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
+async fn the_node_wins_at_a_closing_slot_while_the_guest_runs() -> Result<()> {
+    let (mut world, mut node, inputs) = rolled_over_inputs(echo_image(), &[&[1]]).await?;
+    let bigs = big_cycles_of_the_first_input(&world, &inputs)?;
+    ensure!(bigs >= 2, "the guest runs for {bigs} big cycles, too few");
+    let closing =
+        U256::from(bigs / 2 + 1) * U256::from(Structure::PRODUCTION.big_span()) - U256::ONE;
+    wins_at(&mut world, &mut node, closing).await
+}
+
+/// The epoch's first transition, which delivers the first input, here of
+/// the largest size the InputBox takes: the largest proof the node sends.
+#[tokio::test]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
+async fn the_node_wins_at_the_delivery_of_a_maximum_size_input() -> Result<()> {
+    let big = [0xab; MAX_PAYLOAD];
+    let (mut world, mut node, _) = rolled_over_inputs(echo_image(), &[&big[..]]).await?;
+    wins_at(&mut world, &mut node, U256::ZERO).await
+}
+
+/// The first transition of the second input's window, which delivers it:
+/// the node gets there over the whole of the first input.
+#[tokio::test]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
+async fn the_node_wins_at_the_delivery_of_the_second_input() -> Result<()> {
+    let (mut world, mut node, _) = rolled_over_inputs(echo_image(), &[&[1], &[2]]).await?;
+    wins_at(&mut world, &mut node, Structure::PRODUCTION.window_start(1)).await
+}
+
+/// The yield program rejects its input, so the closing slot of the big
+/// cycle in which it yields carries the revert: the state after is the
+/// one before the input.
+#[tokio::test]
+#[ignore = "needs the devnet bundle and the yield image; run `just sling test-harness`"]
+async fn the_node_wins_at_the_closing_slot_that_reverts_a_rejected_input() -> Result<()> {
+    let image = program_path()
+        .join("../yield/machine-image")
+        .canonicalize()?;
+    let (mut world, mut node, inputs) = rolled_over_inputs(image, &[&b"hello dave"[..]]).await?;
+    let bigs = big_cycles_of_the_first_input(&world, &inputs)?;
+    ensure!(bigs > 0, "the guest runs, then yields");
+    let reverting = U256::from(bigs) * U256::from(Structure::PRODUCTION.big_span()) - U256::ONE;
+    wins_at(&mut world, &mut node, reverting).await?;
+    assert_eq!(
+        world.sealed_epochs().await?[2].initialMachineStateHash,
+        FixedBytes::from(world.book.initial_hash),
+        "epoch 2 starts where epoch 1 did: the rejected input left no trace"
+    );
     Ok(())
 }
 
