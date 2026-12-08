@@ -145,8 +145,10 @@ lists, as an unverified lead, among the cases where the CLI is no reference.
   over the RX buffer, which both take as an accept with the state unchanged.
   No chain input reaches it: the pinned InputBox (rollups-contracts
   `ROLLUPS_CONTRACTS_VERSION` in `toolchain-pins.env`) refuses an encoded
-  input over 65,536 bytes (`InputTooLarge`; Dave's
-  `LeafTournamentGasFixture` pins the same bound).
+  input over 65,536 bytes (`InputTooLarge`). PRT prices a leaf proof for an
+  input of that size (`LeafProofEnvelope.INPUT_BYTES` in cartesi/dave's
+  `test/fixtures/ReferenceProvider.sol`), and rollups-contracts holds the
+  InputBox to it (`test/consensus/dave/DaveConsensusProviderGas.t.sol`).
 - Each delivered advance sets the budget `imcyclemax` to the current mcycle
   plus 2^48 − 1, saturating at 2^64 − 1. Exhausting it with no halt or yield
   pending is a fixed point, not a reject. At realistic speeds this takes days,

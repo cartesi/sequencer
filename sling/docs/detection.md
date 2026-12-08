@@ -35,9 +35,10 @@ knowledge:
 Foreclosure stops a result only before `acceptStagedTournamentResult`. An
 accepted result stays: its outputs remain executable (`executeOutput` has no
 foreclosure gate), and a later foreclosure pays withdrawals from the accepted
-state. The rollups contracts state the rule themselves: foreclosing does not
-revoke claims that were already accepted (cartesi/rollups-contracts,
-`IConsensus`).
+state. The rollups contracts state the rule themselves: foreclosure stops a
+staged result from being accepted, and does not undo an accepted one
+(cartesi/rollups-contracts, `docs/dave-consensus.md`, What settlement rests
+on).
 
 Acceptance needs a staged result and either every sentry's claim of the
 staged state or the staging period, counted from the staging block. The
