@@ -22,8 +22,8 @@ async fn main() {
         error!("{}", info.to_string().replace('\n', " | "));
         default_hook(info);
     }));
-    // CI's release build sets the tag (build.yml); the Cargo version names
-    // no release.
+    // The release workflow sets the tag when it builds the node
+    // (.github/workflows/release.yml); the Cargo version names no release.
     let release = match option_env!("CARTESI_SLING_RELEASE") {
         Some(tag) if !tag.is_empty() => tag,
         _ => "unreleased build",

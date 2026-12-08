@@ -1,5 +1,10 @@
 ## What this release is
 
+Three products, built from one commit: the sequencer, its watchdog and the
+sling node. An example application is shipped beside them, for testers.
+
+### The sequencer
+
 The sequencer is a Rust library. Its release is the source at this tag. It is
 not published to a registry; an application depends on it through Cargo:
 
@@ -23,9 +28,22 @@ this in its own manifest:
 overflow-checks = true
 ```
 
-The watchdog is a program, shipped as a container image:
-`ghcr.io/cartesi/sequencer-watchdog:@TAG@` and
+### The watchdog
+
+The watchdog checks a sequencer against L1. It is a program, shipped as a
+container image: `ghcr.io/cartesi/sequencer-watchdog:@TAG@` and
 `docker.io/cartesi/sequencer-watchdog:@TAG@`.
+
+### The sling node
+
+The sling node is a validator for Cartesi Rollups applications, with or
+without a sequencer. It is a program, shipped two ways from one build:
+
+- a container image, `ghcr.io/cartesi/sling-node:@TAG@` and
+  `docker.io/cartesi/sling-node:@TAG@`;
+- `cartesi-sling-node-@TAG@-linux-<arch>.tar.gz`, the same binary. It is built
+  on Ubuntu 24.04 with the Cartesi Machine emulator linked in, and loads
+  libslirp, libgomp and libstdc++ from the system.
 
 ## The example, for testers
 

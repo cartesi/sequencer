@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Emit release-manifest.json: ties the watchdog image, the example's binary and
-# machine images (the toy wallet, shipped for testers; kinds `example_*`), and
-# the toolchain pins to one commit. The sequencer itself is a library: its
-# release is the source at `release_tag`.
+# Emit release-manifest.json: ties the sling node (tarballs and image), the
+# watchdog image, the example's binary and machine images (the toy wallet,
+# shipped for testers; kinds `example_*`), and the toolchain pins to one commit.
+# The sequencer itself is a library: its release is the source at `release_tag`.
 # `--template-hashes FILE` takes `<chain>=0x<hash>` lines and records each
 # canonical image's template hash, the value its application deploys with.
 set -euo pipefail
@@ -73,7 +73,11 @@ artifacts_json="$(cat <<EOF
   {"name":"example-canonical-machine-image-devnet-${tag}.tar.gz","kind":"example_cm_image","chain":"devnet"},
   {"name":"example-canonical-machine-image-sepolia-${tag}.tar.gz","kind":"example_cm_image","chain":"sepolia"},
   {"name":"ghcr.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"ghcr"},
-  {"name":"docker.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"dockerhub"}
+  {"name":"docker.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"dockerhub"},
+  {"name":"cartesi-sling-node-${tag}-linux-amd64.tar.gz","kind":"sling_node","arch":"amd64"},
+  {"name":"cartesi-sling-node-${tag}-linux-arm64.tar.gz","kind":"sling_node","arch":"arm64"},
+  {"name":"ghcr.io/cartesi/sling-node:${tag}","kind":"sling_node_image","format":"oci","arch":"multi","registry":"ghcr"},
+  {"name":"docker.io/cartesi/sling-node:${tag}","kind":"sling_node_image","format":"oci","arch":"multi","registry":"dockerhub"}
 ]
 EOF
 )"
