@@ -36,8 +36,9 @@ container image: `ghcr.io/cartesi/sequencer-watchdog:@TAG@` and
 
 ### The sling node
 
-The sling node is a validator for Cartesi Rollups applications, with or
-without a sequencer. It is a program, shipped two ways from one build:
+The sling node is a validator for Cartesi Rollups applications settled by
+`DaveConsensus`, with or without a sequencer. It is a program, shipped two
+ways from one build:
 
 - a container image, `ghcr.io/cartesi/sling-node:@TAG@` and
   `docker.io/cartesi/sling-node:@TAG@`;

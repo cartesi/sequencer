@@ -12,7 +12,7 @@ from one commit.
 |---|---|---|---|
 | [Sequencer](sequencer/README.md), a Rust library | In what order did things happen, before L1 says so? | The application's operator, in a binary the application's author builds. | Its source at a tag. |
 | [Watchdog](sequencer/docs/watchdog/README.md), a Lua program | Did the sequencer tell the truth? | Anyone who wants an alarm. | A container image. |
-| [Sling node](sling/README.md), a Rust program | Is the state claimed on chain right? | Validators, for any application, with or without a sequencer. | A container image and a tarball. |
+| [Sling node](sling/README.md), a Rust program | Is the state claimed on chain right? | Validators, for any application settled by `DaveConsensus`, with or without a sequencer. | A container image and a tarball. |
 
 The sequencer gives users low-latency soft confirmations and posts their
 operations to L1 in batches. The watchdog re-derives the canonical state from L1

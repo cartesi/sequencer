@@ -13,7 +13,8 @@ the code, and prefer verifying a claim over relying on a document's specifics.
 The node (`sling/node/`, one crate, `cartesi-sling-node`) is the honest
 validator. It follows an application's inputs, recomputes its state, settles
 epochs, and defends the correct result in disputes. It works for any Cartesi
-Rollups application, with or without a sequencer, and links no sequencer crate.
+Rollups application settled by `DaveConsensus`, with or without a sequencer,
+and links no sequencer crate.
 
 A node bug does not break the protocol, but it can forfeit a dispute the honest
 party should have won: wrong commitments or missed deadlines lose tournaments.

@@ -37,8 +37,6 @@ The dispute engine:
   prepares contract mutation requests.
 - `merkle/` - the tree builders shared by commitment construction.
 
-The Rust node is the only honest dispute client.
-
 ## Build (release)
 
 Run at the repository root:
