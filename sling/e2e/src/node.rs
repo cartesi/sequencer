@@ -125,9 +125,13 @@ impl Node {
         let deadline = Instant::now() + Duration::from_secs(60);
         while count(&self.config.log, LISTENING) <= listening {
             self.check()?;
+            // Before that line the node copies its template and rebuilds
+            // the copy's hash tree on every processor: under a second on a
+            // free machine, the whole minute on a starved one.
             ensure!(
                 Instant::now() < deadline,
-                "the node did not log `{LISTENING}` within a minute"
+                "the node did not log `{LISTENING}` within a minute; its log ends:\n{}",
+                tail(&self.log(), 12)
             );
             std::thread::sleep(Duration::from_millis(20));
         }

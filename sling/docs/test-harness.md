@@ -133,15 +133,22 @@ The test paces the chain itself: Anvil mines only when asked, one block
 every 250 ms, and the node polls every second. A response in a match is
 free for 25 blocks on the devnet's tournament table, so the node answers
 with blocks to spare. The run takes about three minutes on a laptop with
-either build. CI runs it on the release build, since the claim is about
-what ships, and the release workflow runs it once more on each
-architecture, on the binary taken back out of the archive it is about to
-publish: there the released file is a file a test ran, and on arm64 it is
-the only run of a machine by that build. Besides what `just setup`
-prepares and Anvil, the test needs the `cartesi-machine` command line,
-which hashes the template for the deployment and computes the states the
-claims are compared with (`CARTESI_MACHINE_CLI` names another), and the
-recipe's check of the crate's dependencies needs `jq`.
+either build. The one wait the test does not pace is the node's start: a
+minute at most until the node logs that it listens for stop signals. Before
+that line the node copies the template and rebuilds the copy's hash tree on
+every processor, under a second on a free machine; where the processors are
+many and starved it can take the minute, and the failure then prints the
+end of the node's log.
+
+CI runs the test on the release build, since the claim is about what
+ships, and the release workflow runs it once more on each architecture, on
+the binary taken back out of the archive it is about to publish: there the
+released file is a file a test ran, and on arm64 it is the only run of a
+machine by that build. Besides what `just setup` prepares and Anvil, the
+test needs the `cartesi-machine` command line, which hashes the template
+for the deployment and computes the states the claims are compared with
+(`CARTESI_MACHINE_CLI` names another), and the recipe's check of the
+crate's dependencies needs `jq`.
 
 What it does not judge. The chain checks one step of the node's
 computation and the emulator one state per epoch; the rest of each
