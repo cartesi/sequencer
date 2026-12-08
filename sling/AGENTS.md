@@ -71,7 +71,7 @@ just sling test-e2e                         # the built node as a process
 
 The recipes need what `just setup` prepares: the stock programs in
 `machine/test-programs/` and the devnet state. Every ignored test names the
-recipe that runs it, and CI's `sling` job runs the recipes above;
+recipe that runs it, and CI's `sling` job runs the `just sling` recipes above;
 `just sling test-live-rpc` runs against third-party providers and stays out of
 CI.
 
@@ -88,7 +88,8 @@ CI.
 - The end-to-end test (`e2e/`) judges the built node from outside: by the
   chain, the exit status and the log. Its crate links no code of the node,
   of the machine bindings or of the sequencer, and `just sling test-e2e`
-  checks that. What the test needs it carries itself.
+  checks that. Besides what `just setup` prepares it needs the
+  `cartesi-machine` command line, and its recipe needs `jq`.
 - The node's guards were removed on purpose where the provider, the local disk,
   the contracts or the operator already ensure the property, and every stop is
   a crash that a restart survives. Before adding a check, a retry or a

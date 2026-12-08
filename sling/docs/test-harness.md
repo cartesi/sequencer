@@ -102,7 +102,9 @@ proof larger than the input; the root won by the node's commitment; epoch 2
 starting at the state the node claimed and holding the five inputs; and,
 for both epochs, the node's sentry claim and that state staged. From the
 process: exit status 0 on each SIGTERM. From the log: no WARN or ERROR
-line.
+line but one. On Linux the node warns at every start that its data
+directory is not on XFS, which a temporary directory is not; that line is
+about where the test put the node, and `src/node.rs` lets it through.
 
 The opponent (`src/opponent.rs`) holds no machine. It commits to a tree
 whose every leaf is the same wrong hash, which takes only the tournament's
@@ -121,7 +123,10 @@ every 250 ms, and the node polls every second. A response in a match is
 free for 25 blocks on the devnet's tournament table, so the node answers
 with blocks to spare. The run takes about three minutes on a laptop with
 either build. CI runs it on the release build, since the claim is about
-what ships.
+what ships. Besides what `just setup` prepares and Anvil, the test needs
+the `cartesi-machine` command line, which hashes the template for the
+deployment (`CARTESI_MACHINE_CLI` names another), and the recipe's check
+of the crate's dependencies needs `jq`.
 
 What it does not judge. The chain checks one step of the node's
 computation; everything else the node commits to in the scenario only has
@@ -129,6 +134,18 @@ to agree with itself. The tournament table is the devnet's three-level
 test table, not the two-level one of a production deployment. The stops
 come at two chosen moments, not at random ones, and none comes at startup
 or while the runner works through a batch of inputs.
+
+A run can fail on Anvil alone. Anvil 1.5.1 answers a call pinned to the
+current head from its live state, so while it mines a block a call pinned
+to block H can be answered with the state of H + 1. Measured on that build
+in cartesi/dave: of calls pinned by block hash while one transaction was
+mined, compared with the same call repeated afterwards, 17 to 19 of 20
+rounds had a wrong answer, over two runs. The node pins its reads by block
+hash and fails closed: a tick whose reads disagree is given up and retried
+at the next, with a WARN line (`... failed, retrying next tick`), and this
+test fails on that line. The harness is not exposed, because there the
+test mines between ticks. The remedy is an Anvil without that behaviour
+(the backlog, Build, dependencies and release).
 
 ## `tests/engine_machine.rs` and the reference command line
 
@@ -209,6 +226,12 @@ A halted guest's true commitment defeats a malicious claimant through a real
 leaf proof across restarts, then remains unstaged.
 A guest with an unknown automatic notification and an oversized accepted-yield
 declaration still stages its committed state through the contracts.
+The timeout boundaries of a sealed leaf match are observed from the node's
+side: the longer clock wins from the short deadline on, and both sides are
+eliminated from the long deadline on, with the node claiming each in the
+next block (`the_longer_clock_wins_a_sealed_leaf_by_timeout`,
+`both_clocks_expire_on_a_sealed_leaf`). The contract's phase table is in
+cartesi/dave, `docs/dispute-game.md`.
 
 The idle churn ustep (the first slot of an idle big cycle: the interpreter
 noticing the machine is yielded) is where the node-harness disputes built on
@@ -241,10 +264,10 @@ The node's two-level paths (tall leaves, two-level roots) are tested in
 
 ## Known coverage gaps
 
-Recorded here so the characterization effort has a target list;
-unverified claims - check before relying on them. The work each asks for
-is in the backlog
-([`docs/review/register.md`](../../docs/review/register.md), Sling node).
+Recorded here so that none is taken for covered; unverified claims - check
+before relying on them. The backlog
+([`docs/review/register.md`](../../docs/review/register.md), Sling node)
+holds the work that is agreed for some of them.
 
 What the Lua end-to-end suite covered in cartesi/dave and no test here
 does:
@@ -264,10 +287,13 @@ does:
 - A second implementation's commitment compared with the node's every
   epoch.
 - Disputed epochs in a row. Every test here disputes one epoch.
-- Runs at a snapshot gap of 3 inputs, and a dispute that crosses a
-  snapshot boundary at a small gap. The end-to-end test runs at a gap of 2
-  with one input in the disputed epoch; the harness runs at the default
-  gap.
+- A dispute against a chain that crosses a snapshot boundary at a small
+  snapshot gap. The end-to-end test runs at a gap of 2 with one input in
+  the disputed epoch, and the harness at the default gap. Without a chain,
+  the real-machine tests run the runner at gaps of 2 to 4 and position
+  across their snapshots (`sling/node/tests/engine_machine.rs`,
+  `positioning_resumes_from_the_nearest_gap_snapshot` and
+  `a_torn_dispute_boundary_stops_the_node`).
 
 Other gaps:
 
@@ -278,13 +304,12 @@ Other gaps:
 - Multiple honest nodes defending the same epoch concurrently.
 - A dispute against the built node on the two-level tournament table of a
   production deployment (see The end-to-end test).
-- (closed 2026-07-25, moved 2026-10-01) Sealed-leaf timeout boundaries from
-  the node's side: the harness tests
-  `the_longer_clock_wins_a_sealed_leaf_by_timeout` and
-  `both_clocks_expire_on_a_sealed_leaf` observe the longer clock winning after
-  the retired midpoint and before its own deadline, and double elimination at
-  exact equality. The maintained contract phase table lives in
-  cartesi/dave, `docs/dispute-game.md`.
+- A full-stack run: a withdrawal on the example application, settled by
+  the node and its voucher executed on chain (the backlog says what it
+  needs).
+- The node as a process with the AWS KMS signer, or with a separate submit
+  endpoint. The end-to-end test starts it with the `pk` signer and one
+  endpoint; the KMS signer has a test of its own (`just sling test-kms`).
 
 ## Lessons that outlive the deleted suites
 
