@@ -8,8 +8,7 @@ whole. The other is the bump to 3.0.0-beta.2, which stays: it loses the
 lines that point here, and its addresses are taken again from the release
 (the steps below).
 
-It holds the two things that release will publish and that this repository
-consumes:
+It holds what that release will publish and this repository consumes:
 
 - `cartesi-rollups-contracts/`: the generated Rust bindings crate, as
   `make rust-bindings` writes it in a clone of the rollups-contracts pull
@@ -20,8 +19,14 @@ consumes:
   the devnet state with PRT's three-level test table and its deployment
   address files, as `make devnet-three-level` writes them in the same
   clone, packed in the shape of the release asset. It is the chain of every
-  test here. `just setup-devnet-deps` takes it from here instead of
-  downloading it.
+  test here but one.
+- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1.tar.gz`: the devnet
+  state with PRT's production table, as `make devnet` writes it there. Its
+  clocks are the ones PRT gives a devnet, not a live network's. One test
+  of the node's end-to-end crate starts on it.
+
+`just setup-devnet-deps` takes both archives from here instead of
+downloading them.
 
 Until the release, a crate outside this workspace that depends on the
 sequencer's crates needs the same `[patch.crates-io]` entry: a patch applies
@@ -40,9 +45,9 @@ so the addresses move once more at the release.
    for this directory in `.gitattributes`.
 2. Run `cargo update -p cartesi-rollups-contracts`, so `Cargo.lock` names
    the registry and its checksum.
-3. In the root `justfile`, point `root_anvil_dump_tar` back at the
-   repository root and set `anvil_dump_sha256` to the hash of the released
-   asset.
+3. In the root `justfile`, point `root_anvil_dump_dir` back at the
+   repository root and set the two hashes, `anvil_dump_sha256` and
+   `production_anvil_dump_sha256`, to those of the released assets.
 4. Take the addresses from the released `deployments/31337`: the ERC-20
    portal constant in `examples/wallet/app-core/src/application/wallet.rs`,
    the empty wallet snapshot in `sequencer/tests/fixtures`, and the InputBox
