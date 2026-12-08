@@ -42,6 +42,7 @@ members = [
   "machine/testsi",
   "machine/testsi/testsi-macros",
   "sling/node",
+  "sling/e2e",
 ]
 default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]
 # Provisional, with the [patch.crates-io] entry at the end of this file: the

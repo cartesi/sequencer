@@ -2022,6 +2022,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "cartesi-sling-e2e"
+version = "0.1.0"
+dependencies = [
+ "alloy",
+ "anyhow",
+ "cartesi-rollups-contracts",
+ "libc",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "cartesi-sling-node"
 version = "0.1.0"
 dependencies = [

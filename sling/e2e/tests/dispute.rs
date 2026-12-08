@@ -1,0 +1,365 @@
+// (c) Cartesi and individual authors (see AUTHORS)
+// SPDX-License-Identifier: Apache-2.0 (see LICENSE)
+
+//! The node's end-to-end test: the built binary, started as an operator
+//! starts it, settles an epoch nobody disputes and then wins a dispute,
+//! while it is stopped once, killed once, and inputs keep arriving.
+//!
+//! Everything is judged from outside: the chain, the exit status and the
+//! log. The test reads neither the node's database nor its code.
+//!
+//! It judges less than it seems to. The chain checks one step of the
+//! node's computation, the first of the disputed epoch, which delivers a
+//! maximum-size input. Everything else the node commits to only has to
+//! agree with itself; the engine's own tests hold that
+//! (sling/docs/test-harness.md).
+
+use alloy::{primitives::U256, providers::Provider, sol_types::SolCall};
+use anyhow::{Context, Result, ensure};
+use cartesi_rollups_contracts::{dave_consensus::DaveConsensus, i_tournament::ITournament};
+use cartesi_sling_e2e::{
+    chain::{Chain, MAX_PAYLOAD, NODE, OPPONENT},
+    node::{Node, NodeConfig, node_binary, tail},
+    opponent::ConstantTree,
+};
+use std::time::{Duration, Instant};
+
+/// The time between blocks. Tournament clocks count blocks and the test
+/// mines them, so this is the pace of the node's clock: a response is free
+/// for 25 blocks on the devnet's table, and at four blocks a second the
+/// node answers within a few.
+const PACE: Duration = Duration::from_millis(250);
+/// The node's polling interval, in seconds: the smallest it takes.
+const POLLING: u64 = 1;
+/// Inputs per snapshot, small so that the runner commits batches of the
+/// open epoch while the dispute runs.
+const SNAPSHOT_GAP: u64 = 2;
+/// The application's claim staging period, in blocks. The node is the only
+/// sentry, so its own claim makes the sentries unanimous and no epoch
+/// waits it out.
+const STAGING: u64 = 1000;
+
+/// The node is stopped with SIGTERM after this many advances of the
+/// opponent,
+const TERM_AFTER: usize = 3;
+/// and killed with SIGKILL after this many, at the first moment a
+/// transaction of its own waits in the pool.
+const KILL_AFTER: usize = 12;
+/// After the kill no block is mined for this long, so the restarted node
+/// finds its transaction still pending.
+const HOLD: Duration = Duration::from_millis(2500);
+/// Small inputs are added to the open epoch after these many advances.
+const INPUTS_AFTER: [usize; 5] = [6, 9, 10, 20, 30];
+
+/// `ITournament.MatchDeletionReason`.
+const BY_STEP: u8 = 0;
+const BY_CHILD_TOURNAMENT: u8 = 2;
+/// `ITournament.WinnerCommitment`.
+const ONE: u8 = 1;
+/// `ITournament.TournamentKind`.
+const LEAF: u8 = 0;
+
+#[tokio::test(flavor = "multi_thread")]
+#[ignore = "starts the node's binary against Anvil over the devnet state; run by `just sling test-e2e`"]
+async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
+    let started = Instant::now();
+    let mut chain = Chain::spawn(STAGING).await?;
+    // Epoch 0 was sealed at deployment and is empty: this is the first
+    // input of epoch 1, the one the dispute's proof will carry.
+    chain.add_input(vec![0xab; MAX_PAYLOAD]).await?;
+
+    let dir = tempfile::tempdir()?;
+    let mut node = Node::start(NodeConfig {
+        binary: node_binary()?,
+        template: chain.template.clone(),
+        app: chain.app.to_string(),
+        endpoint: chain.anvil.endpoint(),
+        chain_id: chain.anvil.chain_id(),
+        private_key: chain.private_key(NODE),
+        data_dir: dir.path().join("data"),
+        log: dir.path().join("node.log"),
+        polling_interval_seconds: POLLING,
+        snapshot_gap_inputs: SNAPSHOT_GAP,
+    })?;
+    let node_address = chain.address(NODE);
+
+    // Epoch 0: nobody disputes it. The node joins alone, the test mines to
+    // the root's close, and the node settles, which seals epoch 1.
+    let root0 = chain.sealed_epochs().await?[0].tournament;
+    let mut closed = false;
+    while chain.sealed_epochs().await?.len() < 2 {
+        node.check()?;
+        ensure!(
+            started.elapsed() < Duration::from_secs(300),
+            "epoch 1 was not sealed within five minutes\n{}\n{}",
+            chain.trace(),
+            tail(&node.log(), 20)
+        );
+        if !closed && !chain.commitments_joined(root0).await?.is_empty() {
+            let close = chain.closes_at(root0).await?;
+            chain.mine_to(close).await?;
+            closed = true;
+        }
+        chain.mine(1).await?;
+        tokio::time::sleep(PACE).await;
+    }
+    let joined = chain.commitments_joined(root0).await?;
+    assert_eq!(joined.len(), 1, "epoch 0 has one claim");
+    assert_eq!(joined[0].submitter, node_address, "and it is the node's");
+    let sealed = chain.sealed_epochs().await?;
+    assert_eq!(
+        sealed[1].initialMachineStateHash, joined[0].finalStateHash,
+        "epoch 1 starts at the state the node claimed for epoch 0"
+    );
+    let settled_zero = started.elapsed();
+    eprintln!("epoch 0 settled and epoch 1 sealed after {settled_zero:?}");
+
+    // Epoch 1: the opponent claims a constant tree, and the dispute runs
+    // to a step proof at the leaf level.
+    let root = sealed[1].tournament;
+    let mut opponent = ConstantTree::new(&chain, OPPONENT, 0xee);
+    let mut stopped = false;
+    let mut killed = false;
+    let mut inputs_added = 0;
+    while chain.sealed_epochs().await?.len() < 3 {
+        node.check()?;
+        ensure!(
+            started.elapsed() < Duration::from_secs(900),
+            "epoch 2 was not sealed within fifteen minutes; the opponent sent {} transactions\n{}\n{}",
+            opponent.sent.len(),
+            chain.trace(),
+            tail(&node.log(), 20)
+        );
+        let advances = opponent.count("advance");
+        if !stopped && advances >= TERM_AFTER {
+            stopped = true;
+            let asked = Instant::now();
+            let status = node.stop(libc::SIGTERM, Duration::from_secs(10))?;
+            eprintln!(
+                "SIGTERM in the dispute, after {advances} advances of the opponent: {status} in {:?}",
+                asked.elapsed()
+            );
+            ensure!(status.code() == Some(0), "SIGTERM in the dispute: {status}");
+            node.restart()?;
+        } else if !killed && advances >= KILL_AFTER && pooled(&chain).await? > 0 {
+            killed = true;
+            let status = node.stop(libc::SIGKILL, Duration::from_secs(5))?;
+            eprintln!(
+                "SIGKILL after {advances} advances of the opponent, with a transaction of the node pooled: {status}"
+            );
+            node.restart()?;
+            tokio::time::sleep(HOLD).await;
+        }
+        if inputs_added < INPUTS_AFTER.len() && advances >= INPUTS_AFTER[inputs_added] {
+            chain.add_input(vec![inputs_added as u8 + 1; 32]).await?;
+            inputs_added += 1;
+        }
+        if let Err(error) = opponent.turn(&chain, root).await {
+            anyhow::bail!("the opponent: {error:#}\n{}", chain.trace());
+        }
+        chain.mine(1).await?;
+        tokio::time::sleep(PACE).await;
+    }
+    assert!(
+        stopped && killed,
+        "the node was stopped and killed once each"
+    );
+    assert_eq!(inputs_added, INPUTS_AFTER.len());
+    eprintln!(
+        "epoch 2 sealed after {:?}; the opponent sent {} joins and {} advances",
+        started.elapsed(),
+        opponent.count("join"),
+        opponent.count("advance")
+    );
+
+    // The node takes its bond back in every tournament it joined.
+    let tournaments = chain.tournaments_under(root).await?;
+    let waiting = Instant::now();
+    loop {
+        node.check()?;
+        let mut recovered = 0;
+        for &address in &tournaments {
+            let events = chain.bonds_recovered(address).await?;
+            recovered += events
+                .iter()
+                .filter(|event| event.claimer == node_address)
+                .count();
+        }
+        if recovered == tournaments.len() {
+            break;
+        }
+        ensure!(
+            waiting.elapsed() < Duration::from_secs(120),
+            "the node recovered {recovered} bonds of {}\n{}",
+            tournaments.len(),
+            chain.trace()
+        );
+        chain.mine(1).await?;
+        tokio::time::sleep(PACE).await;
+    }
+
+    // What the chain shows. No transaction reverted, of any key.
+    let reverted: Vec<_> = chain.mined.iter().filter(|mined| !mined.success).collect();
+    assert!(reverted.is_empty(), "reverted: {reverted:?}");
+
+    // One tournament per level, down to a leaf tournament.
+    let mut leaf_level = None;
+    for (level, &address) in tournaments.iter().enumerate() {
+        let descriptor = chain
+            .tournament(address)
+            .tournamentDescriptor()
+            .call()
+            .await?;
+        assert_eq!(descriptor.level, level as u64, "one tournament per level");
+        if descriptor.kind == LEAF {
+            leaf_level = Some(level);
+        }
+    }
+    assert_eq!(
+        leaf_level,
+        Some(tournaments.len() - 1),
+        "the dispute reached a leaf tournament"
+    );
+
+    // The node sealed at every level: the opponent joined each tournament
+    // in the order that leaves the seal to the other side.
+    use ITournament as T;
+    let node_sent = |selector: [u8; 4]| chain.calls(NODE, selector).len();
+    assert_eq!(
+        node_sent(T::sealInnerMatchAndCreateInnerTournamentCall::SELECTOR),
+        tournaments.len() - 1,
+        "the node sealed every level above the leaf"
+    );
+    assert_eq!(node_sent(T::sealLeafMatchCall::SELECTOR), 1, "and the leaf");
+    assert_eq!(
+        opponent.count("seal inner") + opponent.count("seal leaf"),
+        0
+    );
+
+    // Each match ended as the protocol says an honest win does: the leaf
+    // match by a step proof, each match above it by its child tournament.
+    for (level, &address) in tournaments.iter().enumerate() {
+        let deleted = chain.matches_deleted(address).await?;
+        assert_eq!(deleted.len(), 1, "one match at level {level}");
+        let expected = if level + 1 == tournaments.len() {
+            BY_STEP
+        } else {
+            BY_CHILD_TOURNAMENT
+        };
+        assert_eq!(
+            deleted[0].reason, expected,
+            "how the match at level {level} ended"
+        );
+    }
+    assert_eq!(node_sent(T::winLeafMatchCall::SELECTOR), 1);
+    assert_eq!(node_sent(T::winMatchByTimeoutCall::SELECTOR), 0);
+
+    // The step proved is the first of the epoch, which delivers the
+    // maximum-size input: the proof carries the whole input.
+    let leaf = tournaments[tournaments.len() - 1];
+    let sealed_leaf = chain.leaf_matches_sealed(leaf).await?;
+    assert_eq!(sealed_leaf.len(), 1);
+    assert!(sealed_leaf[0].divergencePosition.is_zero());
+    let proof = chain.calls(NODE, T::winLeafMatchCall::SELECTOR)[0];
+    assert!(
+        proof.calldata_bytes > MAX_PAYLOAD,
+        "the leaf proof carries the input: {} bytes of calldata",
+        proof.calldata_bytes
+    );
+    eprintln!(
+        "winLeafMatch: {} bytes of calldata, {} gas",
+        proof.calldata_bytes, proof.gas_used
+    );
+
+    // The root's winner is the node's commitment, and epoch 2 starts at
+    // the state the node claimed, not the opponent's.
+    let joined = chain.commitments_joined(root).await?;
+    assert_ne!(
+        joined[0].submitter, node_address,
+        "the opponent joined the root first"
+    );
+    let ours = joined
+        .iter()
+        .find(|event| event.submitter == node_address)
+        .context("the node did not join the root")?;
+    let created = &chain.matches_created(root).await?[0];
+    let deleted = &chain.matches_deleted(root).await?[0];
+    let winner = if deleted.winnerCommitment == ONE {
+        created.one
+    } else {
+        created.two
+    };
+    assert_eq!(
+        winner, ours.commitment,
+        "the root's winner is the node's commitment"
+    );
+    let sealed = chain.sealed_epochs().await?;
+    assert_eq!(
+        sealed[2].initialMachineStateHash, ours.finalStateHash,
+        "epoch 2 starts at the state the node claimed for epoch 1"
+    );
+    // The five inputs added during the dispute are epoch 2's.
+    assert_eq!(
+        sealed[2].inputIndexUpperBound - sealed[2].inputIndexLowerBound,
+        U256::from(INPUTS_AFTER.len())
+    );
+
+    // The consensus steps, by their events: the node, the only sentry,
+    // claimed each epoch's state, and that state was staged.
+    let claims = chain.sentry_claims().await?;
+    let staged = chain.staged_epochs().await?;
+    for (epoch, state) in [
+        (0u64, sealed[1].initialMachineStateHash),
+        (1, ours.finalStateHash),
+    ] {
+        let epoch = U256::from(epoch);
+        let claim = claims
+            .iter()
+            .find(|claim| claim.epochNumber == epoch)
+            .with_context(|| format!("no sentry claim for epoch {epoch}"))?;
+        assert_eq!(claim.sentry, node_address);
+        assert_eq!(claim.postEpochMachineStateHash, state);
+        let stage = staged
+            .iter()
+            .find(|stage| stage.epochNumber == epoch)
+            .with_context(|| format!("epoch {epoch} was not staged"))?;
+        assert_eq!(stage.stagedPostEpochMachineStateHash, state);
+    }
+    assert_eq!(
+        node_sent(DaveConsensus::acceptStagedTournamentResultCall::SELECTOR),
+        2,
+        "the node accepted both epochs"
+    );
+
+    // The exit status and the log. A SIGTERM ends an idle node with status
+    // 0, and the log holds no line an operator would have to read.
+    let asked = Instant::now();
+    let status = node.stop(libc::SIGTERM, Duration::from_secs(10))?;
+    eprintln!("SIGTERM at the end: {status} in {:?}", asked.elapsed());
+    assert_eq!(status.code(), Some(0));
+    let log = node.log();
+    let loud: Vec<_> = log
+        .lines()
+        .filter(|line| line.contains(" ERROR ") || line.contains(" WARN "))
+        .collect();
+    assert!(loud.is_empty(), "{}", loud.join("\n"));
+    eprintln!(
+        "{} log lines, none WARN or ERROR; {} transactions mined; {:?} in all",
+        log.lines().count(),
+        chain.mined.len(),
+        started.elapsed()
+    );
+    Ok(())
+}
+
+/// How many transactions of the node wait in the pool.
+async fn pooled(chain: &Chain) -> Result<u64> {
+    let address = chain.address(NODE);
+    let mined = chain.provider.get_transaction_count(address).await?;
+    let pending = chain
+        .provider
+        .get_transaction_count(address)
+        .pending()
+        .await?;
+    Ok(pending - mined)
+}
