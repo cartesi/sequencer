@@ -23,7 +23,9 @@ just liveness-critical.
 ## Where knowledge lives
 
 - [`README.md`](README.md) is the operator's document: running, configuration,
-  exit statuses, upgrades.
+  exit statuses, upgrades. [`CHANGELOG.md`](CHANGELOG.md) records what each
+  release changes for an operator; add to its Unreleased section with the
+  change.
 - [`docs/node-architecture.md`](docs/node-architecture.md) covers the workers,
   the database boundary, the dispute engine, and the known debts.
 - [`docs/computation-hash.md`](docs/computation-hash.md) covers how the node
