@@ -231,7 +231,8 @@ the 2026-10-01 cut:
   negative control (a timeout-resolved leaf refused) left with the sealed-leaf
   scenarios; the per-PR STEP evidence no longer rests on it alone: the node
   harness requires the node's `winLeafMatch` at a closing slot to mine, and
-  `NodeWitnessesTest` replays the node's bytes.
+  replays the node's witnesses through the deployed step
+  (`harness/witnesses.rs`).
 - `stf_all`: drives disputes down to on-chain state-transition proofs,
   one transition shape per epoch (see the coverage matrix below).
 - `stf_revert`: the full revert restore, the one shape whose position
@@ -254,9 +255,9 @@ the 2026-10-01 cut:
 Lifecycle, dispute, garbage-collection, restart, multi-sybil and
 sealed-leaf timeout scenarios run in the node's in-crate harness
 (`cartesi-rollups/node/src/harness/`, `just test-node-harness`), where the
-test owns the chain's clock; large inputs and the node's witnesses at every
-transition shape are checked against the contracts in Foundry
-(`NodeWitnessesTest`, `NodeProofsTest`). The start from the last settled
+test owns the chain's clock; a maximum-size input and the node's witnesses
+at every transition shape are checked there against the deployed contracts
+(`harness/witnesses.rs`). The start from the last settled
 state runs there too (`harness/settled_start.rs`): a node seeded from
 another node's snapshot of a sealed epoch's start settles that epoch and
 never takes an earlier one, an unsettled state seeds nothing, and a restart

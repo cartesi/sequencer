@@ -509,9 +509,8 @@ of a live epoch, or a second publisher thread appears.
 The runner loads the epoch's final boundary, its root verified against the
 row, and captures all three settlement leaves from that root. The node does
 not check their Merkle openings itself: DaveConsensus validates the proof at
-staging, and
-`NodeProofs.t.sol` checks the node's proofs with the contract's library in
-CI. Capture does not judge the
+staging, which every settlement in the node's harness goes through. Capture
+does not judge the
 machine state: a terminal app's epoch is still recorded and defended. Only
 staging asks whether the state settles (a nonzero `iflags_Y` and a manual
 `RX_ACCEPTED` HTIF reason, ignoring the response-length field), and holds the

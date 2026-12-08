@@ -399,8 +399,9 @@ a tagged release carries the fix (todo.md, Upstream):
   pending ends the CLI's epoch at the halt, where the step delivers the
   input.
 
-The node's own seam tests and their Solidity replay (`NodeWitnessesTest`)
-stay as the evidence that does not pass through the emulator's collectors.
+The node's own seam tests and their replay through the deployed step
+(`node/src/harness/witnesses.rs`) stay as the evidence that does not pass
+through the emulator's collectors.
 
 One node setting shapes Dave's leaf builds without changing any value:
 per-step leaf hashing runs with the hash tree serial (`runtime_config`,

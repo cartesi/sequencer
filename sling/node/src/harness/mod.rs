@@ -19,6 +19,7 @@
 
 mod settled_start;
 mod tests;
+mod witnesses;
 
 use alloy::{
     eips::BlockId,

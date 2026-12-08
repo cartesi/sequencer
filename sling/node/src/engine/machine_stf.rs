@@ -590,8 +590,8 @@ impl Stf for MachineStf {
 }
 
 // The chain witness encoding, byte-compatible with what the on-chain
-// state transition decodes: NodeWitnessesTest replays the vectors
-// node_witness_vectors_hold (tests/engine_machine.rs) pins through it.
+// state transition decodes: the harness replays the node's witnesses
+// through the deployed contract (harness/witnesses.rs).
 impl MachineStf {
     fn encode_access_log(log: &AccessLog) -> Vec<u8> {
         let mut encoded: Vec<Vec<u8>> = Vec::new();
@@ -800,7 +800,7 @@ impl RulerFactory for Positioner {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use crate::engine::TournamentGeometry;
     use crate::engine::ruler::Run;
@@ -1135,36 +1135,37 @@ mod tests {
         assert_opening_delivers(saturated_yield_machine)
     }
 
-    /// The input budget's seams and the terminal openings as chain witnesses
-    /// for the Solidity step, which NodeWitnessesTest (cartesi-rollups/contracts)
-    /// replays: RX_ACCEPTED openings on the budget's last cycle, on a
+    /// One transition on a machine built by hand, as the chain is given
+    /// it: the state before, the position, the witness, the state after.
+    pub(crate) struct SeamWitness {
+        pub shape: &'static str,
+        pub position: U256,
+        pub before: Digest,
+        pub after: Digest,
+        pub proof: Vec<u8>,
+    }
+
+    /// The input budget's seams and the terminal openings as chain
+    /// witnesses: RX_ACCEPTED openings on the budget's last cycle, on a
     /// halted machine and at a saturated cycle counter (seam 2), an
     /// RX_REJECTED closing on the budget's last cycle (seam 1), and
     /// openings that feed a terminal machine, whose delivery is the step's
-    /// no-op (one shape with Y set, one without). No
-    /// input can reach seam 1 by execution (it would run 2^48 - 1 cycles),
-    /// so, as in the Lua vectors, the budget shrinks after a physical delivery.
-    /// UPDATE_FIXTURES=1 regenerates tests/fixtures/node_seam_witnesses.json.
-    #[test]
-    fn seam_witness_vectors_hold() -> Result<()> {
+    /// no-op (one shape with Y set, one without). No input can reach
+    /// seam 1 by execution (it would run 2^48 - 1 cycles), so the budget
+    /// shrinks after a physical delivery. `payload` is the input of
+    /// window 0. The harness replays every one through the deployed step,
+    /// over an input the application's consensus can root
+    /// (harness/witnesses.rs).
+    pub(crate) fn seam_witnesses(payload: &[u8]) -> Result<Vec<SeamWitness>> {
         use cartesi_machine::cartesi_machine_sys::{
             CM_REG_IMCYCLEMAX, CM_REG_UARCH_CYCLE, CM_REG_X20,
         };
         use cartesi_machine::constants::uarch_break_reason::UARCH_HALTED;
 
-        let payload = b"seam".to_vec();
-        let vector = |position: U256, pre: Digest, post: Digest, proof: &[u8]| {
-            serde_json::json!({
-                "program": "seam",
-                "meta_cycle": format!("{position:#x}"),
-                "pre_state": pre.to_hex(),
-                "post_state": post.to_hex(),
-                "proof": format!("0x{}", hex::encode(proof)),
-            })
-        };
-        let mut vectors = serde_json::Map::new();
+        let payload = payload.to_vec();
+        let mut witnesses = Vec::new();
 
-        for (name, machine) in [
+        for (shape, machine) in [
             ("budget_seam_accepted_opening", budget_seam_machine()?),
             ("halted_accepted_opening", halted_yield_machine()?),
             ("saturated_accepted_opening", saturated_yield_machine()?),
@@ -1175,11 +1176,17 @@ mod tests {
             ("halted_noop_opening", halted_machine()?),
         ] {
             let mut machine = machine;
-            let pre: Digest = machine.root_hash()?.into();
+            let before: Digest = machine.root_hash()?.into();
             let work = tempfile::tempdir()?;
             let stf = scratch_stf(machine, work.path().to_path_buf(), vec![payload.clone()]);
-            let (proof, post) = Ruler::new(stf, Structure::PRODUCTION, 1).prove_transition()?;
-            vectors.insert(name.into(), vector(U256::ZERO, pre, post, &proof));
+            let (proof, after) = Ruler::new(stf, Structure::PRODUCTION, 1).prove_transition()?;
+            witnesses.push(SeamWitness {
+                shape,
+                position: U256::ZERO,
+                before,
+                after,
+                proof,
+            });
         }
 
         let work = tempfile::tempdir()?;
@@ -1197,7 +1204,7 @@ mod tests {
         assert_eq!(machine.run_uarch(closing)?, UARCH_HALTED);
         assert_eq!(machine.receive_cmio_request()?.reason(), RX_REJECTED);
         assert_eq!(machine.mcycle()?, machine.imcyclemax()?);
-        let pre: Digest = machine.root_hash()?.into();
+        let before: Digest = machine.root_hash()?.into();
         let stf = MachineStf {
             ucycle: machine.read_reg(CM_REG_UARCH_CYCLE)?,
             machine,
@@ -1212,35 +1219,31 @@ mod tests {
             },
         };
         let position = U256::from(closing);
-        let (proof, post) =
+        let (proof, after) =
             Ruler::new_at(stf, Structure::PRODUCTION, 1, position).prove_transition()?;
         assert_eq!(
-            post,
+            after,
             Digest::from(revert_root),
             "the reset substitutes the revert root"
         );
-        vectors.insert(
-            "budget_seam_rejected_closing".into(),
-            vector(position, pre, post, &proof),
-        );
-
-        let computed = serde_json::json!({
-            "inputs": { "seam": [format!("0x{}", hex::encode(&payload))] },
-            "vectors": vectors,
+        witnesses.push(SeamWitness {
+            shape: "budget_seam_rejected_closing",
+            position,
+            before,
+            after,
+            proof,
         });
-        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("tests/fixtures/node_seam_witnesses.json");
-        if std::env::var("UPDATE_FIXTURES").is_ok() {
-            std::fs::write(&path, serde_json::to_string_pretty(&computed)?)?;
-            return Ok(());
-        }
-        let stored: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(&path)?)?;
-        assert_eq!(
-            computed, stored,
-            "seam witnesses diverged; regenerate with UPDATE_FIXTURES=1 after review, \
-             and if commitment construction changed, bump COMMITMENT_SEMANTICS \
-             (storage/sql/schema.rs, docs/computation-hash.md)"
-        );
+        Ok(witnesses)
+    }
+
+    /// The seam machines build and prove with no chain: the checks inside
+    /// `seam_witnesses` run in the plain test pass, and the chain's verdict
+    /// on the bytes is the harness's.
+    #[test]
+    fn the_seam_witnesses_build() -> Result<()> {
+        let witnesses = seam_witnesses(b"seam")?;
+        assert_eq!(witnesses.len(), 6);
+        assert!(witnesses.iter().all(|witness| !witness.proof.is_empty()));
         Ok(())
     }
 
@@ -1278,7 +1281,7 @@ mod tests {
 
     /// Seam 1 on the bulk path: for a rejection on the input budget's last
     /// cycle, the collector's reset entry is the revert root, as the step's
-    /// UArchReset writes (seam_witness_vectors_hold pins the stepped
+    /// UArchReset writes (seam_witnesses builds the stepped
     /// closing), so bulk collection takes that cycle instead of leaving it
     /// to stepping, and the machine returns to the pre-input checkpoint.
     #[test]

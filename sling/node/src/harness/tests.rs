@@ -76,7 +76,7 @@ async fn join_and_close(node: &mut Node, world: &mut World) -> Result<()> {
     world.mine_to(close).await
 }
 
-async fn settle(node: &mut Node, world: &mut World, epoch: u64) -> Result<()> {
+pub(super) async fn settle(node: &mut Node, world: &mut World, epoch: u64) -> Result<()> {
     join_and_close(node, world).await?;
     node.run_until(world, ROUNDS, |_, storage| completed(storage, epoch))
         .await

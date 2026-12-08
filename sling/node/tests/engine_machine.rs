@@ -3,8 +3,9 @@
 
 //! The engine on real machine images: roots and leaves against the released
 //! CLI's answers and the release corpus, the dispute facade against a replay
-//! outside it, the witness and proof vectors the contracts replay, and
-//! positioning, restart and torn-state behavior.
+//! outside it, commitment proofs against the roots they open to, and
+//! positioning, restart and torn-state behavior. The chain's verdict on the
+//! node's witnesses is the harness's (src/harness/witnesses.rs).
 //!
 //! The image-backed tests are ignored by generic Cargo runs and exercised by
 //! the fail-loud `just test-engine-machine` gate. The fixture files record
@@ -24,9 +25,7 @@ use cartesi_sling_node::engine::{
 };
 use cartesi_sling_node::machine_runner::MachineRunner;
 use cartesi_sling_node::merkle::{Digest, MerkleBuilder, MerkleProof, MerkleTree};
-use cartesi_sling_node::storage::{
-    Epoch, Input as StorageInput, InputId, LeafProof, Seed, Storage, Template,
-};
+use cartesi_sling_node::storage::{Epoch, Input as StorageInput, InputId, Seed, Storage, Template};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -1084,7 +1083,8 @@ fn yield_revert_closing_slot(image: &Path, inputs: &[Vec<u8>]) -> (Digest, U256)
 /// shadow slot), and the proof facade, positioned on its own, must prove
 /// that same leaf as the post-state. Reporting the discarded rejected
 /// state would prevent winLeafMatch and forfeit the dispute by clock.
-/// NodeWitnessesTest replays this slot's witness through the step.
+/// The harness replays this slot's witness through the deployed step
+/// (src/harness/witnesses.rs).
 #[test]
 #[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
 fn revert_closing_slot_restores_the_checkpoint() {
@@ -1114,113 +1114,6 @@ fn revert_closing_slot_restores_the_checkpoint() {
         .unwrap()
         .prove_transition(closing, agree, built)
         .unwrap();
-}
-
-/// One transition as the Hero proves it: the pre- and post-states from
-/// a ruler positioned on the template, and the witness bytes from the
-/// dispute facade on a fresh store, which checks both states.
-fn node_witness(
-    program: &str,
-    image: &Path,
-    inputs: &[Vec<u8>],
-    meta_cycle: U256,
-) -> serde_json::Value {
-    let (pre_state, post_state) = {
-        let work = scratch();
-        let stf = MachineStf::load(image, Hashing::Sampled)
-            .unwrap()
-            .with_inputs(inputs.to_vec(), work.path().to_path_buf());
-        let mut ruler = Ruler::new(stf, Structure::PRODUCTION, inputs.len() as u64);
-        ruler.advance(meta_cycle).unwrap();
-        let pre_state = ruler.state_hash().unwrap();
-        let (_, post_state) = ruler.prove_transition().unwrap();
-        (pre_state, post_state)
-    };
-    let (state_dir, storage) = initialized_storage_with(image, inputs.to_vec());
-    let proof = DisputeSource::on_store(storage, 0)
-        .unwrap()
-        .prove_transition(meta_cycle, pre_state, post_state)
-        .unwrap();
-    drop(state_dir);
-    serde_json::json!({
-        "program": program,
-        "meta_cycle": format!("{meta_cycle:#x}"),
-        "pre_state": pre_state.to_hex(),
-        "post_state": post_state.to_hex(),
-        "proof": format!("0x{}", hex::encode(proof)),
-    })
-}
-
-/// The witness bytes the node sends, pinned for the Solidity step.
-/// NodeWitnesses.t.sol in cartesi-rollups/contracts runs every vector
-/// through the real CartesiStateTransition, rooting inputs the way
-/// DaveConsensus does. The shapes: the fed window start, a plain ustep, a
-/// closing slot, an inputless window start (empty data availability), the
-/// revert-carrying closing slot, a second input's opening (a nonzero
-/// provider index) and the opening of a maximum-size input.
-#[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
-fn node_witness_vectors_hold() {
-    let structure = Structure::PRODUCTION;
-    // The largest payload whose EvmAdvance encoding fits the InputBox's
-    // 2^16-byte input limit: a 4-byte selector and nine head words, then
-    // the payload padded to a word (the node harness pins the boundary).
-    let big_payload = [0xab; ((1 << 16) - 4 - 9 * 32) / 32 * 32];
-    let programs = BTreeMap::from([
-        ("echo", (echo_image(), echo_inputs())),
-        (
-            "echo_big",
-            (echo_image(), encode_inputs(&[&big_payload[..]])),
-        ),
-        ("yield", (yield_image(), yield_inputs())),
-    ]);
-    let (yield_image, yield_inputs) = &programs["yield"];
-    let (_, revert_closing) = yield_revert_closing_slot(yield_image, yield_inputs);
-    let cases = [
-        ("echo_fed_window_start", "echo", U256::ZERO),
-        ("echo_plain_ustep", "echo", U256::ONE),
-        (
-            "echo_closing_slot",
-            "echo",
-            U256::from(structure.big_span() - 1),
-        ),
-        (
-            "echo_second_input_opening",
-            "echo",
-            structure.window_start(1),
-        ),
-        (
-            "echo_inputless_window_start",
-            "echo",
-            structure.window_start(2),
-        ),
-        ("echo_big_input_opening", "echo_big", U256::ZERO),
-        ("yield_revert_closing_slot", "yield", revert_closing),
-    ];
-
-    let mut vectors = serde_json::Map::new();
-    for (name, program, meta_cycle) in cases {
-        let (image, inputs) = &programs[program];
-        vectors.insert(
-            name.into(),
-            node_witness(program, image, inputs, meta_cycle),
-        );
-    }
-    let inputs: serde_json::Map<_, _> = programs
-        .iter()
-        .map(|(program, (_, inputs))| {
-            let encoded: Vec<_> = inputs
-                .iter()
-                .map(|input| format!("0x{}", hex::encode(input)))
-                .collect();
-            (program.to_string(), serde_json::json!(encoded))
-        })
-        .collect();
-
-    check_fixture(
-        "node_witnesses.json",
-        serde_json::json!({ "inputs": inputs, "vectors": vectors }),
-    );
 }
 
 /// The work-count bound the toy cannot show (engine::spec counts the
@@ -1630,102 +1523,66 @@ fn uarch_bundles_reduce_to_the_unbundled_leaves() {
     }
 }
 
-fn merkle_proof_vector(root: Digest, height: u64, proof: &MerkleProof) -> serde_json::Value {
-    serde_json::json!({
-        "root": root.to_hex(),
-        "height": height,
-        "position": format!("{:#x}", proof.position),
-        "leaf": proof.node.to_hex(),
-        "siblings": proof.siblings.iter().map(Digest::to_hex).collect::<Vec<_>>(),
-    })
+/// A proof opens to `root` when folding its leaf with its siblings, by the
+/// position's bits, gives `root`. The fold is `MerkleProof`'s own, apart
+/// from the builders that made the proof.
+fn assert_opens(shape: &str, proof: &MerkleProof, root: Digest, height: u64) {
+    assert_eq!(proof.siblings.len() as u64, height, "{shape}: height");
+    assert!(
+        proof.verify_root(root),
+        "{shape}: the proof misses the root"
+    );
 }
 
-fn leaf_proof_vector(proof: &LeafProof) -> serde_json::Value {
-    serde_json::json!({
-        "data_block": format!("0x{}", hex::encode(proof.data_block)),
-        "siblings": proof
-            .siblings
-            .inner()
-            .iter()
-            .map(|sibling| format!("0x{}", hex::encode(sibling)))
-            .collect::<Vec<_>>(),
-    })
-}
-
-/// The node's commitment proofs and settlement validity proof, pinned for
-/// the contracts. NodeProofs.t.sol in cartesi-rollups/contracts opens each
-/// commitment proof with the tournament's Commitment library and validates
-/// the settlement the way DaveConsensus stages it, requiring the CLI's
-/// outputs Merkle root. The root proofs are the joins of a runner epoch
-/// under each table (served from the runner's rows); the leaf proofs are a
-/// seal's agree-state opening and a join's last leaf at each table's leaf
-/// height. The two-level leaf is tall, so the span-by-span builder serves
-/// it; it lies in an idle stretch past echo's first yield, where that
-/// build captures one cycle per span.
+/// The node's commitment proofs open to the roots it commits. The root
+/// proofs are the joins of a runner epoch under each table (served from
+/// the runner's rows); the leaf proofs are a seal's agree-state opening
+/// and a join's last leaf at each table's leaf height. The two-level leaf
+/// is tall, so the span-by-span builder serves it; it lies in an idle
+/// stretch past echo's first yield, where that build captures one cycle
+/// per span. The tournament's own check of a join, a seal and a leaf
+/// match under the three-level table is every dispute of the harness, and
+/// DaveConsensus's check of the settlement's validity proof is every
+/// settlement there.
 #[test]
 #[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
-fn node_proof_vectors_hold() {
-    let goldens: BTreeMap<String, String> =
-        serde_json::from_value(read_fixture(&fixture_path("reference_cli.json"))).unwrap();
+fn commitment_proofs_open_to_their_roots() {
     let image = echo_image();
     let inputs = runner_epochs()[0].2.clone();
 
-    let mut commitments = serde_json::Map::new();
-    let mut settlement = None;
     for (name, geometry) in [("three_level", three_level()), ("two_level", two_level())] {
         let state_dir = run_sealed_epoch(&image, inputs.clone(), &geometry, 3);
-        let mut storage = Storage::new(state_dir.path()).unwrap();
-        settlement.get_or_insert(storage.settlement_info(0).unwrap().unwrap());
+        let storage = Storage::new(state_dir.path()).unwrap();
         let root = &geometry.levels()[0];
         let level = LevelCoords::new(0, U256::ZERO, root.log2_stride, root.height);
         let mut source = DisputeSource::on_store(storage, 0).unwrap();
         let proof = source.prove_last(&level).unwrap();
         let root_hash = source.node(&level.root()).unwrap();
-        commitments.insert(
-            format!("echo_root_{name}_last"),
-            merkle_proof_vector(root_hash, root.height, &proof),
+        assert_opens(
+            &format!("{name} root, last"),
+            &proof,
+            root_hash,
+            root.height,
         );
     }
 
     let (state_dir, storage) = initialized_storage_with(&image, inputs);
     let mut source = DisputeSource::on_store(storage, 0).unwrap();
-    for (prefix, base, height) in [
-        ("echo_leaf", U256::ZERO, 27),
-        ("echo_two_level_leaf", U256::ONE << 44, 38),
+    for (name, base, height) in [
+        ("three_level leaf", U256::ZERO, 27),
+        ("two_level leaf", U256::ONE << 44, 38),
     ] {
         let level = LevelCoords::new(0, base, 0, height);
         let root_hash = source.node(&level.root()).unwrap();
         let mid = (U256::ONE << (height - 1)) + U256::from(12345);
-        for (name, proof) in [
-            ("agree", source.prove_leaf(&level, mid).unwrap()),
-            ("last", source.prove_last(&level).unwrap()),
-        ] {
-            commitments.insert(
-                format!("{prefix}_{name}"),
-                merkle_proof_vector(root_hash, height, &proof),
-            );
-        }
+        let agree = source.prove_leaf(&level, mid).unwrap();
+        assert_eq!(agree.position, mid);
+        assert_opens(&format!("{name}, agree"), &agree, root_hash, height);
+        let last = source.prove_last(&level).unwrap();
+        assert_eq!(last.position, (U256::ONE << height) - U256::ONE);
+        assert_opens(&format!("{name}, last"), &last, root_hash, height);
     }
     drop((source, state_dir));
-
-    let settlement = settlement.unwrap();
-    let final_state = format!("0x{}", hex::encode(settlement.final_state));
-    assert_eq!(final_state, goldens["echo/final_state"]);
-    let validity = &settlement.machine_validity_proof;
-    let settlements = serde_json::json!({
-        "echo": {
-            "final_state": final_state,
-            "outputs_merkle_root": goldens["echo/outputs_merkle_root"],
-            "iflags_y": leaf_proof_vector(&validity.iflags_y_proof),
-            "htif_tohost": leaf_proof_vector(&validity.htif_tohost_proof),
-            "tx_buffer": leaf_proof_vector(&validity.tx_buffer_proof),
-        }
-    });
-
-    check_fixture(
-        "node_proofs.json",
-        serde_json::json!({ "commitments": commitments, "settlements": settlements }),
-    );
 }
 
 /// Recovery from a partially built level: a source that stored part of a
