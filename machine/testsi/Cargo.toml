@@ -10,11 +10,10 @@ publish = false
 testsi-macros = { path = "./testsi-macros" }
 rollups-types = { workspace = true }
 
-# The Cartesi Machine bindings (machine/bindings). They link the prebuilt
+# The Cartesi Machine bindings (machine/bindings). They link the installed
 # emulator named by LIBCARTESI_PATH / INCLUDECARTESI_PATH (exported by the dev
-# flake and by CI's CM .deb install); `external_cartesi` makes a missing
-# LIBCARTESI_PATH a build error instead of a source-checkout fallback.
-cartesi-machine = { workspace = true, features = ["external_cartesi"] }
+# flake and by CI's CM .deb install) and build none.
+cartesi-machine = { workspace = true }
 
 inventory = "0.3"
 libtest-mimic = { workspace = true }

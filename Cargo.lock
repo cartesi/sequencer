@@ -2019,7 +2019,6 @@ version = "0.23.0"
 dependencies = [
  "bindgen",
  "link-cplusplus",
- "sha2 0.10.9",
 ]
 
 [[package]]

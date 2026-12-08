@@ -14,7 +14,7 @@ readme = "../README.md"
 repository = { workspace = true }
 
 [dependencies]
-cartesi-machine = { workspace = true, features = ["external_cartesi"] }
+cartesi-machine = { workspace = true }
 cartesi-rollups-contracts = { workspace = true }
 
 # the folded-in kms signer (formerly common-rs/kms)
