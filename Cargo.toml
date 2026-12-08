@@ -91,10 +91,19 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 # Line tables keep file:line in backtraces without full variable debuginfo,
-# which shrinks dev and test targets. Release is untouched on purpose: the
-# guest is built with --release and its bytes feed the template hash.
+# which shrinks dev and test targets.
 [profile.dev]
 debug = "line-tables-only"
+
+# Every program here ships with the arithmetic it was tested with: the tests
+# run in the dev profile, where an integer overflow panics, so a release
+# build panics on one too instead of wrapping. That holds for the sequencer,
+# for the node and for the guest, where a panic halts the machine. The guest
+# is built with --release, so this setting is part of its image hash.
+# A profile applies only to the workspace that builds: an application that
+# depends on these crates sets the same line in its own manifest.
+[profile.release]
+overflow-checks = true
 
 # Provisional: rollups-contracts 3.0.0-beta.2 is not on crates.io yet, so the
 # pin above resolves to the copy in provisional/. provisional/README.md lists
