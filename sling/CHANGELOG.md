@@ -25,6 +25,11 @@ is released from this repository, under this repository's tags.
 - The node's contract bindings come from the `cartesi-rollups-contracts`
   crate, pinned to one exact rollups-contracts release, 3.0.0-beta.2: the
   node is for applications deployed from that release.
+- The node builds from this repository's one `Cargo.lock`, so the
+  libraries under it moved with it: alloy, its JSON-RPC client, from 2.4.1
+  to 2.8.0; the AWS KMS SDK from 1.90 to 1.134; rusqlite from 0.31 to 0.43,
+  and the SQLite it bundles from 3.45 to 3.54. If a provider, AWS KMS or
+  the store behaves differently from v3.0.0-beta.1, look there first.
 - The node's version is this repository's. It names no release by itself:
   the startup line names the release tag, as before.
 - Data directories from v3.0.0-beta.1 stay valid: the store's format and the
