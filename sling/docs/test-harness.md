@@ -1,16 +1,20 @@
 # The node's tests
 
 This document describes the node's tests in this repository: the unit and
-toy-spec tests, the real-machine tests (`sling/node/tests/engine_machine.rs`)
-and the node's in-crate harness (`sling/node/src/harness/`, `just sling
+toy-spec tests, the real-machine tests (`sling/node/tests/engine_machine.rs`),
+the node's in-crate harness (`sling/node/src/harness/`, `just sling
 test-harness`), which drives the node's own workers tick by tick against a
-deterministic Anvil.
+deterministic Anvil, and the end-to-end test (`sling/e2e/`, `just sling
+test-e2e`), which starts the built node as a process against the same Anvil
+and judges it from outside.
 
-Until the node left cartesi/dave it also had an end-to-end suite there: a
-second client, written in Lua, that attacked the node process with dishonest
+Until the node left cartesi/dave it had an end-to-end suite there: a second
+client, written in Lua, that attacked the node process with dishonest
 players through whole disputes on a devnet. Neither the client nor its
-scenarios were brought to this repository. What they covered and nothing
-here does is listed under [Known coverage gaps](#known-coverage-gaps).
+scenarios were brought to this repository. The end-to-end test here and
+the harness's disputes in an epoch with inputs took over part of what they
+covered; the rest is listed under
+[Known coverage gaps](#known-coverage-gaps).
 
 Plain `cargo test` (the root `just test`) leaves ignored the node's tests
 that need a chain, run real machines for minutes, need the network, or need
@@ -22,7 +26,8 @@ setup-devnet-deps`) and runs every test recipe but `test-live-rpc`: `just
 sling test-computation-hash-corpus-cli`, `just sling
 test-reference-cli-goldens`, `just sling test-kms`, `just sling
 test-engine-machine`, `just sling test-computation-hash-corpus-node` and
-`just sling test-harness`. `just sling test-kms` is the only Rust test that
+`just sling test-harness`; its last step builds the node's release binary
+and runs `just sling test-e2e` on it. `just sling test-kms` is the only Rust test that
 needs Docker; it first checks that Docker answers
 (`sling/ensure-docker.sh`), because the test's container fails confusingly
 under a sleeping Docker Desktop, which the check wakes on macOS and names
@@ -41,9 +46,10 @@ elsewhere.
   (`src/harness/`, `just sling test-harness`): the sender, the epoch
   lifecycle (settle, stage, cleanup, bond recovery), the Hero against
   adversaries, restarts and timeouts, with the test owning the clock. The
-  adversary is the tail adversary (glossary), and its disputes run on an
-  empty epoch, so every build there is one idle span; a steered divergence
-  point would let it dispute active spans in-process. The chain is anvil
+  adversary is the tail adversary (glossary). Most of its disputes run on
+  an empty epoch, where every build is one idle span; five run in an epoch
+  with inputs and leave the node's commitment where the machine works
+  (the scenario inventory). The chain is anvil
   loaded with the devnet state of the rollups-contracts release
   (`state.json`, which `just setup-devnet-deps` unpacks under
   `sequencer/tests/.deps/`, the same state the sequencer's tests use); each
@@ -55,9 +61,74 @@ elsewhere.
   maximum-size inputs on Sepolia, and requires every provider to return the
   same complete set. It spends their quota, so it stays out of CI; run it
   after changing how the node fetches logs or after an alloy bump.
-- The node as a process: no test here starts the built binary against a
-  chain. `tests/stop_signal.rs` checks that SIGTERM and SIGINT resolve the
-  node's stop-signal listener, and nothing more.
+- The node as a process: the end-to-end test starts the built binary as an
+  operator does and plays one scenario against it
+  ([The end-to-end test](#the-end-to-end-test)). `tests/stop_signal.rs`
+  checks that SIGTERM and SIGINT resolve the node's stop-signal listener.
+
+## The end-to-end test
+
+`sling/e2e/` holds one test, `the_node_settles_an_epoch_and_wins_a_dispute`
+(`tests/dispute.rs`, `just sling test-e2e`). It is a test of the program
+that ships: the binary, its arguments and environment, its process, and the
+wiring from its store to a transaction. What a proof must contain is judged
+below it, by the engine's tests and the harness.
+
+The crate links no code of the node, of the machine bindings or of the
+sequencer, and the recipe checks that before the test runs. It knows the
+node by its command line, its exit status and its log, and the contracts by
+the bindings of the pinned rollups-contracts release. So a mistake the node
+shares with its own harness does not pass here for that reason.
+
+The scenario runs on Anvil over the devnet state, with one application on
+the `echo` program whose only sentry is the node:
+
+1. Epoch 0, which holds no input, settles with the node's claim alone.
+2. Epoch 1 opens with an input of the largest size the InputBox takes. An
+   opponent joins its root tournament and plays the dispute down to the
+   leaf tournament, where the node wins the match with a step proof.
+3. During the dispute the node is stopped once with SIGTERM and killed once
+   with SIGKILL while a transaction of its own waits in the pool. Each time
+   it starts again over the same data directory. Five small inputs arrive
+   in the meantime.
+4. The node wins each tournament back up to the root, settles the epoch
+   and takes its bonds back.
+
+The test then requires, from the chain: no reverted transaction of any key;
+one tournament per level; the match at every level sealed by the node; the
+leaf match ended by a step proof and each match above it by its child
+tournament, none by timeout; the leaf match sealed at position zero; a
+proof larger than the input; the root won by the node's commitment; epoch 2
+starting at the state the node claimed and holding the five inputs; and,
+for both epochs, the node's sentry claim and that state staged. From the
+process: exit status 0 on each SIGTERM. From the log: no WARN or ERROR
+line.
+
+The opponent (`src/opponent.rs`) holds no machine. It commits to a tree
+whose every leaf is the same wrong hash, which takes only the tournament's
+heights, read from the chain. Such a commitment differs from an honest one
+at the first leaf of every level, so each match ends at position zero and
+the step proved is the epoch's first: the one that delivers the
+maximum-size input, the largest proof the node sends. That is also the
+opponent's limit. It cannot be aimed, so this test disputes no other
+transition; the harness does (the scenario inventory). A match is sealed
+by the first commitment to join where the tournament's height is odd and
+by the second where it is even, and the opponent joins each tournament in
+the order that leaves the seal to the node.
+
+The test paces the chain itself: Anvil mines only when asked, one block
+every 250 ms, and the node polls every second. A response in a match is
+free for 25 blocks on the devnet's tournament table, so the node answers
+with blocks to spare. The run takes about three minutes on a laptop with
+either build. CI runs it on the release build, since the claim is about
+what ships.
+
+What it does not judge. The chain checks one step of the node's
+computation; everything else the node commits to in the scenario only has
+to agree with itself. The tournament table is the devnet's three-level
+test table, not the two-level one of a production deployment. The stops
+come at two chosen moments, not at random ones, and none comes at startup
+or while the runner works through a batch of inputs.
 
 ## `tests/engine_machine.rs` and the reference command line
 
@@ -101,7 +172,14 @@ sealed-leaf timeout scenarios run in the node's in-crate harness
 (`sling/node/src/harness/`, `just sling test-harness`), where the
 test owns the chain's clock; a maximum-size input and the node's witnesses
 at every transition shape are checked there against the deployed contracts
-(`harness/witnesses.rs`). The start from the last settled
+(`harness/witnesses.rs`). Five disputes there run in an epoch with inputs
+(`harness/tests.rs`, the tests named `the_node_wins_at_*`): the adversary
+leaves the node's commitment at a step in the middle of the guest's work
+on an input, at the closing slot of that big cycle, at the delivery of a
+maximum-size first input, at the delivery of the second input, and, on the
+`yield` program, at the closing slot that reverts a rejected input. Each
+requires the leaf match to be sealed at exactly that transition and won by
+the node's proof. The start from the last settled
 state runs there too (`harness/settled_start.rs`): a node seeded from
 another node's snapshot of a sealed epoch's start settles that epoch and
 never takes an earlier one, an unsettled state seeds nothing, and a restart
@@ -141,9 +219,12 @@ mine.
 The full revert restore is replayed on the deployed step at the closing slot
 of the big cycle in which the yield program, which rejects every input,
 yields (`harness/witnesses.rs`,
-`the_deployed_step_accepts_the_revert_closing_slot`); no test here steers a
-dispute onto that slot. A maximum-size input's opening is
-replayed on the deployed step too (`harness/witnesses.rs`). No
+`the_deployed_step_accepts_the_revert_closing_slot`), and a dispute is won
+on that slot (`harness/tests.rs`,
+`the_node_wins_at_the_closing_slot_that_reverts_a_rejected_input`). A
+maximum-size input's opening is replayed on the deployed step too
+(`harness/witnesses.rs`), and disputed both in the harness and in the
+end-to-end test. No
 node-against-chain run reaches the input cap: the cap is the emulator's
 compile-time constant in the contract and the node alike, so a run at a
 small cap needs a devnet and builds of its own.
@@ -168,25 +249,24 @@ is in the backlog
 What the Lua end-to-end suite covered in cartesi/dave and no test here
 does:
 
-- The node as a process. The suite started the built binary with its real
-  arguments, required exit 0 within seconds of a SIGTERM, killed it at
-  arbitrary moments (at startup and in the middle of a dispute among them)
-  and while it worked through a batch of inputs, restarted it over the same
-  data directory, and failed on any ERROR line in its log. Here the
-  harness's `restart_after_*` tests restart the workers at chosen points
-  of the protocol, and mid-batch atomicity rests on the storage tests'
-  injected failures.
-- A dispute won on chain by a step proof at a step where the guest is
-  running, at the second input's feed, and at the slot that carries a
-  revert. The harness's disputes run on an empty epoch; the node's
-  witnesses for those shapes are replayed on the deployed step without a
-  dispute (`harness/witnesses.rs`).
-- An opponent that shares no code with the node, and the contract refusing
-  that opponent's own invalid proof. The harness's adversary is the node's
-  Hero over a corrupted source.
+- Kills of the node's process at moments nobody chose, at startup and
+  while it works through a batch of inputs among them, with the resumed
+  node compared with one never killed. The end-to-end test stops the
+  process twice, at chosen moments of a dispute; the harness's
+  `restart_after_*` tests restart the workers at chosen points of the
+  protocol; and mid-batch atomicity rests on the storage tests' injected
+  failures.
+- An opponent that shares no code with the node, aimed at a transition of
+  its choice, and the contract refusing that opponent's own invalid proof.
+  The end-to-end test's opponent shares no code but only ever loses at the
+  epoch's first transition, and sends no proof; the harness's adversary,
+  which can be aimed, is the node's Hero over a corrupted source.
 - A second implementation's commitment compared with the node's every
   epoch.
-- Runs at a snapshot gap of 2 and 3 inputs. The harness runs at the default
+- Disputed epochs in a row. Every test here disputes one epoch.
+- Runs at a snapshot gap of 3 inputs, and a dispute that crosses a
+  snapshot boundary at a small gap. The end-to-end test runs at a gap of 2
+  with one input in the disputed epoch; the harness runs at the default
   gap.
 
 Other gaps:
@@ -196,6 +276,8 @@ Other gaps:
   opening and the last stride are pinned in Foundry and the engine toy).
 - Provider misbehavior: RPC errors, long-range log splits, throttling.
 - Multiple honest nodes defending the same epoch concurrently.
+- A dispute against the built node on the two-level tournament table of a
+  production deployment (see The end-to-end test).
 - (closed 2026-07-25, moved 2026-10-01) Sealed-leaf timeout boundaries from
   the node's side: the harness tests
   `the_longer_clock_wins_a_sealed_leaf_by_timeout` and

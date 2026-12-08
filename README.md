@@ -23,7 +23,7 @@ disputes.
 ## Layout
 
 - [`sequencer/`](sequencer/) holds the sequencer's crates, its OpenAPI definition, the watchdog, its tests and its [documents](sequencer/docs/).
-- [`sling/`](sling/) holds the sling node (`node/`) and its [documents](sling/docs/).
+- [`sling/`](sling/) holds the sling node (`node/`), its end-to-end test (`e2e/`) and its [documents](sling/docs/).
 - [`machine/`](machine/) holds the Rust that faces the Cartesi Machine: the host bindings to the emulator (`bindings/`), the guest SDK (`guest/`), the guest image test harness (`testsi/`) and the stock test programs (`test-programs/`).
 - [`examples/`](examples/README.md) holds a toy wallet, the example application the sequencer is developed and tested against. It is not a product.
 - [`docs/`](docs/) holds what is about the repository as a whole: the [Cartesi Machine facts](docs/cartesi-machine.md), plans and review records.

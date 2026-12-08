@@ -95,12 +95,16 @@ below. Data directories from v3.0.0-beta.1 stay valid.
 - The node's Rust tests are run by this repository's recipes: `cargo test`
   for the default tests, and `just sling <recipe>` for each ignored group
   (the harness against Anvil, the engine on real machines, the
-  computation-hash corpus, the reference command line's goldens, KMS). Each
-  ignored test names its recipe, and CI's `sling` job runs every one except
-  `just sling test-live-rpc`.
+  computation-hash corpus, the reference command line's goldens, KMS, the
+  end-to-end test). Each ignored test names its recipe, and CI's `sling`
+  job runs every one except `just sling test-live-rpc`.
 - The Lua client and the end-to-end scenarios that ran the node against it
-  are not in this repository. `sling/docs/test-harness.md` lists what they
-  covered and no test here does.
+  are not in this repository. One end-to-end test stands where they did
+  (`sling/e2e/`, `just sling test-e2e`): it starts the built node against
+  Anvil, settles an epoch and wins a dispute while the node is stopped once
+  and killed once, and links no code of the node. The harness gains five
+  disputes in an epoch with inputs. `sling/docs/test-harness.md` lists what
+  the Lua scenarios covered and no test here does.
 - The five tests that compared the node's constants and witnesses with
   Solidity sources are gone, since no contract source is here. The node's
   witnesses are replayed on the deployed step contract instead

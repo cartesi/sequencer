@@ -66,6 +66,7 @@ just sling test-computation-hash-corpus-node
 just sling test-computation-hash-corpus-cli
 just sling test-reference-cli-goldens
 just sling test-kms                         # needs Docker
+just sling test-e2e                         # the built node as a process
 ```
 
 The recipes need what `just setup` prepares: the stock programs in
@@ -84,6 +85,10 @@ CI.
   `just sling test-harness`). There is no second client here to compare
   with: the Lua client the node had beside it in cartesi/dave was not
   brought (`docs/test-harness.md`, Known coverage gaps).
+- The end-to-end test (`e2e/`) judges the built node from outside: by the
+  chain, the exit status and the log. Its crate links no code of the node,
+  of the machine bindings or of the sequencer, and `just sling test-e2e`
+  checks that. What the test needs it carries itself.
 - The node's guards were removed on purpose where the provider, the local disk,
   the contracts or the operator already ensure the property, and every stop is
   a crash that a restart survives. Before adding a check, a retry or a

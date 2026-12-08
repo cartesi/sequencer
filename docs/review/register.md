@@ -407,11 +407,15 @@ and the ones marked cartesi/dave stayed there.
 ### The node's tests
 
 - The Lua client and the end-to-end scenarios the node had in cartesi/dave
-  were not brought here. They judged the node as a process, against a client
-  that shares no code with it, through whole disputes on a devnet. Whether a
-  test here takes their place, and what it is, was open when the node
-  arrived; `sling/docs/test-harness.md` (Known coverage gaps) lists what they
-  covered and nothing here does.
+  were not brought here. One end-to-end test (`sling/e2e/`) and the harness's
+  disputes in an epoch with inputs took over part of what they held. The
+  rest has no test here: kills of the process at moments nobody chose, an
+  opponent that shares no code with the node and can be aimed at a
+  transition, a second implementation of the commitment, and disputed
+  epochs in a row. (`test-harness.md`, Known coverage gaps)
+- The end-to-end test on the two-level tournament table of a production
+  deployment. The devnet state deploys the three-level test table only.
+  (`test-harness.md`, The end-to-end test)
 - The first full-stack test: a withdrawal on the example application, settled
   by the node and its voucher executed on chain. It needs the sequencer's
   harness, a devnet state with a Dave consensus, and the voucher's output
@@ -423,8 +427,6 @@ and the ones marked cartesi/dave stayed there.
 - Identify the reference CLI by package digest instead of its version string,
   which cannot tell the release from its pre-releases or from an unreleased
   upstream build. (`test-harness.md`)
-- Optional: a steered divergence point for the harness's tail adversary, to
-  dispute active spans in-process. (`test-harness.md`)
 - Two honest nodes on different keys defending one epoch against one
   adversary, in the harness: no test has run two sling nodes at once.
   (`test-harness.md`)

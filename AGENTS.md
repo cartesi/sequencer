@@ -149,7 +149,7 @@ signing, and SSZ batch encoding.
 - `machine/testsi/` — `testsi` and `testsi-macros`: host-side guest image tests.
 - `machine/bindings/` holds `cartesi-machine` and `cartesi-machine-sys`, the host bindings to the Cartesi Machine emulator. They link an installed emulator (`LIBCARTESI_PATH`) and build none.
 - `machine/test-programs/` holds the stock machine images (echo, yield, stress) that the node's tests and measurements run (`just programs build-programs`).
-- `sling/node/` is the sling node, one crate ([`sling/AGENTS.md`](sling/AGENTS.md)).
+- `sling/node/` is the sling node, one crate ([`sling/AGENTS.md`](sling/AGENTS.md)). `sling/e2e/` is its end-to-end test, a crate that links no code of the node.
 - `sequencer/watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](sequencer/docs/watchdog/README.md)).
 - `sequencer/tests/{benchmarks,e2e,harness}/` — test infrastructure.
 
