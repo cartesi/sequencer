@@ -111,7 +111,8 @@ the next tick at a fresh quote.
 
 ## Procedure
 
-Run `cast` from the nix devshell. Sign against the read endpoint and publish
+Run `cast` (Foundry) and `jq` from the development shell. Sign against the
+read endpoint and publish
 to the relay, so the relay needs to serve `eth_sendRawTransaction` and
 `eth_chainId`, as the node does.
 
@@ -201,7 +202,7 @@ cost real gas, well under 0.01 ETH at ordinary fees.
 | Date | Chain | Endpoint (no secrets) | 1. No reverts | 2. Median blocks to inclusion | 3. Frees a held nonce within G | Replacement admitted | R | B's error text and lane verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-No run is recorded yet (the backlog,
+No run is recorded (the backlog,
 [`docs/review/register.md`](../../../docs/review/register.md), Sling node).
 Once one is, update the
 candidate list in the node README. If no candidate frees a held nonce within

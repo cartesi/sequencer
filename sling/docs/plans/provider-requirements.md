@@ -53,6 +53,10 @@ range and response size, latency), and the action latency that results.
   requests, `eth_getLogs` ranges and response bytes.
 - Ingestion and disputes running together against one provider quota, with
   the steady-state input workloads above.
+- Reads pinned by block hash. The node pins a tick's reads to the head it
+  sampled (`ChainHead::block_id`, `chain.rs`), so the provider must answer
+  a call at a block hash that is seconds old; which providers and plans do
+  is not recorded.
 - The whole path from an action's eligibility to its inclusion. Each
   response's budget is `G = 5 minutes` (cartesi/dave,
   `docs/dispute-game.md`), and RPC shares it with polling, proof
@@ -162,7 +166,7 @@ Considered and left out: splitting a filter's address list when a one-block
 read fails. A block's tournament logs are bounded by its gas, and one
 tournament can spend the whole block, so the bound is the same for one address
 as for a hundred. An advance costs 86,000 to 106,000 gas in the gas witnesses
-(`TournamentGas.t.sol`) and emits two logs, which puts a 60M-gas block on the
+(cartesi/dave, `test/gas/TournamentGas.t.sol`) and emits two logs, which puts a 60M-gas block on the
 order of a thousand tournament logs (a lead: cheaper shapes are not measured).
 A level's read therefore asks no more of a provider on one block than one
 tournament's read did, and a provider that fails the one would fail the other

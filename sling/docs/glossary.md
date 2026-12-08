@@ -45,10 +45,17 @@ NatSpec it names; the entries below use those terms as plain words.
   built on the same collectors, so it is not an independent oracle.
 - span vs mask naming: the primitive field widths come directly from the
   emulator's rollup constants, and `Structure` derives the input-window and
-  ruler widths from them. The historical trap - masks named `*_SPAN_*`,
-  colliding with true-span constants - is retired: the node defines no field
-  masks, and its code speaks `Structure` log2 fields and `Position`
-  coordinates.
+  ruler widths from them. The node defines no field masks: its code speaks
+  `Structure` log2 fields and `Position` coordinates.
+- stratum, stored fanout (code: `PRECOMPUTE_LEVELS`): when the quartet
+  cache misses, it stores the quartet and its descendants down to 8 levels
+  below it (511 rows). That block of levels is a stratum, and a descent
+  through a tall tree computes once per stratum it enters.
+- release corpus: the computation-hash corpus published with the pinned
+  emulator release, cases with the roots that release computed. The node's
+  hashes are held to it (`just sling test-computation-hash-corpus-node`),
+  and so is the release command line
+  (`just sling test-computation-hash-corpus-cli`).
 
 ## Rollups / node
 
@@ -61,8 +68,8 @@ NatSpec it names; the entries below use those terms as plain words.
   that cannot settle is held with an error (epoch-lifecycle.md).
 - hero / sybil (tests): the honest player under test / a dishonest player
   defending a corrupted commitment. Hero is also the node's name for its
-  dispute module (`sling/node/src/hero`, formerly `strategy`
-  with its `Player` struct): the paper's term for the honest validator.
+  dispute module (`sling/node/src/hero`): the paper's term for the honest
+  validator.
 - P1, P2: the node's failure policy
   ([node-architecture.md](node-architecture.md)). P1: an adversary that can halt or stall the honest node deterministically makes N
   honest nodes protect like zero, so no check may reject what the contracts
@@ -73,7 +80,13 @@ NatSpec it names; the entries below use those terms as plain words.
   fold through the finalized block, kept in memory between ticks; Foam is a
   disposable clone extended to the latest block for one tick's
   deadline-sensitive actions. A join goes only to a tournament Solid holds.
-- CoW crossing (code: `Positioner::cross`): dispute positioning across whole
+- G, T, C: the dispute game's three time budgets (cartesi/dave,
+  `docs/dimensioning.md`). G is what one response gets to be included and
+  executed, five minutes on the canonical table. T is the supported time to
+  build the commitment for one inner tournament. C is the censorship
+  budget, cumulative and never refilled, of one root dispute and its
+  descendants: a delay past an action's G is charged to it.
+- crossing (code: `Positioner::cross`): dispute positioning across whole
   inputs on copy-on-write clones of the runner's chain; a rejection resumes
   from the pre-input clone, and only the disputed input's boundary is stored
   and registered, since every later action of that dispute stays inside
@@ -87,8 +100,8 @@ NatSpec it names; the entries below use those terms as plain words.
   transition shapes, so an older store is refused, not reused.
 - Storage (code): the SQLite-backed storage layer all node workers
   share.
-- sling node: the PRT validator node, the productized rewrite of the
-  prototype node. The name covers the `cartesi-sling-node` crate, binary and
+- sling node: the PRT validator node. The name covers the
+  `cartesi-sling-node` crate, binary and
   release asset, the `CARTESI_SLING_` prefix of its environment variables,
   and the schema's tables (`sling_config`, `sling_nodes`). The geometry
   module itself is named `engine`.

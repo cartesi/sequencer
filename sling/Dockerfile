@@ -24,7 +24,8 @@ LABEL org.opencontainers.image.title="sling-node" \
 
 # The emulator is linked into the binary. What the binary still loads when it
 # starts: libslirp, GNU OpenMP and the C++ runtime. The certificates are for
-# HTTPS endpoints (the JSON-RPC provider, AWS KMS).
+# the node's HTTP client, which needs the system's on Linux even for a
+# plain-http endpoint, and for AWS KMS.
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     libgomp1 \

@@ -1,14 +1,11 @@
 # Node architecture
 
-The sling node (`sling/node/`) is the single-crate implementation
-produced by the node rewrite. This document records how it currently works and,
-just as importantly, an honest inventory of its remaining debts. Completed
-campaign history belongs in Git and dated review evidence, not in the active
-plans directory.
+The sling node (`sling/node/`) is one crate. This document records how it
+works and, just as importantly, an honest inventory of its remaining debts.
 
-The core architecture is deliberate: a central SQLite database with independent
-worker threads that communicate and synchronize through its transaction
-boundary. The per-epoch side databases retired during the rewrite.
+The core architecture is deliberate: a central SQLite database with
+independent workers that communicate and synchronize through its
+transaction boundary. No epoch has a database of its own.
 
 ## Process layout
 
@@ -30,8 +27,10 @@ accepts any table that passes `engine::TournamentGeometry`'s validator (the
 root spans the 92-bit machine coordinate, each level tiles one leaf of its
 parent, the leaf level steps single transitions, and the root stride lies
 between one big cycle and one input window). It does not judge whether a table
-can be built in time and does not pin or check `T`: sizing the leaf to `T` is
-the operator's and the geometry's concern. It refuses to start unless
+can be built in time and does not pin or check `T`, the time the dispute
+game allows for building one inner commitment (`G`, `T` and `C` are in
+[glossary.md](glossary.md)): sizing the leaf to `T` is the operator's and
+the geometry's concern. It refuses to start unless
 `CartesiStateTransition.CM_MARCHID()` equals the `CM_MARCHID` exported by the
 linked Cartesi Machine library and `UARCH_PRISTINE_STATE_HASH()` equals the
 library's pristine uarch hash (computation-hash.md says how it is read). It
@@ -49,8 +48,9 @@ epoch k. Only that last settled state is accepted: an older one would need a
 log search, and an image stays current for at least a root allowance. Any
 other image is refused with exit 30, naming `snapshots/0x<hash>`, where every
 node working on epoch k keeps the state to take (one that does not load at
-all, a missing or truncated file, is an ordinary error instead: exit 1, which
-a supervisor retries); a state settled after the
+all, a missing or truncated file inside it, is an ordinary error instead:
+exit 1, which a supervisor retries; a path that is not a directory is exit
+30); a state settled after the
 sampled head is refused until its settlement finalizes, since the
 finalized-only reader could not execute its epoch anyway. The root hash is
 the contents': the node discards the image's stored hash tree, which a load
@@ -122,13 +122,9 @@ for the other workers. So when the runner or the reader fails, the epoch
 manager's tick in flight is lost with it. In a restart loop that one of
 them causes, by failing on every start before the manager's first tick
 completes, the node sends nothing, and a live dispute draws on `C` until an
-operator repairs it; the loop pages (node README, supervisor policy). Under
-the drain the manager's tick in flight ran to its end after another
-worker failed. That was a side effect, partial (the Hero bailed from a
-crossing or a tall build) and untested, and it went with the drain. If a
+operator repairs it; the loop pages (node README, supervisor policy). If a
 failure reachable from chain data is ever found in the runner or the
-reader, the remedy is a bounded grace for the manager in run(), not a
-drain.
+reader, the remedy is a bounded grace for the manager in run().
 
 A restart cannot change what the node does. Every chain-visible action and
 every durable write is a function of finalized chain state, latest-head views
@@ -184,9 +180,9 @@ safety, not hygiene:
   node needs anyway goes undetected, and pinned reads are taken as true.
 - When the two conflict, split the check: keep a panic only for what
   corruption alone can reach, and move what chain data can reach off the
-  clock path. The terminal-application fix (cartesi/dave#287) did this after
-  a terminal application panicked every node at the roll, which would have
-  let a fabricated claim win uncontested.
+  clock path. The fix for a terminal application did this, after one
+  panicked every node at the roll, which would have let a fabricated claim
+  win uncontested.
 
 Inside the trust model below, chain data reaches no panic on the dispute path.
 Once a wrong epoch has settled, the Hero stops the node (exit 30) on a root
@@ -310,7 +306,7 @@ The storage module follows the sequencer's shape: `open.rs` owns connections
 (WAL, `synchronous=FULL`, busy timeout) and the `read`/`write` closure
 helpers (Deferred vs
 Immediate); writer roles live in per-role files - `ingest.rs`
-(blockchain-reader), `advance.rs` (machine-runner), `dispute.rs` (player), and
+(blockchain-reader), `advance.rs` (machine-runner), `dispute.rs` (Hero), and
 `completion.rs` (epoch-manager) - `snapshots.rs` is the boundary store
 (naming, publication, clone checkout and collection of stored machines; the
 engine loads the paths it answers), and `queries.rs` is the role-free read
@@ -343,14 +339,14 @@ the page cache, and a sync writes nothing of its own. Cloning it is sound
 where the filesystem clones changes not yet written to disk. XFS guarantees
 that: a reflink first writes the source's dirty pages back, and a failed
 writeback fails the clone. Without reflinks the emulator copies, which reads
-through the cache. APFS includes them today, on no documented promise, one
+through the cache. APFS includes them, on no documented promise, one
 more reason it is for development only. Every clone's contents rest on that
 alone. Publication reloads a checkpoint and checks its root, and so does a
 rejected input before it reverts to it, but a root taken on a load checks the
 stored hash tree and dirty marks, not the data under pages the tree marks
 clean: it catches a torn or stale tree, not a stale page under a current one.
 Since the machine stays on its own directory, what a batch publishes is a
-clone, where it used to be a directory the machine itself wrote. An option
+clone. An option
 left for later: after the last accepted input before a publication, in a
 runner batch or a crossing, the machine is not used again, so the rotation
 could keep the directory it wrote as the checkpoint, with no clone and no
@@ -390,9 +386,12 @@ Every input, accepted or rejected, pays a fixed overhead on top of the
 application's work: the close, clone and `SHARING_ALL` reopen of the
 rotation, and the removal of the checkpoint or clone it retires. A rejected
 input also loads its checkpoint privately and checks its root hash before
-the rotation closes that machine and clones the checkpoint again. On
-emulator v0.23 the echo image's whole time per input is 15 to 18 ms accepted
-and about 23 ms rejected on macOS (measurements/measurements.md), most of it the
+the rotation closes that machine and clones the checkpoint again. The
+figures of this paragraph were measured in cartesi/dave on emulator v0.23
+and macOS; the record here (measurements/measurements.md) holds the three
+whole times per input, 15.0 ms accepted, 22.6 ms rejected and 20.9 ms
+alternating, and no other. The echo image's whole time per input is 15 to
+18 ms accepted and about 23 ms rejected, most of it the
 rotation's four steps at 3 to 5 ms each. An accepted input leaves the
 machine on the directory it wrote, whose pages are in the page cache. An
 input that follows a rejection runs on a fresh clone, a new inode with
@@ -836,7 +835,7 @@ It does not wait for a receipt. Each gas limit is the estimate at latest plus
 half again, at least 650,000: a join or win that finds a rival's commitment
 dangling at inclusion takes the pairing branch, which stores new slots, and a
 rival can front-run to force it. Under EIP-8037's state-gas pricing
-(Glamsterdam, live on Sepolia) a join's move measured 489,365 gas over its
+(Glamsterdam), measured on Sepolia, a join's move took 489,365 gas over its
 estimate, 76% of the estimate; before the fork the harness measured 110,161.
 A call estimated just before the fork activates may still run out of gas
 once; the next tick re-estimates at the new prices. The limit stops at the
@@ -924,7 +923,8 @@ transaction that can no longer succeed: the relay never includes it, so it
 holds its nonce until the relay admits another transaction at that nonce,
 which the next tick's re-sign then is, or drops the held one. No relay
 documents the first, and Flashbots Protect documents the second after 25
-blocks by default; runbooks/submit-relay.md measures both. A pending call
+blocks by default; runbooks/submit-relay.md has the procedure that
+measures both, and records no run. A pending call
 with no deadline (above) can become such a transaction between its send and
 its inclusion, a claim by foreclosure or its slot rotated away, and then
 holds the next move's nonce (runbooks/submit-relay.md, When a relay
@@ -968,14 +968,15 @@ replays the disputed input's prefix once for the build and once per stored
 fanout stratum, five times at height 38, within the measured overhead).
 `just sling measure-node-vs-emulator` times a cold join and a deep proof
 against the emulator on the same host, with peak RSS and disk
-(measurements/node-vs-emulator.md). Its last run was on emulator v0.22,
-on macOS; a run with the pinned emulator on validator-grade hardware is due.
-At runtime the Hero logs each action's preparation time,
+(measurements/node-vs-emulator.md). The run recorded there was on emulator
+v0.22, on macOS. At runtime the Hero logs each action's preparation time,
 commitment builds included.
 
 ## Known debts
 
-A new debt is listed here with the doc that owns its reasoning.
+The backlog ([`docs/review/register.md`](../../docs/review/register.md),
+Sling node) lists the node's unresolved work. This section keeps the debts
+whose reasoning this document owns.
 
 - The timeout claim at a sealed leaf. The Hero claims a timeout only once
   one has occurred and otherwise sends the proof (`hero/planner.rs`): it

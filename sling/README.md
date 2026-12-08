@@ -8,15 +8,17 @@ feature belongs in a separate executable.
 Architecture and known debts: [docs/node-architecture.md](docs/node-architecture.md).
 How epochs and disputes flow: [docs/epoch-lifecycle.md](docs/epoch-lifecycle.md).
 
-## Layout (`src/`)
+## Layout (`node/src/`)
 
-Worker modules - one thread each, synchronizing through the node
-database: `blockchain_reader` (chain logs to db), `machine_runner`
+Worker modules - three workers on one tokio runtime, the runner on a
+blocking thread, synchronizing through the node database:
+`blockchain_reader` (chain logs to db), `machine_runner`
 (inputs to machine execution to leaf hashes and snapshots),
 `epoch_manager` (settlement and disputes). `storage` is the single
-view of that database and the only module that speaks SQL.
+view of that database and the only module that speaks SQL, but for the one
+row that pins the configuration (`engine/config.rs`).
 
-The dispute engine (formerly the `cartesi-prt-core` crate):
+The dispute engine:
 
 - `engine/` - commitment construction and geometry: driving the Cartesi
   Machine through meta-cycles (`machine_stf`, `stf`), the
@@ -51,8 +53,8 @@ The executable will appear at:
 
 The machine bindings link an installed Cartesi Machine emulator and build
 none: `LIBCARTESI_PATH` must name, with an absolute path, the directory that
-holds `libcartesi.a`, and the repository's dev shell exports it
-(`machine/bindings/cartesi-machine-sys/README.md`). The archive is linked
+holds `libcartesi.a` (`machine/bindings/cartesi-machine-sys/README.md`);
+the development shell exports it. The archive is linked
 statically; when it references libslirp, as the release package's does, the
 machine that builds and the one that runs both need libslirp installed.
 
@@ -95,10 +97,10 @@ relay must:
 4. answer `eth_chainId` with the node's chain: the node asks at every start
    and does not start (exit 1) while the relay does not answer.
 
-No relay has passed the qualification in
-[docs/runbooks/submit-relay.md](docs/runbooks/submit-relay.md) yet.
-What the candidates document, read 2026-10-15 and unmeasured until the
-runbook records results:
+The qualification in
+[docs/runbooks/submit-relay.md](docs/runbooks/submit-relay.md) records no
+relay that passed it. What the candidates document, read 2026-10-15 and
+unmeasured while that runbook records no results:
 
 - Flashbots Protect (settings guide, updated 2026-05-12): no reverts land by
   default (`?canRevert=true` lands them); a transaction is retried for 25
@@ -201,7 +203,7 @@ XFS. Elsewhere:
   snapshot links the machine's read-only files, and past that count each
   clone copies them.
 - ZFS is untested; APFS (macOS) is for development: its clones include
-  unwritten changes today, on no documented promise; tmpfs does not survive
+  unwritten changes, on no documented promise; tmpfs does not survive
   a reboot.
 
 Performance is the operator's to size. The node aims to add no work
@@ -229,7 +231,8 @@ Fund the signer for a whole batch. A pool admits a transaction only while the
 balance covers every pending transaction's gas limit at its max fee plus its
 value, and the node logs an error on each tick whose batch reserves more than
 the signer holds. A dispute posts a join bond at every level it reaches, each
-the level's match work allocation at 50 gwei (`Bond.sol`), and a bond comes
+the level's match work allocation at 50 gwei (cartesi/dave, `Bond.sol`),
+and a bond comes
 back only once its tournament's result is finalized, so a level whose next
 join comes due sooner holds two. With the canonical table (heights 54 and
 38) and a peak base fee of 100 gwei, twice the contracts' 50 gwei work-price
@@ -258,8 +261,9 @@ reverted copies without a relay (above): the per-tick error is the signal to
 top up. A sentry's claim follows the dispute's call in
 its batch and reserves about 0.73M gas at the max fee: a balance short by
 that much gets the claim refused and the dispute's call admitted. These are
-Ethereum L1 numbers from `Bond.sol`,
-`Gas.sol` and the deployed table; recompute them when any of them changes.
+Ethereum L1 numbers from cartesi/dave's `Bond.sol` and `Gas.sol`
+(`src/tournament/libs/`) and the deployed table; recompute them when any of
+them changes.
 
 Here are its arguments:
 

@@ -50,7 +50,8 @@ coordinates (`CM_UARCH_STATE_START_ADDRESS` 0x400000 and
 `CM_UARCH_STATE_LOG2_SIZE` 22), and the Rust bindings read all three from it.
 This repository holds no contract source to compare these constants with;
 the deployed code of the pinned rollups-contracts release is the reference,
-and the startup comparison above is the node's check (`engine/constants.rs`).
+and the startup comparison above is the node's check
+(`args::discover_deployed_tournament`).
 The bindings test
 `uarch_pristine_hash_is_what_a_uarch_reset_restores` holds H to what a uarch
 reset writes.
@@ -116,7 +117,8 @@ regimes:
 - Coarse sampling (`log2_stride >= 20`): run the big machine
   `stride / 2^20` big cycles at a time, one leaf per stop; when it reaches an
   input boundary or terminal state, pad the rest.
-- Uarch sampling (`log2_stride == 0`): run uarch spans: one leaf
+- Uarch sampling (`log2_stride < 20`; the leaf level's is 0): run uarch
+  spans: one leaf
   per uarch step until uarch halt, pad to 2^20 - 1, append the post-reset
   state as the span's last leaf. Rejected-input substitution is already part
   of that reset state.
@@ -153,7 +155,8 @@ initialization; 2^44 under three levels, one leaf per 2^24 big cycles, and
 2^38 under two, one per 2^18) and
 folds each closed window's runs into its window-root quartet row as
 it commits - the unfolded runs are never persisted. At dispute time
-the facade serves level 0 at or above window granularity from those
+the dispute source (`engine/dispute.rs`) serves level 0 at or above window
+granularity from those
 rows plus fixed-point padding math; everything below window
 granularity - and every deeper level - is computed lazily by
 re-running the machine, and cached as merkle nodes in the quartet
@@ -198,7 +201,7 @@ computed the same sequence, and end-to-end scenarios compared the node's
 commitment with its own every epoch. Neither was brought to this
 repository. No test here compares the node's whole commitment with one built
 by other code, except through the emulator's command line
-(`tests/engine_machine.rs`).
+(`sling/node/tests/engine_machine.rs`).
 
 The node's Merkle container is a port of that Lua client's builder, so the
 emulator's frontier, through the release corpus, is the independent check on
@@ -217,11 +220,15 @@ wins and the case is named here and kept out of the reference answers, until
 a tagged release carries the fix (cartesi/dave, `docs/todo.md`, Upstream,
 tracks the second):
 
-- A uarch cycle overflow with the halt flag clear throws where the step
-  defines an identity step.
-- Lead, unverified: a template preset halted with an RX_ACCEPTED yield
-  pending ends the CLI's epoch at the halt, where the step delivers the
-  input.
+- A uarch at its last cycle with the halt flag clear: the CLI refuses the
+  machine, where the step defines an identity step.
+- A template preset halted with an RX_ACCEPTED yield pending: the CLI does
+  not deliver the input, where the step does, and the state after differs
+  (observed on v0.23.0).
+
+A third disagreement changes no commitment: at the first position of an
+input on a machine that has halted or thrown, the CLI logs no delivery of
+the input, so its proof differs while the states before and after agree.
 
 The node's own seam tests and their replay through the deployed step
 (`sling/node/src/harness/witnesses.rs`) stay as the evidence that does not pass
@@ -250,7 +257,7 @@ epochs. A literal window/cycle/slot oracle checks stepping and sampling;
 cache and proof tests also use trees built from those checked runs. This
 separates geometry errors from machine behavior, but does not establish that
 the script models Cartesi correctly. The real-machine differentials
-(`tests/engine_machine.rs`) and the replay of the node's witnesses on the
+(`sling/node/tests/engine_machine.rs`) and the replay of the node's witnesses on the
 deployed step (`harness/witnesses.rs`) provide that separate evidence. The
 scripted
 machine and its proof markers are compiled only for unit tests.

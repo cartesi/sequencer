@@ -24,9 +24,9 @@ a fifth:
 
 The node reads each sealed epoch's number, input index upper bound and root
 tournament from the consensus contract's `EpochSealed` log. It also depends
-on the contract sealing at most 2^24 pending inputs into one epoch and
-leaving the excess pending for later epochs (cartesi/rollups-contracts,
-`docs/dave-consensus.md`, Epochs).
+on the contract sealing at most 2^24 pending inputs into one epoch, so that
+the node splits pending inputs where the contract will
+(cartesi/rollups-contracts, `docs/dave-consensus.md`, Epochs).
 This node requires a capped consensus. Earlier uncapped deployments are
 unsupported: the node stalls at the first seal past the span.
 The reader also splits full pending epochs at this boundary before their
@@ -62,7 +62,7 @@ racing read and inclusion can still cost one transaction's gas.
 Between epochs the node may join the next root and wait out its allowance
 before it exits: an open commitment can still be paired by a late joiner.
 A fresh data directory replays history first. An eliminated commitment in an
-abandoned root can remain waiting indefinitely, as before.
+abandoned root can remain waiting indefinitely.
 
 A terminal application (halted, out of cycle budget, or yielded with an
 exception, on any input) ends its epoch in a state the consensus contract can
