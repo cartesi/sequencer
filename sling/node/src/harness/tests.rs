@@ -143,7 +143,7 @@ async fn finish_foreclosed(
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle; run `just sling test-harness`"]
 async fn foreclosure_after_recovery_stops_only_once_finalized_and_across_restart() -> Result<()> {
     let mut world = World::spawn(&[], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -175,7 +175,7 @@ async fn foreclosure_after_recovery_stops_only_once_finalized_and_across_restart
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle; run `just sling test-harness`"]
 async fn foreclosure_during_a_dispute_keeps_defending_and_recovers_bonds() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -200,7 +200,7 @@ async fn foreclosure_during_a_dispute_keeps_defending_and_recovers_bonds() -> Re
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle; run `just sling test-harness`"]
 async fn a_guest_halted_by_an_input_is_defended_across_restart_and_never_staged() -> Result<()> {
     let template_dir = tempfile::tempdir()?;
     let template = template_dir.path().join("machine");
@@ -265,7 +265,7 @@ async fn a_guest_halted_by_an_input_is_defended_across_restart_and_never_staged(
 
 /// A nonstandard yield still stages the committed state through the contracts.
 #[tokio::test]
-#[ignore = "needs the devnet bundle; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle; run `just sling test-harness`"]
 async fn nonstandard_yields_still_settle_the_committed_state() -> Result<()> {
     let template_dir = tempfile::tempdir()?;
     let template = template_dir.path().join("machine");
@@ -293,7 +293,7 @@ async fn nonstandard_yields_still_settle_the_committed_state() -> Result<()> {
 /// epoch 1 with a maximum-size input, which the reader ingests and the
 /// runner executes before the node joins with its root.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn consecutive_epochs_settle_including_a_maximum_size_input() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     assert!(world.accepts_input(vec![0xab; MAX_PAYLOAD]).await);
@@ -364,13 +364,13 @@ async fn restart_around_acceptance(accepted_before_restart: bool) -> Result<()> 
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn restart_after_a_lost_acceptance_settles_once() -> Result<()> {
     restart_around_acceptance(false).await
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn restart_after_a_mined_acceptance_settles_once() -> Result<()> {
     restart_around_acceptance(true).await
 }
@@ -379,7 +379,7 @@ async fn restart_after_a_mined_acceptance_settles_once() -> Result<()> {
 /// node accepts only once the claim staging period has elapsed since the
 /// result was staged.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn acceptance_waits_out_the_staging_period_without_unanimity() -> Result<()> {
     const PERIOD: u64 = 30;
     let mut world = World::spawn(&[HONEST, 8], PERIOD).await?;
@@ -480,13 +480,13 @@ async fn second_node_settles(period: u64) -> Result<()> {
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_second_node_settles_the_epoch_the_first_won_and_left() -> Result<()> {
     second_node_settles(0).await
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_second_node_waits_out_the_staging_period_of_the_epoch_the_first_won() -> Result<()> {
     second_node_settles(30).await
 }
@@ -533,7 +533,7 @@ async fn assert_deleted(
 /// A joiner that goes silent (bad_commitment) loses its root match by
 /// timeout to the node, which then settles the epoch.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_silent_joiner_loses_by_timeout() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -559,7 +559,7 @@ async fn a_silent_joiner_loses_by_timeout() -> Result<()> {
 /// the divergence and still claims its own state as the sentry, staging
 /// nothing: a sentry votes what it computed, whoever won.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_sentry_that_lost_its_root_still_claims_its_state() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -604,7 +604,7 @@ async fn a_sentry_that_lost_its_root_still_claims_its_state() -> Result<()> {
 /// the join, and is on chain while the dispute still runs: the node's own
 /// state, claimed once for the epoch.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_sentry_claims_while_its_dispute_runs() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -665,7 +665,7 @@ async fn a_sentry_claims_while_its_dispute_runs() -> Result<()> {
 /// A claim whose block a reorg leaves behind is cast again: the node saw
 /// it on chain one tick and not the next, and keeps nothing from the first.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_claim_dropped_by_a_reorg_is_cast_again() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -699,7 +699,7 @@ async fn a_claim_dropped_by_a_reorg_is_cast_again() -> Result<()> {
 /// consensus would refuse, and still defends its commitment and recovers
 /// its bond.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_sentry_foreclosed_before_its_claim_defends_without_one() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -718,7 +718,7 @@ async fn a_sentry_foreclosed_before_its_claim_defends_without_one() -> Result<()
 /// settles. (The node moves first in a round, so it proves before the
 /// adversary can try; the overlay's own tests show the adversary cannot.)
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn the_node_wins_by_proving_the_divergent_transition() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -752,7 +752,7 @@ async fn the_node_wins_by_proving_the_divergent_transition() -> Result<()> {
 /// match (gc_match): the node joins unpaired, deletes their match by
 /// timeout once it is eliminable, and wins the root alone.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn the_node_collects_an_abandoned_match() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -783,7 +783,7 @@ async fn the_node_collects_an_abandoned_match() -> Result<()> {
 /// match by timeout, then the parent match by its child, and wins the
 /// root alone.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn the_node_collects_an_abandoned_child_tournament() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -845,7 +845,7 @@ async fn planned_join(adversary: &mut Adversary) -> Result<TransactionRequest> {
 /// sized from the larger EIP-8037 move measured on Sepolia. Two adversaries
 /// play it out; the node only rolls the epoch.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_join_estimated_alone_still_lands_when_it_pairs() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -957,13 +957,13 @@ async fn restart_mid_dispute(
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn restart_after_a_lost_join_wins_the_dispute() -> Result<()> {
     restart_mid_dispute(|_, _| Ok(true), JOIN, false).await
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn restart_after_a_mined_join_wins_the_dispute() -> Result<()> {
     restart_mid_dispute(|_, _| Ok(true), JOIN, true).await
 }
@@ -974,13 +974,13 @@ fn advanced(world: &World, _: &mut Storage) -> Result<bool> {
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn restart_after_a_lost_advance_wins_the_dispute() -> Result<()> {
     restart_mid_dispute(advanced, ADVANCE, false).await
 }
 
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn restart_after_a_mined_advance_wins_the_dispute() -> Result<()> {
     restart_mid_dispute(advanced, ADVANCE, true).await
 }
@@ -994,7 +994,7 @@ async fn restart_after_a_mined_advance_wins_the_dispute() -> Result<()> {
 /// bond on the root, paid to itself, before it joins the next root; the
 /// root's balance drains.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn three_sybils_lose_and_the_node_recovers_its_bond_first() -> Result<()> {
     let mut world = World::spawn(&[HONEST], 1000).await?;
     let mut node = world.honest_node().await?;
@@ -1194,7 +1194,7 @@ async fn sealed_leaf() -> Result<SealedLeaf> {
 /// restarted there, claims the timeout in the very next block, before the
 /// long deadline. The match is deleted by timeout, not by a proof.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn the_longer_clock_wins_a_sealed_leaf_by_timeout() -> Result<()> {
     let SealedLeaf {
         mut world,
@@ -1245,7 +1245,7 @@ async fn the_longer_clock_wins_a_sealed_leaf_by_timeout() -> Result<()> {
 /// restarted there, deletes the match in the very next block with no
 /// winner.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn both_clocks_expire_on_a_sealed_leaf() -> Result<()> {
     let SealedLeaf {
         mut world,

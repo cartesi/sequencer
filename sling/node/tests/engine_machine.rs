@@ -8,7 +8,7 @@
 //! node's witnesses is the harness's (src/harness/witnesses.rs).
 //!
 //! The image-backed tests are ignored by generic Cargo runs and exercised by
-//! the fail-loud `just test-engine-machine` gate. The fixture files record
+//! the fail-loud `just sling test-engine-machine` gate. The fixture files record
 //! template hashes: an emulator or image bump invalidates them loudly, and
 //! regeneration (UPDATE_FIXTURES=1) is a conscious, reviewable act.
 
@@ -39,7 +39,7 @@ fn required_image(program: &str) -> PathBuf {
         .join("machine-image");
     path.canonicalize().unwrap_or_else(|error| {
         panic!(
-            "{program} machine image is unavailable at {}: {error}; run `just programs::build-{program}`",
+            "{program} machine image is unavailable at {}: {error}; run `just programs build-{program}`",
             path.display()
         )
     })
@@ -379,7 +379,7 @@ fn run_corpus_cli_case(
 /// release-package conformance, not a Dave differential: all mcycle and uarch
 /// cases, including nonzero exits and the no-hash failure, belong here.
 #[test]
-#[ignore = "requires the pinned Cartesi Machine v0.23 computation-hash corpus; run `just test-computation-hash-corpus-cli`"]
+#[ignore = "requires the pinned Cartesi Machine v0.23 computation-hash corpus; run `just sling test-computation-hash-corpus-cli`"]
 fn computation_hash_corpus_cli_matches_release_manifest() {
     let (corpus, cases) = computation_hash_corpus();
     let cli = corpus_cli();
@@ -494,8 +494,8 @@ const TERMINAL_MCYCLE_CASES: [&str; 6] = [
 /// uarch collector now refuses a non-pristine uarch, as the node does, so
 /// the corpus dropped its two cases with custom uarch code.
 #[test]
-#[ignore = "requires the pinned Cartesi Machine v0.23 computation-hash corpus; run `just test-computation-hash-corpus-dave`"]
-fn computation_hash_corpus_dave_matches_release_manifest() {
+#[ignore = "requires the pinned Cartesi Machine v0.23 computation-hash corpus; run `just sling test-computation-hash-corpus-node`"]
+fn computation_hash_corpus_node_matches_release_manifest() {
     let (corpus, cases) = computation_hash_corpus();
     let structure = Structure::PRODUCTION;
 
@@ -582,7 +582,7 @@ fn machine_source(image: &Path) -> (tempfile::TempDir, DisputeSource<Positioner>
 /// them on the real machine. A mid-stride level at the epoch start, and
 /// uarch-stride levels that cross input 0's feed into window 1.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn dispute_source_matches_a_scratch_tree() {
     let image = echo_image();
     let inputs = echo_inputs();
@@ -641,7 +641,7 @@ fn dispute_source_matches_a_scratch_tree() {
 /// Positioning into a later window publishes that window's boundary,
 /// so the next ruler resumes there.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn positioning_publishes_the_target_boundary() {
     let image = echo_image();
 
@@ -671,7 +671,7 @@ fn positioning_publishes_the_target_boundary() {
 /// any of these, idle regions can no longer be replayed from one
 /// stepped span and the convention itself must be revisited.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn idle_spans_are_periodic_and_ureset_restores_the_base() {
     let image = echo_image();
 
@@ -920,7 +920,7 @@ fn reference_cli_leaf(cli: &str, image: &Path, inputs: &[Vec<u8>], case: LeafCas
 /// images they answer for. Outside the engine gate because it needs
 /// that exact CLI; CI runs it where the release package is installed.
 #[test]
-#[ignore = "requires the pinned cartesi-machine CLI; run `just test-reference-cli-goldens`"]
+#[ignore = "requires the pinned cartesi-machine CLI; run `just sling test-reference-cli-goldens`"]
 fn reference_cli_goldens_hold() {
     let cli = corpus_cli();
     assert_corpus_cli_version(&cli);
@@ -1012,7 +1012,7 @@ fn runner_settlement(
 /// that same root from the runner's rows, and a replay from the template
 /// must reproduce it.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn runner_settles_the_reference_root() {
     let goldens: BTreeMap<String, String> =
         serde_json::from_value(read_fixture(&fixture_path("reference_cli.json"))).unwrap();
@@ -1021,7 +1021,7 @@ fn runner_settles_the_reference_root() {
             template_hash(&image),
             goldens[&format!("{program}/template_hash")],
             "{program}: the goldens answer for another image; regenerate them \
-             with UPDATE_FIXTURES=1 `just test-reference-cli-goldens`"
+             with UPDATE_FIXTURES=1 `just sling test-reference-cli-goldens`"
         );
         for geometry in [three_level(), two_level()] {
             let label = format!("{program} under {geometry}");
@@ -1086,7 +1086,7 @@ fn yield_revert_closing_slot(image: &Path, inputs: &[Vec<u8>]) -> (Digest, U256)
 /// The harness replays this slot's witness through the deployed step
 /// (src/harness/witnesses.rs).
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn revert_closing_slot_restores_the_checkpoint() {
     let image = yield_image();
     let inputs = yield_inputs();
@@ -1123,7 +1123,7 @@ fn revert_closing_slot_restores_the_checkpoint() {
 /// registers boundary 7 alone. The epoch start is hidden, so a replay
 /// from below boundary 4 fails.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn positioning_resumes_from_the_nearest_gap_snapshot() {
     let image = echo_image();
     let payloads: Vec<Vec<u8>> = (0..8u8).map(|i| vec![i]).collect();
@@ -1200,7 +1200,7 @@ fn staging_leftovers(state_dir: &Path) -> Vec<String> {
 /// it registers boundary 3 alone, as clones of the start, leaves no
 /// working clone behind, and serves the scratch replay's root.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn positioning_crosses_windows_on_clones() {
     let image = echo_image();
     let inputs = encode_inputs(&[&b"zero"[..], b"one", b"two", b"three"]);
@@ -1232,7 +1232,7 @@ fn positioning_crosses_windows_on_clones() {
 /// Echo at gap 2 keeps boundaries 0, 2 and 4; the target sits in window 3,
 /// so positioning loads boundary 2.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 #[should_panic(expected = "does not hash to its row: corrupt local state")]
 fn a_torn_dispute_boundary_stops_the_node() {
     let image = echo_image();
@@ -1253,7 +1253,7 @@ fn a_torn_dispute_boundary_stops_the_node() {
 /// A crossing whose every input is rejected ends on the state it began
 /// from, so the target's row reuses the floor's directory.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn positioning_over_rejected_inputs_keeps_the_floor() {
     let image = yield_image();
     let inputs = encode_inputs(&[&b"zero"[..], b"one"]);
@@ -1282,7 +1282,7 @@ fn positioning_over_rejected_inputs_keeps_the_floor() {
 /// runs about 151k mcycles, inside the three-level table's middle level
 /// over window 2, so the level ends idle on the reverted state.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn a_rejection_at_a_crossed_boundary_reverts_to_it() {
     let image = echo_image();
     let inputs = encode_inputs(&[&b"zero"[..], b"one", b"two", b"three"]);
@@ -1308,7 +1308,7 @@ fn a_rejection_at_a_crossed_boundary_reverts_to_it() {
 /// stepped reference must match them too, or a regeneration would compare
 /// the collect API with itself (computation-hash.md).
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn leaf_commitments_match_the_reference_cli() {
     let goldens: BTreeMap<String, String> =
         serde_json::from_value(read_fixture(&fixture_path("reference_cli.json"))).unwrap();
@@ -1338,7 +1338,7 @@ fn leaf_commitments_match_the_reference_cli() {
 /// echo's first automatic yield, whose 1,024 cycles cross the bulk
 /// collector's chunks and re-enter it after the yield.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn bulk_and_stepped_leaf_runs_agree() {
     let epochs: BTreeMap<_, _> = runner_epochs()
         .into_iter()
@@ -1464,7 +1464,7 @@ fn period_root(entries: &[Hash], log2_bundle: u64) -> Digest {
 /// leaves, the fixed point's padding period included. The spans cover an
 /// input's opening, an automatic yield, and a rejection (echo's input 2).
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn uarch_bundles_reduce_to_the_unbundled_leaves() {
     let image = echo_image();
     let inputs = encode_inputs(&[&b"zero"[..], b"one", b"two"]);
@@ -1545,7 +1545,7 @@ fn assert_opens(shape: &str, proof: &MerkleProof, root: Digest, height: u64) {
 /// DaveConsensus's check of the settlement's validity proof is every
 /// settlement there.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn commitment_proofs_open_to_their_roots() {
     let image = echo_image();
     let inputs = runner_epochs()[0].2.clone();
@@ -1595,7 +1595,7 @@ fn commitment_proofs_open_to_their_roots() {
 /// the chaos e2e scenario. The level is
 /// the big-cycle-root builder's active branch inside window 1.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn restarted_source_resumes_a_half_built_level() {
     let image = echo_image();
     let level = LevelCoords::new(0, U256::from(1) << 68, 0, 28);
@@ -1642,7 +1642,7 @@ fn restarted_source_resumes_a_half_built_level() {
 /// killed midway: over a store holding the left half of that stratum, a
 /// source builds the root and serves the level exactly like a fresh store.
 #[test]
-#[ignore = "requires verified echo and yield machine images; run `just test-engine-machine`"]
+#[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]
 fn a_tall_build_resumes_after_its_stored_spans() {
     let image = echo_image();
     let level = LevelCoords::new(0, U256::from(1) << 68, 0, 28);

@@ -9,7 +9,8 @@ readonly release_version="v0.23.0"
 readonly archive_sha256="b4bfa5c8af4a6e74d0d0cf6baef48c759165ae37b112c3887de08a1dc3481b5f"
 readonly manifest_sha256="f48f97a9a9d3346f07f9a65d8f4edf2052eb0546b86b1f9499af1c6281a481c4"
 readonly release_url="https://github.com/cartesi/machine-emulator/releases/download/${release_version}/computation-hash-corpus.tar.gz"
-readonly cache_root="$(pwd -P)/target/computation-hash-corpus"
+cache_root="$(pwd -P)/target/computation-hash-corpus"
+readonly cache_root
 readonly release_cache="${cache_root}/${release_version}-${archive_sha256}"
 readonly archive="${release_cache}/computation-hash-corpus.tar.gz"
 readonly corpus="${release_cache}/corpus"
@@ -22,7 +23,7 @@ usage() {
 usage:
   sling/computation-hash-corpus.sh download
   sling/computation-hash-corpus.sh test-cli
-  sling/computation-hash-corpus.sh test-dave
+  sling/computation-hash-corpus.sh test-node
   sling/computation-hash-corpus.sh test
 EOF
     exit 2
@@ -112,14 +113,14 @@ test_cli() {
     run_corpus_test computation_hash_corpus_cli_matches_release_manifest
 }
 
-test_dave() {
+test_node() {
     require_corpus
-    run_corpus_test computation_hash_corpus_dave_matches_release_manifest
+    run_corpus_test computation_hash_corpus_node_matches_release_manifest
 }
 
 test_corpus() {
     test_cli
-    test_dave
+    test_node
 }
 
 [ "$#" -eq 1 ] || usage
@@ -131,8 +132,8 @@ case "$1" in
     test-cli)
         test_cli
         ;;
-    test-dave)
-        test_dave
+    test-node)
+        test_node
         ;;
     test)
         test_corpus

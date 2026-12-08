@@ -270,7 +270,7 @@ mod tests {
             .join("machine-image");
         path.canonicalize().unwrap_or_else(|error| {
             panic!(
-                "{program} machine image is unavailable at {}: {error}; run `just programs::build-{program}`",
+                "{program} machine image is unavailable at {}: {error}; run `just programs build-{program}`",
                 path.display()
             )
         })

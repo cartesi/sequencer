@@ -15,7 +15,7 @@
 //! not through tick results.
 //!
 //! The tests are ignored by plain cargo runs and run in their own process by
-//! `just test-node-harness`.
+//! `just sling test-harness`.
 
 mod settled_start;
 mod tests;

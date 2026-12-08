@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-script_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-programs_dir="$(CDPATH= cd -- "${script_dir}/.." && pwd -P)"
+script_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+programs_dir="$(CDPATH='' cd -- "${script_dir}/.." && pwd -P)"
 readonly programs_dir
 
-CDPATH= cd -- "$programs_dir"
+CDPATH='' cd -- "$programs_dir"
 mkdir -p stress
 cartesi-machine --ram-image=./linux.bin --final-hash \
     --flash-drive=label:root,data_filename:./rootfs.ext2 \

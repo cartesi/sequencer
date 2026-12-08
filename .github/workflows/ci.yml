@@ -62,7 +62,7 @@ jobs:
             shellcheck
 
       - name: Shell lint
-        run: shellcheck scripts/*.sh sequencer/c-application-smoke.sh sequencer/watchdog/lua-deps.sh sequencer/watchdog/docker-smoke.sh sequencer/watchdog/sequencer-watchdog sequencer/watchdog/test-guest/nvram.sh
+        run: shellcheck scripts/*.sh sequencer/c-application-smoke.sh sequencer/watchdog/lua-deps.sh sequencer/watchdog/docker-smoke.sh sequencer/watchdog/sequencer-watchdog sequencer/watchdog/test-guest/nvram.sh sling/*.sh machine/test-programs/script/*.sh
 
       # canonical-test links the emulator through testsi's cartesi-machine
       # bindings, so the workspace build needs the pinned CM .deb and the
@@ -168,6 +168,79 @@ jobs:
       - name: Advisories (report only)
         continue-on-error: true
         run: cargo deny --locked check advisories
+
+  # The node's tests that the `rust` job leaves ignored: they need a chain,
+  # run real machines for minutes, need the network, or need Docker. Each is
+  # a recipe of sling/justfile, the one its ignore message names.
+  sling:
+    runs-on: ubuntu-24.04
+    needs: rust
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # `just setup` initializes submodules; a checkout without
+          # credentials cannot, so they come with the checkout.
+          submodules: true
+
+      - name: Load toolchain pins
+        uses: ./.github/actions/load-toolchain-pins
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev libslirp-dev
+
+      - name: Install cartesi-machine
+        uses: ./.github/actions/install-cartesi-machine
+        with:
+          version: ${{ env.CARTESI_MACHINE_VERSION }}
+          sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
+          sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
+
+      # rust-toolchain.toml is the only Rust pin.
+      - name: Install Rust toolchain
+        run: rustup set profile minimal && rustup toolchain install
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Install just
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      - name: Stock test programs and the devnet state
+        run: |
+          just programs download-deps
+          just programs build-programs
+          just setup-devnet-deps
+
+      - name: Computation-hash corpus through the released command line
+        run: just sling test-computation-hash-corpus-cli
+
+      - name: Reference command line goldens
+        run: just sling test-reference-cli-goldens
+
+      - name: KMS signer against LocalStack
+        run: just sling test-kms
+
+      - name: Engine against real machines
+        run: just sling test-engine-machine
+
+      - name: Computation-hash corpus through the node
+        run: just sling test-computation-hash-corpus-node
+
+      - name: Workers against Anvil over the devnet state
+        run: just sling test-harness
 
   rollups-e2e:
     runs-on: ubuntu-24.04

@@ -2,7 +2,7 @@
 # The SHA-pinned release kernel and rootfs every test program image boots.
 set -euo pipefail
 
-programs_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+programs_dir="$(CDPATH='' cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 readonly programs_dir fetch="${programs_dir}/script/fetch.sh"
 
 usage() {

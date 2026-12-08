@@ -75,7 +75,7 @@ fn args(world: &World, key_file: &Path, template: &Path, data_dir: &Path) -> PRT
 /// It refuses its own unsettled final state as a seed and settles epoch 2. A
 /// restart reads no image.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just test-node-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn a_node_seeded_from_the_settled_state_defends_its_epoch_and_touches_none_before()
 -> Result<()> {
     let mut world = World::spawn(&[], 10).await?;

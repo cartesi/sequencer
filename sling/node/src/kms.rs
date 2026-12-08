@@ -76,7 +76,7 @@ mod tests {
     /// The node's KMS wiring, from a key id to the wallet the lane signs
     /// with, signs a transaction that recovers to the wallet's address.
     #[tokio::test]
-    #[ignore = "needs docker (LocalStack); run `just test-kms`"]
+    #[ignore = "needs docker (LocalStack); run `just sling test-kms`"]
     async fn a_kms_wallet_signs_a_recoverable_transaction() {
         // Dropping the container removes it, on a panic too.
         let localstack = LocalStack::default()

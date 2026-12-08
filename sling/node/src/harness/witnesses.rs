@@ -144,7 +144,7 @@ const MAX_PAYLOAD: usize = ((1 << 16) - 4 - 9 * 32) / 32 * 32;
 /// execution: the step does not ask where a state came from, so they
 /// replay over this application's first input.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the echo image; run `just sling::test-harness`"]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
 async fn the_deployed_step_accepts_the_node_witnesses() -> Result<()> {
     let structure = Structure::PRODUCTION;
     let big = [0xab; MAX_PAYLOAD];
@@ -184,7 +184,7 @@ async fn the_deployed_step_accepts_the_node_witnesses() -> Result<()> {
 /// cycle in which it yields carries the revert: the state after is the
 /// one before the input, which the step restores from the shadow slot.
 #[tokio::test]
-#[ignore = "needs the devnet bundle and the yield image; run `just sling::test-harness`"]
+#[ignore = "needs the devnet bundle and the yield image; run `just sling test-harness`"]
 async fn the_deployed_step_accepts_the_revert_closing_slot() -> Result<()> {
     let template = program_path()
         .join("../yield/machine-image")

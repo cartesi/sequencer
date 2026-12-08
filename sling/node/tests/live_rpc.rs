@@ -6,8 +6,8 @@
 //! widest address filter the node sends.
 //! Providers change their caps and error shapes, so these are the evidence
 //! that splitting still completes. They depend on third parties and spend
-//! their quota, so they are ignored and stay out of `just check` and CI:
-//! `just test-live-rpc` runs them with endpoints from the environment
+//! their quota, so they are ignored and stay out of the default tests and CI:
+//! `just sling test-live-rpc` runs them with endpoints from the environment
 //! (INFURA_MAINNET_URL, ALCHEMY_MAINNET_URL, INFURA_SEPOLIA_URL,
 //! ALCHEMY_SEPOLIA_URL; any subset). Every range is history, so its
 //! contents never change.
@@ -73,7 +73,7 @@ fn init_logging() {
 }
 
 #[tokio::test]
-#[ignore = "live providers: run `just test-live-rpc`"]
+#[ignore = "live providers: run `just sling test-live-rpc`"]
 async fn a_busy_contracts_logs_over_one_chunk_are_complete() {
     init_logging();
     let mut answers = Vec::new();
@@ -115,7 +115,7 @@ async fn a_busy_contracts_logs_over_one_chunk_are_complete() {
 }
 
 #[tokio::test]
-#[ignore = "live providers: run `just test-live-rpc`"]
+#[ignore = "live providers: run `just sling test-live-rpc`"]
 async fn maximum_size_inputs_are_complete() {
     init_logging();
     for (name, chain) in chains(
@@ -155,7 +155,7 @@ async fn maximum_size_inputs_are_complete() {
 /// that many fails those reads at every range. USDC among addresses that
 /// emit nothing must come back as it does alone.
 #[tokio::test]
-#[ignore = "live providers: run `just test-live-rpc`"]
+#[ignore = "live providers: run `just sling test-live-rpc`"]
 async fn a_filter_of_the_most_addresses_the_node_sends_is_answered() {
     init_logging();
     // Ten blocks, about 300 logs: within Alchemy's free-tier range cap.
@@ -205,7 +205,7 @@ async fn a_filter_of_the_most_addresses_the_node_sends_is_answered() {
 /// Infura's result-count rejection by its wording, since Infura reuses its
 /// rate-limit code for it. This pins the wording.
 #[tokio::test]
-#[ignore = "live providers: run `just test-live-rpc`"]
+#[ignore = "live providers: run `just sling test-live-rpc`"]
 async fn infura_words_its_result_count_rejection_as_the_retry_policy_expects() {
     let Ok(url) = std::env::var("INFURA_MAINNET_URL") else {
         println!("INFURA_MAINNET_URL is unset: skipped");

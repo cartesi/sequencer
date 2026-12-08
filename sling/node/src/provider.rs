@@ -1481,7 +1481,7 @@ mod tests {
     /// no lane state to reconcile, so a process restart is a rebuilt
     /// wave.
     #[tokio::test]
-    #[ignore = "spawns anvil; run `just test-node-harness`"]
+    #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn stateless_wave_defers_to_the_pool() -> Result<()> {
         let (_anvil, provider, mut lane, signer) = spawn_lane().await?;
         let before_submissions = provider.anvil_snapshot().await?;
@@ -1541,7 +1541,7 @@ mod tests {
     /// (`stateless_wave_defers_to_the_pool`). The order of a wave is weighed
     /// on these two (docs/node-architecture.md, the epoch manager's batch).
     #[tokio::test]
-    #[ignore = "spawns anvil; run `just test-node-harness`"]
+    #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn a_new_call_is_admitted_behind_a_pending_head() -> Result<()> {
         let (_anvil, provider, mut lane, signer) = spawn_lane().await?;
         let alone = lane.submit_wave(wave(&[("head", 0x11)])).await?;
@@ -1566,7 +1566,7 @@ mod tests {
     /// once, a sentry claim or a bond recovery, pays for a reverted copy;
     /// the refused head goes out after them.
     #[tokio::test]
-    #[ignore = "spawns anvil; run `just test-node-harness`"]
+    #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn a_pending_call_is_sent_again_behind_a_head_refused_at_its_nonce() -> Result<()> {
         let (_anvil, provider, mut lane, signer) = spawn_lane().await?;
         let alone = lane.submit_wave(wave(&[("pending", 0x11)])).await?;
@@ -1590,7 +1590,7 @@ mod tests {
     }
 
     #[tokio::test]
-    #[ignore = "spawns anvil; run `just test-node-harness`"]
+    #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn rebuilding_a_wave_fills_a_dropped_prefix_and_resumes_partial_inclusion() -> Result<()>
     {
         let (_anvil, provider, mut lane, signer) = spawn_lane().await?;
@@ -1634,7 +1634,7 @@ mod tests {
     /// reverts there is reported, not sent, and leaves its nonce to the
     /// next request.
     #[tokio::test]
-    #[ignore = "spawns anvil; run `just test-node-harness`"]
+    #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn estimates_gas_and_skips_reverting_calls() -> Result<()> {
         let (_anvil, provider, mut lane, signer) = spawn_lane().await?;
         let reverter = Address::repeat_byte(0xee);

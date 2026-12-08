@@ -1,13 +1,14 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Nested justfiles as modules: `just watchdog <r>`, `just canonical <r>`,
-# `just bench <r>`, `just programs <r>` (also `just <mod> --list`). The
-# curated recipes below are top-level shortcuts for the common cross-cutting
-# operations.
+# `just bench <r>`, `just programs <r>`, `just sling <r>` (also
+# `just <mod> --list`). The curated recipes below are top-level shortcuts for
+# the common cross-cutting operations.
 mod watchdog 'sequencer/watchdog/justfile'
 mod canonical 'examples/wallet/canonical-app/justfile'
 mod bench 'sequencer/tests/benchmarks/justfile'
 mod programs 'machine/test-programs/justfile'
+mod sling 'sling/justfile'
 
 # ── Devnet dependency pins ───────────────────────────────────────────
 # The pre-deployed Anvil state published by the rollups-contracts release,
