@@ -6,6 +6,25 @@ to the work. Those documents own detailed behavior; this guide explains why it
 matters and where to look. Every fact has one home
 ([Documentation Practice](#documentation-practice)).
 
+## What This Repository Holds
+
+Two products, the crates that face the Cartesi Machine, and an example, in one
+Cargo workspace:
+
+- `sequencer/` holds the sequencer (a library), its watchdog, its tests and its
+  documents. From [Mission](#mission) on, this guide is the sequencer's, except
+  [Documentation Practice](#documentation-practice),
+  [Shell and Commands](#shell-and-commands) and
+  [Definition of Done](#definition-of-done), which hold everywhere.
+- `sling/` holds the sling node, a validator for Cartesi Rollups applications,
+  with or without a sequencer. Its guide is [`sling/AGENTS.md`](sling/AGENTS.md):
+  read it before working under `sling/`. It adds to this one, and the
+  sequencer's invariants below are not the node's.
+- `machine/` holds the host bindings to the emulator, the guest SDK, the guest
+  image test harness and the stock test programs.
+- `examples/wallet/` holds the toy wallet, an example application
+  ([`examples/README.md`](examples/README.md)).
+
 ## Mission
 
 Build and evolve a **DeFi sequencer** — the off-chain component that gives users low-latency soft confirmations while preserving the on-chain scheduler's canonical authority.
@@ -108,7 +127,7 @@ See [`sequencer/docs/threat-model/README.md`](sequencer/docs/threat-model/README
 
 ## Architecture Map
 
-Top-level layout follows the system's data flow. Each sequencer module corresponds to a writer role; the matching `storage/<role>.rs` holds its storage half.
+The top level is laid out by product ([What This Repository Holds](#what-this-repository-holds)), and the root manifest groups the workspace members by where they run: guest executables, libraries compiled into both a guest and a host program, and host only. Inside the sequencer, each module corresponds to a writer role; the matching `storage/<role>.rs` holds its storage half.
 
 The implementation uses Rust edition 2024, Axum, SQLite (rusqlite/WAL), EIP-712
 signing, and SSZ batch encoding.
@@ -128,6 +147,9 @@ signing, and SSZ batch encoding.
 - `sequencer/sequencer-rust-client/` — Rust client library for the sequencer API.
 - `machine/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), and the guest images' root filesystem; provenance in its README.
 - `machine/testsi/` — `testsi` and `testsi-macros`: host-side guest image tests.
+- `machine/bindings/` holds `cartesi-machine` and `cartesi-machine-sys`, the host bindings to the Cartesi Machine emulator. They link an installed emulator (`LIBCARTESI_PATH`) and build none.
+- `machine/test-programs/` holds the stock machine images (echo, yield, stress) that the node's tests and measurements run (`just programs build-programs`).
+- `sling/node/` is the sling node, one crate ([`sling/AGENTS.md`](sling/AGENTS.md)).
 - `sequencer/watchdog/` — Lua watchdog: re-derives canonical state from L1 and compares it with the sequencer's accepted checkpoint ([watchdog README](sequencer/docs/watchdog/README.md)).
 - `sequencer/tests/{benchmarks,e2e,harness}/` — test infrastructure.
 
@@ -257,6 +279,11 @@ or install Foundry. `canonical-test` additionally needs the Cartesi Machine
 library named by `LIBCARTESI_PATH`/`INCLUDECARTESI_PATH` (the devshell exports
 both) and libslirp.
 
+An ignored test names, in its `#[ignore]` reason, the recipe that runs it, and
+CI runs every such recipe. The one exception is `just sling test-live-rpc`,
+which depends on third-party providers and spends their quota. A test that
+nothing runs is not evidence.
+
 ## Shell and Commands
 
 Use the configured Nix/direnv environment for Foundry, TLA+, and other project
@@ -353,5 +380,6 @@ work reaches another boundary.
 | Command setup or deployment configuration | [Running the sequencer](sequencer/docs/running.md) and [config.rs](sequencer/sequencer/src/commands/config.rs) — invocation, identity pinning, defaults, and validation. |
 | Watchdog development or operation | [Watchdog README](sequencer/docs/watchdog/README.md) — contract, state sources, commands, and state; [incident runbook](sequencer/docs/watchdog/incident-runbook.md) — what a latched divergence requires; [local dev](sequencer/docs/watchdog/getting-started.md) for Anvil; [operator deployment](sequencer/docs/watchdog/operator-deployment.md) for Sepolia/mainnet. |
 | Canonical guest, machine images, or a Cartesi Machine bump | [Cartesi Machine facts](docs/cartesi-machine.md) — version pinning, host semantics, storage, memory ranges, and the guest side. |
+| The sling node | [`sling/AGENTS.md`](sling/AGENTS.md): what a node bug costs, where the node's documents are, and its test recipes. |
 | A release, or adding or bumping a GitHub Action | [`release.yml`](.github/workflows/release.yml) header — what to run before tagging; [`verify-action-pins.sh`](scripts/verify-action-pins.sh) — pin form, upstream audit, and why bumps are manual. |
 | A new mechanism, simplification, or work spanning an active track | Owning design and [invariants](sequencer/docs/invariants.md) — reasons and assumptions; [review register](docs/review/register.md) — unresolved work; [coordination tracks](docs/plans/2026-07-coordination-tracks.md) — priorities and dependencies. |
