@@ -4,7 +4,7 @@
 use std::path::{Path, PathBuf};
 
 pub const DEFAULT_ANVIL_STATE_DIR: &str =
-    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.1-anvil-1.5.1";
+    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1";
 pub const DEFAULT_MOCK_ERC20_ARTIFACT_PATH: &str =
     "sequencer/tests/contracts/out/MockERC20.sol/MockERC20.json";
 pub const DEFAULT_DEVNET_MACHINE_IMAGE_PATH: &str =

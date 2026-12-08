@@ -64,11 +64,11 @@ pub struct WalletApp {
     execution_progress: ApplicationProgress,
 }
 
-/// Rollups-contracts v3.0.0-beta.1 Erc20Portal. The contracts deploy at
+/// Rollups-contracts v3.0.0-beta.2 Erc20Portal. The contracts deploy at
 /// deterministic addresses, identical on every chain — this same value serves
 /// Sepolia and the devnet Anvil dump (which is why `devnet()` reuses it).
 pub const SEPOLIA_ERC20_PORTAL_ADDRESS: Address =
-    address!("0x42a32B3bB9d7BB2C804d5a4341a202Cf7d385F35");
+    address!("0x13F3369B62e2810cbA3731a2b0bA169A65E2EA18");
 pub const SEPOLIA_USDC_ADDRESS: Address = address!("0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238");
 pub const DEVNET_MOCK_USDC_ADDRESS: Address =
     address!("0x95d0c8A7d11342299807A2Fc19ac44C2321cCc68");

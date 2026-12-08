@@ -20,11 +20,11 @@ anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-
 anvil_dump_dir := "sequencer/tests/.deps/" + anvil_dump_name
 anvil_dump_tar := "sequencer/tests/.deps/" + anvil_dump_name + ".tar.gz"
 anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version + "/" + anvil_dump_name + ".tar.gz"
-root_anvil_dump_tar := anvil_dump_name + ".tar.gz"
+root_anvil_dump_tar := "provisional/" + anvil_dump_name + ".tar.gz"
 # The release publishes no checksum file, so the hash is pinned here
 # (trust-on-first-use, same model as toolchain-pins.env) to catch a
 # replaced/corrupted release asset.
-anvil_dump_sha256 := "e33bd8d641533667257046ca5c7626fdf265d3e617fabdd44ba589653e6fadc0"
+anvil_dump_sha256 := "7ef97709471197451eb4da96569719100dbe9d9a442c7a0e7a9c96a45ef78165"
 
 default:
     @just --list

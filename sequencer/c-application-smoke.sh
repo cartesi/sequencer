@@ -30,6 +30,12 @@ edition = "2024"
 c-app-sequencer = { path = "../source/sequencer/c-app-sequencer" }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
+# Provisional, as in the root Cargo.toml: rollups-contracts 3.0.0-beta.2 is
+# not on crates.io yet, and a patch entry applies only in the workspace that
+# writes it. See provisional/README.md.
+[patch.crates-io]
+cartesi-rollups-contracts = { path = "../source/provisional/cartesi-rollups-contracts" }
+
 # The workspace's dev profile, so this build reuses its artifacts.
 [profile.dev]
 debug = "line-tables-only"

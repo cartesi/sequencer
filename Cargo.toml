@@ -26,6 +26,9 @@ members = [
   "machine/bindings/cartesi-machine-sys",
 ]
 default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]
+# Provisional, with the [patch.crates-io] entry at the end of this file: the
+# generated contracts crate is no member and is neither formatted nor linted.
+exclude = ["provisional"]
 
 [workspace.package]
 version = "0.1.0"
@@ -53,7 +56,7 @@ cartesi-machine = { version = "0.23.0", path = "machine/bindings/cartesi-machine
 
 # ── Contracts (exact pin; equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env,
 #    checked by scripts/verify-toolchain-pins.sh) ──
-cartesi-rollups-contracts = "=3.0.0-beta.1"
+cartesi-rollups-contracts = "=3.0.0-beta.2"
 
 # ── Alloy family (must stay on the 2.x line: the contracts crate
 #    requires alloy ^2; the alloy-core crates below stay on 1.x;
@@ -91,3 +94,9 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 # guest is built with --release and its bytes feed the template hash.
 [profile.dev]
 debug = "line-tables-only"
+
+# Provisional: rollups-contracts 3.0.0-beta.2 is not on crates.io yet, so the
+# pin above resolves to the copy in provisional/. provisional/README.md lists
+# what changes when the release exists; this entry is the first thing to go.
+[patch.crates-io]
+cartesi-rollups-contracts = { path = "provisional/cartesi-rollups-contracts" }
