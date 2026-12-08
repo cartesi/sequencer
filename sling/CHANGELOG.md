@@ -13,9 +13,13 @@ is released from this repository, under this repository's tags.
   container image, `ghcr.io/cartesi/sling-node:<tag>` and
   `docker.io/cartesi/sling-node:<tag>`, and as
   `cartesi-sling-node-<tag>-linux-<arch>.tar.gz`, the same binary. The
-  archive's name gains `-linux-`, and it now holds a directory of its own
-  name with the binary, a `RELEASE.json` and a `RUNNING.md`, where it held
-  the binary alone.
+  archive's name gains `-linux-` and carries the tag as it is, with its
+  `v`, where cartesi/dave's carried the version without it. The archive now
+  holds a directory of its own name with the binary, a `RELEASE.json` and a
+  `RUNNING.md`, where it held the binary alone at its root: a script that
+  unpacked the old archive into a directory of executables needs
+  `--strip-components=1` and the binary's name. The release's `SHA256SUMS`
+  lists each archive.
 - The binary is built on Ubuntu 24.04 against the emulator's release
   package, and loads libslirp, libgomp and libstdc++ from the system
   (`libslirp0`, `libgomp1` and `libstdc++6` on Ubuntu). The binary
