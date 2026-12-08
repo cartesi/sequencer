@@ -289,8 +289,10 @@ private-engine conformance or deployment capacity.
 
 The node arrived from cartesi/dave in December 2026, and these entries came
 with it from that repository's to-do list, where each was agreed work. They are
-carried as written there, with paths and recipe names changed to this
-repository's, and were not rechecked against the code here. A document named
+carried as written there on 2026-12-08, with paths and recipe names changed to
+this repository's, and were not rechecked against the code here. The entries
+under The node's tests are the exception: they were written at the arrival,
+against the tests that are here. A document named
 in parentheses owns the entry's reasoning: the node's are under `sling/docs/`,
 and the ones marked cartesi/dave stayed there.
 
@@ -391,7 +393,7 @@ and the ones marked cartesi/dave stayed there.
   its backlog with no verdict. With a sealed epoch whose root the node has not
   joined, compare the time the backlog takes at that rate with the time left
   before the root's closure, and log an error once the first exceeds the
-  second. (`detection.md`, `node-architecture.md`)
+  second.
 - Coordinate reference-node validity: accepted-yield lengths, unknown
   automatic notifications, declared outputs roots and pending accepted yields
   at the cycle boundary. The consensus facts are cartesi/rollups-contracts'.
@@ -459,8 +461,9 @@ Each is a fix one program has and the other lacks.
   to verify: the node's URL redaction leaks the key when a server echoes only
   the path or the query.
 - The sequencer's supervisor recipe (`sequencer/docs/running.md`) prevents a
-  restart on 30 and ABRT only, while its own exit table also treats 2 and 40
-  as "do not restart". The node's README has `2 30 40`.
+  restart on 30 and ABRT only. A restart cannot help its 2 (a usage error) or
+  its 40 (wipe the data directory and run `setup --recovery`) either. The
+  node's README has `2 30 40`.
 - The sequencer's test Anvil keeps block states on disk; the node's harness
   starts Anvil with `--max-persisted-states 0`.
 
@@ -515,9 +518,10 @@ fee oracle (the node is under deadlines, the sequencer under cost and
 recovery); the HTTP client's settings, block tags, the chain id check and the
 submit endpoint; logging and error style; exit-code constants, data directory
 locks and transaction helpers; each harness's own subject. There is no merged
-operator page either: exit 40 means "do not restart" in both with opposite
-procedures (the sequencer rebuilds with `setup --recovery`; the node's README
-says never to wipe the only node's directory in place).
+operator page either: exit 40 asks for an operator in both, with opposite
+procedures (the sequencer's is to wipe the data directory and run
+`setup --recovery`; the node's README says never to wipe the only node's
+directory in place).
 
 ## Build, dependencies and release
 
@@ -538,7 +542,8 @@ read or run.
   pin here stays at the version those two build with, because the devnet state
   the tests load is tied to its Anvil. The move that is wanted is to an Anvil
   that does not answer a call pinned to the current head from the next block's
-  state; run the pinned-call experiment against the candidate first.
+  state. `sling/docs/test-harness.md` (The end-to-end test) says how that was
+  measured on the pinned build; measure the candidate the same way first.
 - sha2 0.11 in the sequencer: it drops the `io::Write` implementation through
   which a snapshot file is hashed (`egress/api/snapshot.rs`), so it is a source
   change in that code. Take it when alloy moves to that line, which is when
