@@ -205,8 +205,9 @@ to work. Both are steps by hand: there is no tool and no CI job for them.
 From a clone, before any tag:
 
 1. In the rollups-contracts clone, `make rust-bindings` writes the crate
-   under `out/bindings`, and the devnet target writes `state.json` and
-   `deployments/31337`.
+   under `out/bindings`, and `make devnet-three-level` writes `state.json`
+   and `deployments/31337` with PRT's three-level test table, the state
+   the tests load.
 2. Here, a `[patch.crates-io]` entry in the root `Cargo.toml` names a copy
    of that crate, and the requirement there asks for the version the crate
    declares. A copy inside this tree also goes in the workspace's

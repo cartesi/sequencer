@@ -15,9 +15,12 @@ mod sling 'sling/justfile'
 # plus the forge-built MockERC20 fixture. Consumed by sequencer/tests/harness — and
 # through it e2e, benchmarks, and the watchdog compare harness — so the
 # setup recipe lives here at the root; the versions come from toolchain-pins.env.
+# The release publishes one state per tournament table. The tests load the
+# one with PRT's three-level test table, whose clocks are short enough for
+# a dispute in a test.
 rollups_contracts_version := `grep '^ROLLUPS_CONTRACTS_VERSION=' toolchain-pins.env | cut -d= -f2`
 anvil_version := `sed -n 's/^FOUNDRY_VERSION=v//p' toolchain-pins.env`
-anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version
+anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version + "-three-level"
 anvil_dump_dir := "sequencer/tests/.deps/" + anvil_dump_name
 anvil_dump_tar := "sequencer/tests/.deps/" + anvil_dump_name + ".tar.gz"
 anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version + "/" + anvil_dump_name + ".tar.gz"
@@ -25,7 +28,7 @@ root_anvil_dump_tar := "provisional/" + anvil_dump_name + ".tar.gz"
 # The release publishes no checksum file, so the hash is pinned here
 # (trust-on-first-use, same model as toolchain-pins.env) to catch a
 # replaced/corrupted release asset.
-anvil_dump_sha256 := "7ef97709471197451eb4da96569719100dbe9d9a442c7a0e7a9c96a45ef78165"
+anvil_dump_sha256 := "3152f0ec009342ad98264d01c5706ef1f02dc3d18ad876a9d375db04351419e6"
 
 default:
     @just --list

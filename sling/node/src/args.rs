@@ -797,8 +797,8 @@ mod tests {
         )
         .await
         .unwrap();
-        // The devnet state of the rollups-contracts release deploys PRT's
-        // three-level test table.
+        // The devnet state the tests load is the release's three-level one:
+        // PRT's test table.
         assert_eq!(
             geometry,
             TournamentGeometry::three_level(),

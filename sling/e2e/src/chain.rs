@@ -32,11 +32,13 @@ use std::{
 
 use crate::node::workspace_root;
 
-/// The devnet state of the rollups-contracts release, where `just setup`
-/// unpacks it for every test in the repository that needs a chain. The
-/// version equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked
-/// by scripts/verify-toolchain-pins.sh).
-const DEVNET: &str = "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1";
+/// The devnet state of the rollups-contracts release with PRT's three-level
+/// test table, where `just setup` unpacks it for every test in the
+/// repository that needs a chain. The version equals
+/// ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked by
+/// scripts/verify-toolchain-pins.sh).
+const DEVNET: &str =
+    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level";
 
 /// The stock echo program (`just programs build-programs`).
 const TEMPLATE: &str = "machine/test-programs/echo/machine-image";

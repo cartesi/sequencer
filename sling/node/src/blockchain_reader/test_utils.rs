@@ -19,12 +19,13 @@ use std::{fs, path::PathBuf};
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 const PROGRAM: &str = "../../machine/test-programs/echo/";
-/// The devnet state of the rollups-contracts release, where `just setup`
-/// unpacks it for every test in the repository that needs a chain. The
-/// version equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked
-/// by scripts/verify-toolchain-pins.sh).
+/// The devnet state of the rollups-contracts release with PRT's three-level
+/// test table, where `just setup` unpacks it for every test in the
+/// repository that needs a chain. The version equals
+/// ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked by
+/// scripts/verify-toolchain-pins.sh).
 const DEVNET: &str =
-    "../../sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1";
+    "../../sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level";
 
 pub fn program_path() -> PathBuf {
     PathBuf::from(PROGRAM).canonicalize().unwrap()
