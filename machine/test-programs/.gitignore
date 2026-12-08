@@ -4,12 +4,3 @@ rootfs.ext2
 .rootfs.ext2.fetch.*
 
 **/machine-image/
-**/machine-image.fingerprint
-**/machine-image.fingerprint.pending
-**/machine-image.fingerprint.tmp.*
-
-**/*tar.gz
-
-# Lua machine wrapper snapshot litter (hash-named dirs beside the
-# source images); a proper scratch-dir fix is queued.
-**/0x*/

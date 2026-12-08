@@ -74,6 +74,13 @@ jobs:
           sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
           sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
 
+      # The bindings' tests and the node's tests load these two images.
+      - name: Build the stock test programs
+        run: |
+          machine/test-programs/script/download-deps.sh download
+          machine/test-programs/script/build-yield.sh
+          machine/test-programs/script/build-echo.sh
+
       # rust-toolchain.toml is the only Rust pin; it lists rustfmt and clippy.
       - name: Install Rust toolchain
         run: rustup set profile minimal && rustup toolchain install

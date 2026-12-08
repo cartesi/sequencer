@@ -4,7 +4,7 @@
 set -euo pipefail
 
 if (($# != 3)) || [[ ! "$2" =~ ^[0-9a-f]{64}$ ]]; then
-    printf 'usage: script/fetch.sh URL SHA256 DEST\n' >&2
+    printf 'usage: fetch.sh URL SHA256 DEST\n' >&2
     exit 2
 fi
 readonly url=$1 sha=$2 dest=$3

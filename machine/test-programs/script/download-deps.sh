@@ -3,7 +3,7 @@
 set -euo pipefail
 
 programs_dir="$(CDPATH= cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
-readonly programs_dir fetch="${programs_dir}/../../script/fetch.sh"
+readonly programs_dir fetch="${programs_dir}/script/fetch.sh"
 
 usage() {
     cat >&2 <<'EOF'
@@ -11,7 +11,7 @@ usage:
   script/download-deps.sh check NAME [PATH]
   script/download-deps.sh download
 
-NAME is linux.bin or rootfs.ext2. PATH defaults to test/programs/NAME.
+NAME is linux.bin or rootfs.ext2. PATH defaults to machine/test-programs/NAME.
 EOF
     exit 2
 }
