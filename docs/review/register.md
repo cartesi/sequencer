@@ -548,6 +548,19 @@ read or run.
   which a snapshot file is hashed (`egress/api/snapshot.rs`), so it is a source
   change in that code. Take it when alloy moves to that line, which is when
   the 0.10 copy leaves the graph.
+- The node links two TLS stacks for its KMS signer. `aws-sdk-kms` is built
+  with its `rustls` feature, which brings hyper 0.14, h2 0.3, rustls 0.21 and
+  rustls-webpki 0.101. `aws-config`'s feature of the same name brings the
+  current ones (hyper 1, rustls 0.23), and the signer builds its client from
+  `aws-config` (`sling/node/src/kms.rs`). `cargo deny check advisories`
+  (0.20.2, run on 2026-12-08 in a container) reports seven advisories on the
+  three older crates, certificate verification among them
+  (RUSTSEC-2026-0258, -0346, -0349, -0098, -0099, -0104 and -0382); CI
+  reports advisories without failing. A lead: dropping the feature from
+  `aws-sdk-kms` takes them out of the build. It needs one run against AWS
+  KMS over HTTPS, which no test here makes: the KMS test's LocalStack is
+  plain HTTP. The same run reports RUSTSEC-2026-0387 on crypto-bigint 0.5,
+  which main already has through elliptic-curve 0.13 (the k256 0.13 line).
 - Ground the watchdog on the node that is here. `docs/cartesi-machine.md`
   (Rollup host semantics) and the watchdog's sources pin its rules to the
   node's `MachineStf` as it was at cartesi/dave's tag v3.0.0-beta.1. The node

@@ -82,7 +82,7 @@ NatSpec it names; the entries below use those terms as plain words.
   deadline-sensitive actions. A join goes only to a tournament Solid holds.
 - G, T, C: the dispute game's three time budgets (cartesi/dave,
   `docs/dimensioning.md`). G is what one response gets to be included and
-  executed, five minutes on the canonical table. T is the supported time to
+  executed, five minutes (`escalation.rs`). T is the supported time to
   build the commitment for one inner tournament. C is the censorship
   budget, cumulative and never refilled, of one root dispute and its
   descendants: a delay past an action's G is charged to it.
