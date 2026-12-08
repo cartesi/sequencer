@@ -403,6 +403,23 @@ and the ones marked cartesi/dave stayed there.
   facts are cartesi/rollups-contracts'. (`epoch-lifecycle.md`)
 - Track machine-emulator pull request 390 (a new pristine uarch hash and proof
   format) as its own coordinated generation; cartesi/dave tracks it too.
+- On Arbitrum the node fails at startup with exit 1, the status its
+  supervisor policy restarts, and no restart changes the outcome: contracts
+  there record the parent chain's block numbers, so the node looks for epoch
+  0's seal in the wrong block. A supervisor that follows the policy restarts
+  the node without end, and the operator sees only a restart loop. A failure
+  that is permanent should end with a terminal status. (the node's README,
+  operator notes; `node-architecture.md`)
+- The node declares PRT's `CartesiStateTransition` by hand
+  (`sling/node/src/cartesi_state_transition.rs`): the two getters it reads
+  at startup, `transitionState` for the harness's witness replay, and four
+  errors it names when a transaction reverts. Every other contract binding
+  comes from the `cartesi-rollups-contracts` crate, which has none for this
+  contract. The harness reads the getters from the devnet's deployment on
+  every CI run; nothing checks the list of errors, and a stale one only
+  leaves a revert unnamed in a log. The file goes when the crate binds the
+  contract, which cartesi/rollups-contracts plans for when PRT has an
+  interface for it (`ICartesiStateTransition`).
 - Open: a `--version` flag; the startup line, which names the release tag,
   stands in for it. (the node's README, operator notes)
 
@@ -418,6 +435,16 @@ and the ones marked cartesi/dave stayed there.
 - The end-to-end test on the two-level tournament table of a production
   deployment. The devnet state deploys the three-level test table only.
   (`test-harness.md`, The end-to-end test)
+- CI's step "Computation-hash corpus through the released command line"
+  (`just sling test-computation-hash-corpus-cli`) has the emulator's release
+  as its subject, not the node: it runs the corpus that release published
+  through the installed `cartesi-machine` and compares the answers with the
+  manifest published beside it. The node's own run of that corpus is another
+  recipe (`test-computation-hash-corpus-node`), and the reference goldens
+  also run the command line. Decide whether the first belongs on every pull
+  request here; removing it takes the step, the recipe, the script's
+  `test-cli` mode and the test
+  (`computation_hash_corpus_cli_matches_release_manifest`).
 - The first full-stack test: a withdrawal on the example application, settled
   by the node and its voucher executed on chain. It needs the sequencer's
   harness, a devnet state with a Dave consensus, and the voucher's output

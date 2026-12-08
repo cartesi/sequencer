@@ -302,8 +302,14 @@ Other gaps:
   opening and the last stride are pinned in Foundry and the engine toy).
 - Provider misbehavior: RPC errors, long-range log splits, throttling.
 - Multiple honest nodes defending the same epoch concurrently.
-- A dispute against the built node on the two-level tournament table of a
-  production deployment (see The end-to-end test).
+- PRT's production table, as PRT deploys it. No chain here carries it: the
+  devnet state deploys the three-level test table only. So no test here
+  plays a dispute under it, reads it from a deployment at the node's
+  startup, or has a contract open a proof the node made at its heights. The
+  node's tests know the table as rows typed into them
+  (`TournamentGeometry::two_level`) and check what the node builds under it
+  with the node's own code. The node first meets the deployed table at a
+  start on a live chain, where it refuses a table it cannot run.
 - A full-stack run: a withdrawal on the example application, settled by
   the node and its voucher executed on chain (the backlog says what it
   needs).
