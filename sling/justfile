@@ -39,13 +39,17 @@ test-reference-cli-goldens:
 # The test starts the node's binary: the debug build, made here, unless
 # CARTESI_SLING_NODE_BIN names another (CI names a release build). Its
 # crate must link nothing of what it judges, so the second command fails
-# if any other member of this workspace is in its dependency tree.
+# if any other member of this workspace is in its dependency tree. It
+# first requires that the tree names the crate itself and the list of
+# members names the node: without that it would also pass on an empty
+# answer, or on one whose format changed.
 # the built node against Anvil: an epoch settled and a dispute won, judged from outside
 test-e2e:
     if [ -z "${CARTESI_SLING_NODE_BIN:-}" ]; then cargo build --locked -p cartesi-sling-node; fi
     others="$(cargo metadata --locked --no-deps --format-version 1 \
         | jq -r '[.packages[].name | select(. != "cartesi-sling-e2e")] | join("|")')"; \
       tree="$(cargo tree --locked -p cartesi-sling-e2e --prefix none)"; \
+      grep -q "^cartesi-sling-e2e " <<<"$tree"; grep -q "cartesi-sling-node" <<<"$others"; \
       ! grep -E "^(${others}) " <<<"$tree"
     cargo test --locked -p cartesi-sling-e2e --test dispute -- --ignored --nocapture
 
