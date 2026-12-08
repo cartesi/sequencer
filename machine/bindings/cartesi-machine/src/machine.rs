@@ -25,7 +25,7 @@ use crate::{
 /// Machine instance handle.
 ///
 /// Owns a `*mut cm_machine` and frees it on `Drop` via `cm_delete`. The raw
-/// pointer is kept private — exposing it would let callers clone it and cause
+/// pointer is kept private - exposing it would let callers clone it and cause
 /// a double-free when both `Machine`s get dropped.
 ///
 /// A machine opened with [`Volatile::open`] also owns the directory it
@@ -74,7 +74,7 @@ macro_rules! check_err {
 ///   as `\u0000`, so the output is guaranteed NUL-free.
 ///
 /// If either panic ever fires, it indicates a bug in this crate or in
-/// `serde_json` — there is no recovery, and a panic with a backtrace is more
+/// `serde_json` - there is no recovery, and a panic with a backtrace is more
 /// debuggable than a bubbled-up `Result` that crashes at the caller anyway.
 macro_rules! serialize_to_json {
     ($src:expr) => {
@@ -85,7 +85,7 @@ macro_rules! serialize_to_json {
 
 /// Panics on malformed JSON from the C library. This means either a bug in
 /// `libcartesi` or a mismatch between the Rust struct shape and the
-/// emulator's JSON schema — the round-trip tests in `config/machine.rs` and
+/// emulator's JSON schema - the round-trip tests in `config/machine.rs` and
 /// `config/runtime.rs` are expected to catch the latter before production.
 /// A `Result` return here would force every call site to propagate an error
 /// variant for a condition with no meaningful recovery path; panicking gives
@@ -910,7 +910,7 @@ impl Machine {
             cartesi_machine_sys::cm_verify_step_uarch(
                 // Optional `const cm_machine *m`; NULL means "local verification".
                 // See cm.h. (cm_verify_step itself doesn't take this
-                // argument — the asymmetry is intentional in the C API.)
+                // argument - the asymmetry is intentional in the C API.)
                 ptr::null(),
                 root_hash_before,
                 log_cstr.as_ptr(),
@@ -1013,7 +1013,7 @@ impl Machine {
 
 /// Converts a `u64` byte count (as used by the C API) to a Rust `usize`,
 /// erroring out if the value exceeds what the platform can address. Only
-/// matters on 32-bit targets — on 64-bit, `usize` and `u64` are the same
+/// matters on 32-bit targets - on 64-bit, `usize` and `u64` are the same
 /// width and this is a no-op. Guards against silent truncation that would
 /// result in an undersized buffer being passed to a C function expecting
 /// `size` bytes of space.

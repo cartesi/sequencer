@@ -94,7 +94,7 @@ fn check_fixture(name: &str, computed: serde_json::Value) {
 
 // The canonical input encoding: what InputBox.addInput wraps payloads
 // into and what the machine's rollup driver decodes. Signature from
-// cartesi-rollups-contracts (Inputs.sol); raw bytes would crash the
+// cartesi/rollups-contracts (`src/common/Inputs.sol`); raw bytes would crash the
 // driver and halt the machine.
 alloy::sol! {
     function EvmAdvance(
@@ -376,7 +376,7 @@ fn run_corpus_cli_case(
 }
 
 /// Replays the complete release manifest through the installed CLI. This is
-/// release-package conformance, not a Dave differential: all mcycle and uarch
+/// release-package conformance, not a differential against the node: all mcycle and uarch
 /// cases, including nonzero exits and the no-hash failure, belong here.
 #[test]
 #[ignore = "requires the pinned Cartesi Machine v0.23 computation-hash corpus; run `just sling test-computation-hash-corpus-cli`"]
@@ -485,7 +485,7 @@ const TERMINAL_MCYCLE_CASES: [&str; 6] = [
     "mcycle-budget-seam-accept",
 ];
 
-/// Dave against the released answers: every mcycle case as a whole-epoch
+/// The node against the released answers: every mcycle case as a whole-epoch
 /// root, and every uarch case as a stride-0 leaf of height 29 (period 9,
 /// the big-cycle-root builder). The terminal mcycle cases also run through
 /// the production runner with one more input, which the chain still
@@ -554,7 +554,10 @@ fn computation_hash_corpus_node_matches_release_manifest() {
             level => panic!("{id}: unexpected corpus level {level}"),
         };
         let engine_hash = engine_level_root(&image, inputs, &three_level(), &level);
-        assert_eq!(engine_hash, expected, "{id}: Dave vs release manifest");
+        assert_eq!(
+            engine_hash, expected,
+            "{id}: the node vs the release manifest"
+        );
         println!("{id}: {engine_hash}");
     }
     assert_eq!(
@@ -843,7 +846,7 @@ fn reference_cli_root(
 }
 
 /// A leaf commitment the CLI answers independently: its uarch cycle
-/// computation hash over one mcycle period is Dave's stride-0
+/// computation hash over one mcycle period is the node's stride-0
 /// commitment under a root leaf at stride `log2_period + 20`.
 #[derive(Clone, Copy)]
 struct LeafCase {
@@ -916,7 +919,7 @@ fn reference_cli_leaf(cli: &str, image: &Path, inputs: &[Vec<u8>], case: LeafCas
 }
 
 /// The answers behind runner_settles_the_reference_root, computed by
-/// the released CLI rather than Dave code. The template hashes pin the
+/// the released CLI rather than the node's code. The template hashes pin the
 /// images they answer for. Outside the engine gate because it needs
 /// that exact CLI; CI runs it where the release package is installed.
 #[test]
@@ -1458,7 +1461,7 @@ fn period_root(entries: &[Hash], log2_bundle: u64) -> Digest {
     fold_runs(runs, c - log2_bundle).unwrap().root_hash()
 }
 
-/// The collect API's bundling against Dave's Merkle assembly: at every
+/// The collect API's bundling against the node's Merkle assembly: at every
 /// bundle size, each period's entries reduce to the root of its unbundled
 /// leaves, the fixed point's padding period included. The spans cover an
 /// input's opening, an automatic yield, and a rejection (echo's input 2).

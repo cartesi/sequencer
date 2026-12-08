@@ -39,9 +39,10 @@ pub mod ar {
     ///
     /// Canonical source is the emulator C++; the Solidity side mirrors it
     /// through the auto-generated
-    /// `step/src/EmulatorConstants.sol::REVERT_ROOT_HASH_ADDRESS`, used
-    /// from the send and reset primitives; no Dave Solidity file should
-    /// reference the raw address.
+    /// `EmulatorConstants.sol::REVERT_ROOT_HASH_ADDRESS` of
+    /// cartesi/machine-solidity-step, used from the send and reset
+    /// primitives; no contract of cartesi/dave should reference the raw
+    /// address.
     pub const SHADOW_REVERT_ROOT_HASH_START: u64 = CM_AR_SHADOW_REVERT_ROOT_HASH_START as u64;
     /// The uarch state's node in the machine hash tree, which every uarch
     /// reset rewrites whole to `Machine::uarch_pristine_hash()`.

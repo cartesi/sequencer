@@ -179,8 +179,8 @@ fn preamble(report: &mut String, image: &Path, full: bool) -> Result<()> {
 /// fold the runner pays at each record has the same shape at height
 /// 68 minus the root stride, 24 only at a 2^44 root stride; folds are
 /// run-compressed, so the run count, more than the height, drives cost.
-/// The 1M-run row is the OQ9 corner, now amortized one window per
-/// input instead of a whole-epoch fold at every Hero construction.
+/// The 1M-run row is the worst case, amortized one window per input:
+/// no Hero construction folds a whole epoch.
 fn bench_level0_fold(report: &mut String) -> Result<()> {
     writeln!(
         report,
@@ -670,7 +670,8 @@ fn peak_rss_bytes() -> u64 {
     }
 }
 
-/// The canonical input encoding (Inputs.sol EvmAdvance), mirroring the
+/// The canonical input encoding (cartesi/rollups-contracts,
+/// `src/common/Inputs.sol`, EvmAdvance), mirroring the
 /// differential tests; raw bytes would crash the rollup driver.
 fn evm_advance_input(index: u64, payload: &[u8]) -> Vec<u8> {
     alloy::sol! {
@@ -736,7 +737,7 @@ fn fmt_duration(d: Duration) -> String {
 }
 
 //
-// cartesi/dave's prt/measure_constants remains a complementary emulator-level
+// cartesi/dave's measure_constants/ is a complementary emulator-level
 // harness. Measurement invariants
 // (cartesi/dave, docs/dimensioning.md): halt AND yield guarded on every timed
 // region, steady-state input-fed sampling instead of boot,
@@ -1159,7 +1160,8 @@ fn constants_report(
         report,
         "Constants changes cross the contract-client compatibility boundary.\n\
          Adopt a bump only with coordinated validation of:\n\
-         ArbitrationConstants.sol (LEVELS, log2step, height, COMMITMENT_BUDGET);\n\
+         cartesi/dave's ArbitrationConstants.sol (LEVELS, log2step, height,\n\
+         COMMITMENT_BUDGET);\n\
          the level tables in cartesi/dave, docs/computation-hash.md; harness\n\
          fixtures. The node\n\
          discovers and pins the deployed table, so it carries no stride constant."

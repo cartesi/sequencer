@@ -22,8 +22,9 @@
 //!   the node's storage.
 //! - [`dispute::DisputeSource`]: the hero-facing face. Tournament
 //!   coordinates map onto quartets ([`dispute::LevelCoords`]). Level 0
-//!   at and above window granularity is served from the persisted
-//!   regime-1 window-root rows, folded on demand; below it, like any
+//!   at and above window granularity is served from the window-root rows
+//!   the runner persisted while the epoch was open, folded on demand;
+//!   below it, like any
 //!   level, from the quartet cache or the machine. It supplies Merkle
 //!   proofs by sibling descent and transition witnesses checked against
 //!   pre/post states.

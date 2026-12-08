@@ -10,7 +10,8 @@ use log::Level;
 use std::time::{Duration, Instant};
 
 /// G, the response window: every action is budgeted to land within it
-/// (`Deployment.s.sol`'s `_getInclusionBudget`, 5 minutes on every chain),
+/// (cartesi/dave, `script/Deployment.s.sol`, `_getInclusionBudget`: 5
+/// minutes on every chain),
 /// and a due response later than that draws on the dispute's
 /// non-rechargeable censorship budget C. A failure shorter than G costs no
 /// clock; a longer one is worth an operator's attention.

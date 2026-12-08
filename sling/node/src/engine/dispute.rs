@@ -7,7 +7,7 @@
 //! A tournament level's commitment tree lives at a [`LevelCoords`]:
 //! its root, the node a match contests, bisection children, and
 //! leaf-proof siblings are all quartets under it. The source serves
-//! them from three places, in order: the window-root rows regime 1
+//! them from three places, in order: the window-root rows the runner
 //! persisted while the epoch was open, folded on demand at and above
 //! window granularity, the quartet cache, and machine execution through
 //! [`compute_and_store`]'s fanout.

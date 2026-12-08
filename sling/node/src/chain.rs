@@ -3,7 +3,7 @@
 
 //! The chain facade: one home for the node's read-side provider
 //! policy. Ranged log fetching with bisection (descended from
-//! https://github.com/cartesi/state-fold) and Latest/Finalized head
+//! cartesi/state-fold) and Latest/Finalized head
 //! sampling live here, so workers stop threading provider quirks
 //! through their constructors.
 

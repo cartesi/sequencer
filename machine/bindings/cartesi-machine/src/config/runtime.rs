@@ -143,7 +143,7 @@ pub struct RuntimeConfig {
 }
 
 impl RuntimeConfig {
-    /// Convenience for "run the machine without touching the host console" —
+    /// Convenience for "run the machine without touching the host console"  -
     /// replaces the v0.19 pattern of setting `htif.no_console_putchar = true`.
     pub fn quiet_console() -> Self {
         Self {

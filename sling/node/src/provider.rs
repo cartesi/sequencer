@@ -1128,7 +1128,7 @@ mod tests {
         // Half the estimate takes over from the floor.
         assert_eq!(gas_limit_for(1_300_000), 1_950_000);
         assert_eq!(gas_limit_for(1_400_000), 2_100_000);
-        // The maximum-input leaf proof of the 2026-10-02 calibration.
+        // The maximum-input leaf proof.
         assert_eq!(gas_limit_for(5_079_603), 7_619_404);
         assert_eq!(gas_limit_for(12_000_000), TX_GAS_CAP);
         assert_eq!(gas_limit_for(TX_GAS_CAP), TX_GAS_CAP);
@@ -1539,7 +1539,8 @@ mod tests {
     /// a new call, which the pool admits and mines with it; the same new
     /// call in the head's place is refused
     /// (`stateless_wave_defers_to_the_pool`). The order of a wave is weighed
-    /// on these two (sling/docs/node-architecture.md, the epoch manager's batch).
+    /// on these two (sling/docs/node-architecture.md, Mutation scheduling
+    /// and transaction submission).
     #[tokio::test]
     #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn a_new_call_is_admitted_behind_a_pending_head() -> Result<()> {

@@ -5,7 +5,7 @@
 //! The test owns the only clock:
 //! nothing free-runs or sleeps, the protocol counts blocks, and blocks are
 //! mined only here. A round ticks the honest node's reader, runner and
-//! epoch manager in lib.rs order and mines its wave into its own block.
+//! epoch manager, in that order, and mines its wave into its own block.
 //! Every mined block's receipts are checked, so an honest transaction that
 //! reverts fails the test, and so does one the lane declines to send
 //! because its estimate at latest fails.

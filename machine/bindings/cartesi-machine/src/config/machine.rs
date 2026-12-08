@@ -567,7 +567,7 @@ mod tests {
     /// asserts structural equality with the original JSON.
     ///
     /// If this test fails after an emulator bump, do NOT add
-    /// `#[serde(default)]` to make it pass — the right fix is to update
+    /// `#[serde(default)]` to make it pass - the right fix is to update
     /// this file's structs to match whatever the C++ side now emits.
     #[test]
     fn test_default_config_json_roundtrip() {

@@ -311,7 +311,8 @@ impl EpochManager {
     /// be repaired. Staging and acceptance follow only the node's own win.
     ///
     /// The defense comes first and the claim yields
-    /// (sling/docs/node-architecture.md, the epoch manager's batch). A wave's
+    /// (sling/docs/node-architecture.md, Mutation scheduling and
+    /// transaction submission). A wave's
     /// order is the order of its nonces, of the pool's admission and of
     /// the lane's own work, so the Hero's request depends on nothing
     /// behind it. What the claim can still cost is a wait: left pending by

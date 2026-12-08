@@ -1602,7 +1602,7 @@ fn join_descent_replays_the_prefix_once_per_stratum() {
     // 6), each a trip that re-runs the input's prefix from the window
     // boundary. The prefix replay is native and unhashed, so even a leaf
     // deep inside a long input stays within the node's measured overhead
-    // over the emulator (docs/measurements/node-vs-emulator.md).
+    // over the emulator (sling/docs/measurements/node-vs-emulator.md).
     let structure = Structure::PRODUCTION;
     let leaf_cycles = 1usize << (38 - structure.log2_uarch_span);
     // The input runs through the first leaf and 50 cycles into the

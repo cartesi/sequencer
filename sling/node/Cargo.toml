@@ -17,7 +17,7 @@ repository = { workspace = true }
 cartesi-machine = { workspace = true }
 cartesi-rollups-contracts = { workspace = true }
 
-# the folded-in kms signer (formerly common-rs/kms)
+# the kms signer (src/kms.rs)
 aws-config = { version = "1.6", default-features = false, features = [
     "rustls",
     "rt-tokio",

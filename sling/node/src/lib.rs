@@ -20,9 +20,8 @@ pub mod provider;
 pub mod signals;
 pub mod storage;
 
-// Shared primitives, folded in from the old common-rs crates: the
-// node is their only consumer, and if it ever extracts to its own
-// repo they travel inside it.
+// Shared primitives (the kms signer and the Merkle tree): the node is
+// their only consumer.
 mod kms;
 pub mod merkle;
 
