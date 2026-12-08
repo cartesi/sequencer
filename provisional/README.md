@@ -3,10 +3,11 @@
 This directory exists only while rollups-contracts 3.0.0-beta.2 is not
 released. It is dropped from the branch before the branch lands.
 
-Two commits make the arrangement. One adds this directory, and is dropped
-whole. The other is the bump to 3.0.0-beta.2, which stays: it loses the
-lines that point here, and its addresses are taken again from the release
-(the steps below).
+Two kinds of commit make the arrangement. Those that touch only this
+directory are dropped whole: the one that adds it, and the ones that
+brought the devnet states of the release's last draft. The other is the
+bump to 3.0.0-beta.2, which stays: it loses the lines that point here, and
+its addresses are taken again from the release (the steps below).
 
 It holds what that release will publish and this repository consumes:
 
