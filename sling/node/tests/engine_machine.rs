@@ -1060,8 +1060,7 @@ fn runner_settles_the_reference_root() {
 
 /// Where yield's first input is rejected, and the pre-feed state the
 /// revert restores: feed window 0 and run the big machine until the
-/// guest yields; the closing slot of that big cycle carries the revert
-/// (mirrors stf_revert's oracle-reported processing_bigs).
+/// guest yields; the closing slot of that big cycle carries the revert.
 fn yield_revert_closing_slot(image: &Path, inputs: &[Vec<u8>]) -> (Digest, U256) {
     let work = scratch();
     let mut stf = MachineStf::load(image, Hashing::Sampled)

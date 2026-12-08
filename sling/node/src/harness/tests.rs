@@ -333,7 +333,7 @@ async fn consecutive_epochs_settle_including_a_maximum_size_input() -> Result<()
     Ok(())
 }
 
-/// A restart around the acceptance of a staged result (kill_settle): the
+/// A restart around the acceptance of a staged result: the
 /// acceptance is lost with the process, or it mined just before. Either
 /// way the restarted node settles the epoch exactly once.
 async fn restart_around_acceptance(accepted_before_restart: bool) -> Result<()> {
@@ -530,7 +530,7 @@ async fn assert_deleted(
     Ok(())
 }
 
-/// A joiner that goes silent (bad_commitment) loses its root match by
+/// A joiner that goes silent loses its root match by
 /// timeout to the node, which then settles the epoch.
 #[tokio::test]
 #[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
@@ -713,7 +713,7 @@ async fn a_sentry_foreclosed_before_its_claim_defends_without_one() -> Result<()
 }
 
 /// A rational adversary disputes down to the leaf, where only the node
-/// can prove the divergent transition, a closing slot (simple): the node
+/// can prove the divergent transition, a closing slot: the node
 /// wins the leaf match by STEP, each inner tournament in turn, and
 /// settles. (The node moves first in a round, so it proves before the
 /// adversary can try; the overlay's own tests show the adversary cannot.)
@@ -749,7 +749,7 @@ async fn the_node_wins_by_proving_the_divergent_transition() -> Result<()> {
 }
 
 /// Two adversaries join first, pair with each other and abandon their
-/// match (gc_match): the node joins unpaired, deletes their match by
+/// match: the node joins unpaired, deletes their match by
 /// timeout once it is eliminable, and wins the root alone.
 #[tokio::test]
 #[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
@@ -779,7 +779,7 @@ async fn the_node_collects_an_abandoned_match() -> Result<()> {
 }
 
 /// Two adversaries pair, take their root match into a child tournament,
-/// join it, and abandon it (gc_tournament): the node deletes the child
+/// join it, and abandon it: the node deletes the child
 /// match by timeout, then the parent match by its child, and wins the
 /// root alone.
 #[tokio::test]
@@ -911,8 +911,8 @@ async fn downtime(
     Ok(())
 }
 
-/// A restart in the middle of `simple`'s dispute (kill_join,
-/// kill_mid_match): once `ready` holds, the node plans its next action
+/// A restart in the middle of a dispute on an empty epoch, against a
+/// rational adversary: once `ready` holds, the node plans its next action
 /// and dies; the action is lost with it, or mined just before. The node
 /// stays down for ten blocks while the adversary plays on, restarts over
 /// the same state, and still wins and settles; a repeated action would
@@ -985,7 +985,7 @@ async fn restart_after_a_mined_advance_wins_the_dispute() -> Result<()> {
     restart_mid_dispute(advanced, ADVANCE, true).await
 }
 
-/// Three sybils (multi_sybil): join order pairs the node with the first
+/// Three sybils: join order pairs the node with the first
 /// while the second pairs with the third, who joins and goes silent, so the
 /// root holds two concurrent matches. The node beats the first by STEP; the
 /// second outlasts the silent sybil (deleted by timeout without winning),
@@ -1102,7 +1102,7 @@ struct SealedLeaf {
     long: u64,
 }
 
-/// Plays simple's dispute down to the leaf seal. The adversary joins each
+/// Plays a dispute on an empty epoch down to the leaf seal. The adversary joins each
 /// child before the node (the node sits out the rounds in between), so it
 /// is commitment one at every odd-height level below the root and the
 /// leaf's final responder. It holds its seal until three blocks before its
@@ -1188,7 +1188,7 @@ async fn sealed_leaf() -> Result<SealedLeaf> {
     })
 }
 
-/// The longer clock wins (sealed_leaf_timeout_winner): the outcome turns
+/// The longer clock wins: the outcome turns
 /// from none to two-wins exactly at the short deadline and stays so past
 /// the midpoint where a retired classifier used to flip; the node,
 /// restarted there, claims the timeout in the very next block, before the
@@ -1240,7 +1240,7 @@ async fn the_longer_clock_wins_a_sealed_leaf_by_timeout() -> Result<()> {
     Ok(())
 }
 
-/// Both clocks expire (sealed_leaf_timeout_both): the outcome turns from
+/// Both clocks expire: the outcome turns from
 /// two-wins to eliminate-both exactly at the long deadline, and the node,
 /// restarted there, deletes the match in the very next block with no
 /// winner.
