@@ -296,6 +296,36 @@ Options:
           Print help
 ```
 
+## On a local devnet
+
+No recipe here starts the node against a local chain. The tests do it, and
+their code is the reference for how: `e2e/src/chain.rs` (Anvil and the
+application) and `e2e/src/node.rs` (the node's arguments and environment),
+with the same Anvil setup in `node/src/blockchain_reader/test_utils.rs`.
+The chain is Anvil over the devnet state of the rollups-contracts release,
+which `just setup` downloads. Three things the tests do are needed by anyone
+who starts from the `anvil --load-state <file>` that release documents:
+
+- Finality near the head. The tests pass `--slots-in-an-epoch 1`, which puts
+  Anvil's finalized block two behind the latest; by default it is 64 behind.
+  The node ingests inputs, joins tournaments and completes epochs on
+  finalized blocks only.
+- Blocks. Anvil mines a block when a transaction arrives and at no other
+  time, so the tests mine the rest themselves (`anvil_mine`). Finality and
+  the tournaments' clocks both advance with blocks.
+- An application. The state holds the contracts and no application. The
+  tests create one with `DaveAppFactory.newDaveApp`: the hash of a stored
+  machine image (the `echo` test program's) as its template, the node's
+  address as its only sentry, and the factory's address from the
+  `deployments` directory beside the state.
+
+On an Anvil that mines nothing the node starts, finds the application and
+waits, and it logs no error: on Anvil's chain id it does not raise the alarm
+it raises elsewhere for a head that stopped advancing. The other settings in
+that code (no base fee, a larger block gas limit, one second between blocks,
+no state history on disk) serve the tests, and each says why where it is
+set.
+
 ## Operator notes
 
 - The node's HTTP client honors the `HTTP_PROXY`, `HTTPS_PROXY` and
