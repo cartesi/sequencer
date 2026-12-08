@@ -72,6 +72,8 @@ pub struct Chain {
     pub consensus: Address,
     input_box: Address,
     pub template: PathBuf,
+    /// The template's root hash, as the emulator's command line gives it.
+    pub template_hash: FixedBytes<32>,
     /// Receipts are checked through this block.
     checked: u64,
     pub mined: Vec<Mined>,
@@ -170,6 +172,7 @@ impl Chain {
             consensus: predicted.daveConsensusAddress,
             input_box: address_of(&devnet, "InputBox")?,
             template,
+            template_hash,
             mined: vec![],
             anvil,
         };
@@ -274,6 +277,60 @@ impl Chain {
             .context("the input did not mine")?;
         ensure!(receipt.status(), "InputBox.addInput reverted");
         Ok(())
+    }
+
+    /// The application's inputs so far, as the InputBox emitted them, in
+    /// the order of their indexes.
+    pub async fn inputs(&self) -> Result<Vec<Bytes>> {
+        let input_box = IInputBox::new(self.input_box, self.provider.clone());
+        let events = input_box.InputAdded_filter().topic1(self.app).from_block(0);
+        let mut inputs = vec![];
+        for (event, _) in events.query().await? {
+            ensure!(
+                event.index == U256::from(inputs.len()),
+                "input {} came where input {} was expected",
+                event.index,
+                inputs.len()
+            );
+            inputs.push(event.input);
+        }
+        Ok(inputs)
+    }
+
+    /// The machine state after `inputs`, from the template, as the
+    /// emulator's command line computes it in a scratch directory of its
+    /// own under `scratch`. It reverts a rejected input, as the node must.
+    pub fn emulator_state_after(&self, scratch: &Path, inputs: &[Bytes]) -> Result<FixedBytes<32>> {
+        std::fs::create_dir_all(scratch)?;
+        for (index, input) in inputs.iter().enumerate() {
+            std::fs::write(scratch.join(format!("input-{index}.bin")), input)?;
+        }
+        // Outputs, reports and proofs are off: only the state is asked for.
+        let advance = format!(
+            "input:{},input_file_index_begin:0,input_file_index_end:{},output:,rejected_output:,\
+             output_proof:,report:,outputs_merkle_root:,outputs_merkle_root_proof:,\
+             check_outputs_merkle_root:false",
+            scratch.join("input-%i.bin").display(),
+            inputs.len(),
+        );
+        // A clone in stored revert mode: the default mode needs a machine
+        // server.
+        let load = format!(
+            "--load={},clone:{},sharing:all",
+            scratch.join("machine").display(),
+            self.template.display()
+        );
+        let arguments = [
+            "--final-hash",
+            "--revert-mode=stored",
+            &load,
+            &format!("--cmio-advance-state={advance}"),
+        ];
+        last_hash_printed(
+            Command::new(emulator_cli())
+                .current_dir(scratch)
+                .args(arguments),
+        )
     }
 
     /// Transactions of `key` that mined with this selector.
@@ -495,23 +552,33 @@ fn stored_machine_hash(image: &Path) -> Result<FixedBytes<32>> {
         "{} is not there; run `just setup` first",
         image.display()
     );
-    let cli = std::env::var("CARTESI_MACHINE_CLI").unwrap_or_else(|_| "cartesi-machine".into());
-    let output = Command::new(&cli)
-        .arg(format!("--load={}", image.display()))
-        .arg("--initial-hash")
+    let load = format!("--load={}", image.display());
+    last_hash_printed(Command::new(emulator_cli()).args([&load, "--initial-hash"]))
+}
+
+fn emulator_cli() -> String {
+    std::env::var("CARTESI_MACHINE_CLI").unwrap_or_else(|_| "cartesi-machine".into())
+}
+
+/// Runs the emulator's command line and returns the last root hash it
+/// printed, on a line `<mcycle>: 0x<hash>`.
+fn last_hash_printed(command: &mut Command) -> Result<FixedBytes<32>> {
+    let output = command
         .output()
-        .with_context(|| format!("running {cli}"))?;
+        .with_context(|| format!("running {command:?}"))?;
     let text = format!(
         "{}{}",
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
-    ensure!(output.status.success(), "{cli} --initial-hash: {text}");
-    // The line is `<mcycle>: 0x<hash>`.
+    ensure!(output.status.success(), "{command:?}: {text}");
     let hash = text
-        .split_whitespace()
-        .find(|word| word.len() == 66 && word.starts_with("0x"))
-        .with_context(|| format!("{cli} --initial-hash printed no hash: {text}"))?;
+        .lines()
+        .filter_map(|line| line.split_once(": "))
+        .filter(|(mcycle, hash)| mcycle.parse::<u64>().is_ok() && hash.len() == 66)
+        .map(|(_, hash)| hash)
+        .next_back()
+        .with_context(|| format!("{command:?} printed no hash: {text}"))?;
     hash.parse()
-        .with_context(|| format!("{cli} --initial-hash printed {hash}"))
+        .with_context(|| format!("{command:?} printed {hash}"))
 }

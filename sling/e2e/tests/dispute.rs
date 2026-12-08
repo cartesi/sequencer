@@ -3,18 +3,25 @@
 
 //! The node's end-to-end test: the built binary, started as an operator
 //! starts it, settles an epoch nobody disputes and then wins a dispute,
-//! while it is stopped once, killed once, and inputs keep arriving.
+//! while it is stopped once, killed once, and inputs keep arriving. It then
+//! settles the epoch those inputs made.
 //!
-//! Everything is judged from outside: the chain, the exit status and the
-//! log. The test reads neither the node's database nor its code.
+//! Everything is judged from outside: the chain, the exit status, the log,
+//! and the emulator's command line. The test reads neither the node's
+//! database nor its code.
 //!
 //! It judges less than it seems to. The chain checks one step of the
 //! node's computation, the first of the disputed epoch, which delivers a
-//! maximum-size input. Everything else the node commits to only has to
-//! agree with itself; the engine's own tests hold that
-//! (sling/docs/test-harness.md).
+//! maximum-size input. The emulator's command line checks one hash per
+//! epoch, the state the node claimed at its end. The rest of each
+//! commitment only has to agree with itself; the engine's own tests hold
+//! that (sling/docs/test-harness.md).
 
-use alloy::{primitives::U256, providers::Provider, sol_types::SolCall};
+use alloy::{
+    primitives::{Address, U256},
+    providers::Provider,
+    sol_types::SolCall,
+};
 use anyhow::{Context, Result, ensure};
 use cartesi_rollups_contracts::{dave_consensus::DaveConsensus, i_tournament::ITournament};
 use cartesi_sling_e2e::{
@@ -86,26 +93,14 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
     // Epoch 0: nobody disputes it. The node joins alone, the test mines to
     // the root's close, and the node settles, which seals epoch 1.
     let root0 = chain.sealed_epochs().await?[0].tournament;
-    let mut closed = false;
-    while chain.sealed_epochs().await?.len() < 2 {
-        node.check()?;
-        ensure!(
-            started.elapsed() < Duration::from_secs(300),
-            "epoch 1 was not sealed within five minutes\n{}\n{}",
-            chain.trace(),
-            tail(&node.log(), 20)
-        );
-        if !closed && !chain.commitments_joined(root0).await?.is_empty() {
-            let close = chain.closes_at(root0).await?;
-            chain.mine_to(close).await?;
-            closed = true;
-        }
-        chain.mine(1).await?;
-        tokio::time::sleep(PACE).await;
-    }
+    settle_undisputed(&mut chain, &mut node, root0, 2).await?;
     let joined = chain.commitments_joined(root0).await?;
     assert_eq!(joined.len(), 1, "epoch 0 has one claim");
     assert_eq!(joined[0].submitter, node_address, "and it is the node's");
+    assert_eq!(
+        joined[0].finalStateHash, chain.template_hash,
+        "epoch 0 holds no input, so the state claimed for it is the template's"
+    );
     let sealed = chain.sealed_epochs().await?;
     assert_eq!(
         sealed[1].initialMachineStateHash, joined[0].finalStateHash,
@@ -197,6 +192,16 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         chain.mine(1).await?;
         tokio::time::sleep(PACE).await;
     }
+
+    // Epoch 2: its five inputs arrived around the stop and the kill, and
+    // nobody disputes it. The node joins alone and settles it, as it did
+    // epoch 0.
+    let root2 = chain.sealed_epochs().await?[2].tournament;
+    settle_undisputed(&mut chain, &mut node, root2, 4).await?;
+    eprintln!(
+        "epoch 2 settled and epoch 3 sealed after {:?}",
+        started.elapsed()
+    );
 
     // What the chain shows. No transaction reverted, of any key.
     let reverted: Vec<_> = chain.mined.iter().filter(|mined| !mined.success).collect();
@@ -304,6 +309,30 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         U256::from(INPUTS_AFTER.len())
     );
 
+    // Epoch 2 has one claim, the node's, and epoch 3 starts at it.
+    let joined2 = chain.commitments_joined(root2).await?;
+    assert_eq!(joined2.len(), 1, "epoch 2 has one claim");
+    assert_eq!(joined2[0].submitter, node_address, "and it is the node's");
+    assert_eq!(
+        sealed[3].initialMachineStateHash, joined2[0].finalStateHash,
+        "epoch 3 starts at the state the node claimed for epoch 2"
+    );
+
+    // The states the node claimed, against a computation that is not the
+    // node's: the emulator's command line, run from the template over the
+    // inputs as the InputBox emitted them. One hash per epoch. Epoch 2's
+    // inputs are the ones the node took in around its stop and its kill.
+    let inputs = chain.inputs().await?;
+    for (epoch, claimed) in [(1, ours.finalStateHash), (2, joined2[0].finalStateHash)] {
+        let through = sealed[epoch].inputIndexUpperBound.to::<usize>();
+        let scratch = dir.path().join(format!("emulator-{epoch}"));
+        let computed = chain.emulator_state_after(&scratch, &inputs[..through])?;
+        assert_eq!(
+            claimed, computed,
+            "the state the node claimed for epoch {epoch}, against the emulator's after {through} inputs"
+        );
+    }
+
     // The consensus steps, by their events: the node, the only sentry,
     // claimed each epoch's state, and that state was staged.
     let claims = chain.sentry_claims().await?;
@@ -311,6 +340,7 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
     for (epoch, state) in [
         (0u64, sealed[1].initialMachineStateHash),
         (1, ours.finalStateHash),
+        (2, joined2[0].finalStateHash),
     ] {
         let epoch = U256::from(epoch);
         let claim = claims
@@ -327,8 +357,8 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
     }
     assert_eq!(
         node_sent(DaveConsensus::acceptStagedTournamentResultCall::SELECTOR),
-        2,
-        "the node accepted both epochs"
+        3,
+        "the node accepted the three epochs"
     );
 
     // The exit status and the log. A SIGTERM ends an idle node with status
@@ -346,6 +376,37 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         chain.mined.len(),
         started.elapsed()
     );
+    Ok(())
+}
+
+/// Mines until the consensus has sealed `epochs` epochs, for an epoch
+/// nobody disputes: once the node has joined `root` the test mines to the
+/// root's close, and the node settles, which seals the next epoch.
+async fn settle_undisputed(
+    chain: &mut Chain,
+    node: &mut Node,
+    root: Address,
+    epochs: usize,
+) -> Result<()> {
+    let waiting = Instant::now();
+    let mut closed = false;
+    while chain.sealed_epochs().await?.len() < epochs {
+        node.check()?;
+        ensure!(
+            waiting.elapsed() < Duration::from_secs(300),
+            "epoch {} was not sealed within five minutes\n{}\n{}",
+            epochs - 1,
+            chain.trace(),
+            tail(&node.log(), 20)
+        );
+        if !closed && !chain.commitments_joined(root).await?.is_empty() {
+            let close = chain.closes_at(root).await?;
+            chain.mine_to(close).await?;
+            closed = true;
+        }
+        chain.mine(1).await?;
+        tokio::time::sleep(PACE).await;
+    }
     Ok(())
 }
 
