@@ -16,10 +16,12 @@ consumes:
   request that adds `DaveConsensus`. Generated code; nothing here is edited
   by hand. The root `Cargo.toml` points the workspace at it with a
   `[patch.crates-io]` entry.
-- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1.tar.gz`: the devnet
-  state and the deployment address files, as `make devnet` writes them in
-  the same clone, packed in the shape of the release asset. `just
-  setup-devnet-deps` takes it from here instead of downloading it.
+- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level.tar.gz`:
+  the devnet state with PRT's three-level test table and its deployment
+  address files, as `make devnet-three-level` writes them in the same
+  clone, packed in the shape of the release asset. It is the chain of every
+  test here. `just setup-devnet-deps` takes it from here instead of
+  downloading it.
 
 Until the release, a crate outside this workspace that depends on the
 sequencer's crates needs the same `[patch.crates-io]` entry: a patch applies
