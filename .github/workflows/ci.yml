@@ -242,6 +242,12 @@ jobs:
       - name: Workers against Anvil over the devnet state
         run: just sling test-harness
 
+      # The claim is about what ships, so the test starts a release build.
+      - name: The release build of the node, end to end
+        run: |
+          cargo build --release --locked -p cartesi-sling-node
+          CARTESI_SLING_NODE_BIN="${PWD}/target/release/cartesi-sling-node" just sling test-e2e
+
   rollups-e2e:
     runs-on: ubuntu-24.04
     needs: rust
