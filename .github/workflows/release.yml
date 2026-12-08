@@ -4,6 +4,8 @@
 # The images go to ghcr.io + docker.io (requires DOCKERHUB_USERNAME /
 # DOCKERHUB_TOKEN org or repo secrets, same as cartesi/cli).
 # Release builds start cold: no step restores a cache that other refs wrote.
+# Each architecture's build runs the node's end-to-end test on the binary
+# taken back out of its archive, and uploads nothing if it fails.
 # Before tagging, run `bash scripts/verify-toolchain-pins.sh --upstream`, fix
 # what it flags, then run `bash scripts/verify-action-pins.sh --upstream` and
 # bump, or knowingly keep, each pin it flags. An action only this workflow uses gets
@@ -77,6 +79,7 @@ jobs:
             build-essential \
             ca-certificates \
             cmake \
+            jq \
             libclang-dev \
             libslirp-dev \
             pkg-config
@@ -167,6 +170,39 @@ jobs:
               --output "package/${name}/RELEASE.json"
             tar -C package -czf "dist/${name}.tar.gz" "${name}"
           done
+
+      # The released file is a file a test ran: the node's end-to-end test
+      # starts the binary taken back out of the archive, on this job's
+      # architecture. On arm64 nothing else runs a machine with this build,
+      # here or in CI. A failure stops the job before anything is uploaded,
+      # so the tag publishes nothing.
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Install just
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      - name: Stock test programs and the devnet state
+        run: |
+          just programs download-deps
+          just programs build-programs
+          just setup-devnet-deps
+
+      - name: The packaged node, end to end
+        env:
+          TAG: ${{ inputs.tag || github.ref_name }}
+          ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          node="cartesi-sling-node-${TAG}-linux-${ARCH}"
+          unpacked="${RUNNER_TEMP}/unpacked"
+          mkdir -p "${unpacked}"
+          tar -C "${unpacked}" -xzf "dist/${node}.tar.gz"
+          CARTESI_SLING_NODE_BIN="${unpacked}/${node}/cartesi-sling-node" just sling test-e2e
 
       - name: Upload the example's tarball
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
