@@ -1,3 +1,8 @@
+# Two guest executables: they run only inside the Cartesi Machine.
+# `build-dapp-devnet` and `build-dapp-sepolia` in this directory's justfile
+# build them for the machine's target (riscv64gc-unknown-linux-musl). The
+# library half is also compiled for a host, by the native tests in
+# `canonical-test`. See the root manifest's member list.
 [package]
 name = "canonical-app"
 version.workspace = true

@@ -1,29 +1,46 @@
 [workspace]
 resolver = "2"
+# Two kinds of executable. A guest executable runs only inside the Cartesi
+# Machine: an image recipe builds it for the machine's one fixed target
+# (riscv64gc-unknown-linux-musl). Every other executable is a host program
+# and is portable. No executable is both. Libraries can be compiled into
+# both, and those are what a host program and an image have to agree on.
+# (`cargo build --workspace` also compiles the guest executables for the
+# host. That checks them; nothing runs the result.)
+# `cargo tree -p canonical-app --target riscv64gc-unknown-linux-musl -e normal`
+# lists everything that goes into the wallet's image, external crates included.
 members = [
-  "sequencer/sequencer",
+  # Guest executables: they run only inside the machine.
+  "examples/wallet/canonical-app",
+  "sequencer/watchdog/test-guest",
+  "machine/guest/xhalt",
+
+  # Libraries compiled into guest executables and into host programs.
   "sequencer/sequencer-core",
+  "examples/wallet/app-core",
+  "machine/guest/rollups-types",
+
+  # Libraries compiled into guest executables; on a host only for the
+  # guest's native tests.
+  "machine/guest/trolley",
+  "machine/guest/libcmt-sys",
+
+  # Host only.
+  "sequencer/sequencer",
   "sequencer/sequencer-rust-client",
   "sequencer/c-app-engine",
   "sequencer/c-app-sequencer",
-  "examples/wallet/app-core",
-  "examples/wallet/canonical-app",
-  "examples/wallet/canonical-test",
-  "examples/wallet/wallet-sequencer",
-  "examples/wallet/c-wallet-engine",
-  "examples/wallet/c-wallet-sequencer",
-  "sequencer/tests/benchmarks",
   "sequencer/tests/harness",
   "sequencer/tests/e2e",
-  "sequencer/watchdog/test-guest",
-  "machine/guest/libcmt-sys",
-  "machine/guest/trolley",
-  "machine/guest/xhalt",
-  "machine/testsi",
-  "machine/testsi/testsi-macros",
-  "machine/guest/rollups-types",
+  "sequencer/tests/benchmarks",
+  "examples/wallet/wallet-sequencer",
+  "examples/wallet/canonical-test",
+  "examples/wallet/c-wallet-engine",
+  "examples/wallet/c-wallet-sequencer",
   "machine/bindings/cartesi-machine",
   "machine/bindings/cartesi-machine-sys",
+  "machine/testsi",
+  "machine/testsi/testsi-macros",
   "sling/node",
 ]
 default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]

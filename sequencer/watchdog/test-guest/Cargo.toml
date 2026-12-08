@@ -1,3 +1,6 @@
+# A guest executable: it runs only inside the Cartesi Machine. `build-guest`
+# in this directory's justfile builds it for the machine's target
+# (riscv64gc-unknown-linux-musl). See the root manifest's member list.
 [package]
 name = "watchdog-test-guest"
 version.workspace = true

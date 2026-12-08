@@ -105,6 +105,13 @@ pub(crate) async fn get_input_added_events_ordered(
 /// times when the client resends a rate limit (`l1/provider.rs`). The watchdog's
 /// `reader:inputs` (`sequencer/watchdog/l1.lua`) applies the same rule, and
 /// `sequencer/tests/fixtures/l1_partition_vector.json` pins both.
+///
+/// Sling's node has a third implementation, `logs_bisecting` in
+/// `sling/node/src/chain.rs`, with tests of its own. All three face the same
+/// providers and hold the same rule: every failure narrows, and a single
+/// block that fails aborts. A change to that rule here is likely wanted
+/// there too. The vector does not bind sling's function: it also pins where
+/// a range is cut, which is each program's choice.
 async fn bisect<T, E, F, Fut>(start: u64, end: u64, mut fetch: F) -> Result<Vec<T>, (u64, E)>
 where
     E: std::error::Error + 'static,

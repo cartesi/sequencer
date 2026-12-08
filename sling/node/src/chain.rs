@@ -206,6 +206,14 @@ impl Chain {
     /// spend the whole block, so a failed block does not split the
     /// filter's address list either. Iterative worklist, left half first,
     /// so logs come back in ascending block order.
+    ///
+    /// The sequencer's reader (`bisect`, sequencer/sequencer/src/l1/partition.rs)
+    /// and its watchdog (`scan`, sequencer/watchdog/l1.lua) face the same
+    /// providers and hold the same rule: every failure narrows, and a single
+    /// block that fails aborts. A change to that rule here is likely wanted
+    /// there too. Their shared test vector does not bind this function: it
+    /// also pins where a range is cut, which is each program's choice (this
+    /// one gives an odd range's extra block to the right half).
     async fn logs_bisecting(&self, filter: &Filter, from: u64, to: u64) -> Result<Vec<Log>> {
         let mut pending = vec![(from, to)];
         let mut logs = Vec::new();

@@ -1,3 +1,6 @@
+# A guest executable: it runs only inside the Cartesi Machine. The image
+# recipes that build a guest build it too, for the machine's target
+# (riscv64gc-unknown-linux-musl). See the root manifest's member list.
 [package]
 name = "xhalt"
 version = "0.1.0"

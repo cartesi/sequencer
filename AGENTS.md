@@ -123,7 +123,7 @@ signing, and SSZ batch encoding.
 - `sequencer/c-app-sequencer/` — optional C-engine CLI host and external-archive binary.
 - `examples/wallet/c-wallet-engine/` — reference wallet engine exporting the C ABI, plus its genesis tool and conformance tests.
 - `examples/wallet/c-wallet-sequencer/` — binary composing the C-engine host with the reference wallet engine.
-- `examples/wallet/canonical-app/` — on-chain scheduler reference implementation.
+- `examples/wallet/canonical-app/` — the wallet's guest: two executables that run the scheduler over the toy wallet inside the machine. An example; each application implements its own scheduler, following `sequencer/docs/protocol/scheduler-semantics.md`.
 - `examples/wallet/canonical-test/` — e2e test harness for the canonical app.
 - `sequencer/sequencer-rust-client/` — Rust client library for the sequencer API.
 - `machine/guest/` — canonical-guest SDK: `trolley` (guest rollup API over `libcmt-sys`), `rollups-types` (rollups ABI encodings), and the guest images' root filesystem; provenance in its README.

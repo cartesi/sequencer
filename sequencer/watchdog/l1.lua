@@ -4,7 +4,12 @@
 --- The application's InputBox inputs, read from L1 and proven complete
 --- (sequencer/docs/watchdog/README.md#l1-completeness). Range splitting and log order
 --- match the Rust reader (sequencer/sequencer/src/l1/partition.rs), and
---- sequencer/tests/fixtures/l1_partition_vector.json pins both.
+--- sequencer/tests/fixtures/l1_partition_vector.json pins both. Sling's node
+--- splits ranges in a third place (logs_bisecting, sling/node/src/chain.rs),
+--- by the same rule: every failure narrows, and a single block that fails
+--- aborts. A change to that rule is likely wanted there too. The vector does
+--- not bind it: it also pins where a range is cut, which is each program's
+--- choice.
 
 local abi = require("watchdog.abi")
 local errors = require("watchdog.errors")
