@@ -9,7 +9,7 @@
 //! quartet (epoch, log2_stride, height, shift), computes them through a
 //! geometry engine that is generic over the state-transition function,
 //! and caches them in SQLite. The ruler semantics live in
-//! docs/computation-hash.md.
+//! sling/docs/computation-hash.md.
 //!
 //! Layering, innermost first:
 //! - [`stf::Stf`]: the machine operations the ruler needs. Production

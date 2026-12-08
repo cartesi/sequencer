@@ -21,7 +21,7 @@ use anyhow::Result;
 use rusqlite::Connection;
 use std::sync::Arc;
 
-// Tiny structures: (a, b, c) as in docs/computation-hash.md.
+// Tiny structures: (a, b, c) as in sling/docs/computation-hash.md.
 const S_DIAGRAM: Structure = Structure {
     log2_input_span: 1,
     log2_barch_span: 1,

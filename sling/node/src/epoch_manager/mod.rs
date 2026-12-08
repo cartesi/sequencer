@@ -158,7 +158,7 @@ impl EpochManager {
                         format!("its estimate at latest fails: {reason}")
                     }
                     // The newest send at the stuck nonce; a relay holds an
-                    // earlier one there (docs/runbooks/submit-relay.md).
+                    // earlier one there (sling/docs/runbooks/submit-relay.md).
                     verdict => format!(
                         "last verdict {verdict:?} for transaction {} at nonce {}",
                         report.tx_hash, report.nonce
@@ -311,7 +311,7 @@ impl EpochManager {
     /// be repaired. Staging and acceptance follow only the node's own win.
     ///
     /// The defense comes first and the claim yields
-    /// (docs/node-architecture.md, the epoch manager's batch). A wave's
+    /// (sling/docs/node-architecture.md, the epoch manager's batch). A wave's
     /// order is the order of its nonces, of the pool's admission and of
     /// the lane's own work, so the Hero's request depends on nothing
     /// behind it. What the claim can still cost is a wait: left pending by

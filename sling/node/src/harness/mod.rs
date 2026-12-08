@@ -1,7 +1,7 @@
 // (c) Cartesi and individual authors (see AUTHORS)
 // SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 
-//! A deterministic chain for the node's own workers (docs/test-harness.md).
+//! A deterministic chain for the node's own workers (sling/docs/test-harness.md).
 //! The test owns the only clock:
 //! nothing free-runs or sleeps, the protocol counts blocks, and blocks are
 //! mined only here. A round ticks the honest node's reader, runner and

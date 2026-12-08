@@ -362,8 +362,8 @@ impl BlockchainReader {
                         age.as_secs() / 60
                     ),
                     // Finality is a dependency the node cannot work around:
-                    // reported, never handled (dimensioning.md, one delay
-                    // ledger).
+                    // reported, never handled (cartesi/dave,
+                    // docs/dimensioning.md, one delay ledger).
                     Ok(_) => {
                         if let Ok(age) = chain.finalized_age().await
                             && age >= FINALITY_PAGE

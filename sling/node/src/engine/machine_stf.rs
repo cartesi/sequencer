@@ -157,7 +157,7 @@ impl MachineStf {
     /// yielded awaiting the first input, with a pristine uarch.
     pub fn load(template_path: &Path, hashing: Hashing) -> Result<Self> {
         // Startup checks the template's pristine uarch
-        // (storage::Template, docs/computation-hash.md); resume checks
+        // (storage::Template, sling/docs/computation-hash.md); resume checks
         // only that the uarch sits at cycle zero.
         let mut stf = Self::resume(template_path, hashing)?;
         ensure!(

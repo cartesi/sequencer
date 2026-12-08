@@ -126,7 +126,7 @@ impl TournamentGeometry {
         Self::from_pairs(&[(44, 48), (27, 17), (0, 27)])
     }
 
-    /// The two-level table [38, 0] / [54, 38] (docs/dimensioning.md).
+    /// The two-level table [38, 0] / [54, 38] (cartesi/dave, docs/dimensioning.md).
     pub fn two_level() -> Self {
         Self::from_pairs(&[(38, 54), (0, 38)])
     }

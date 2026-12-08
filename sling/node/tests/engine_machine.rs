@@ -88,7 +88,7 @@ fn check_fixture(name: &str, computed: serde_json::Value) {
          moves the leaves of stored commitments, an emulator re-pin as \
          much as a change to their construction, must also bump \
          COMMITMENT_SEMANTICS (src/storage/sql/schema.rs, \
-         docs/computation-hash.md)"
+         sling/docs/computation-hash.md)"
     );
 }
 

@@ -767,7 +767,7 @@ fn reserve(gas_limit: u64, max_fee_per_gas: u128, value: U256) -> U256 {
 /// 1.8 times the latest base fee, so on a public pool it is includable and
 /// is waited out. Behind a revert-protecting relay, one that can no longer
 /// succeed is never included: it holds its nonce until the relay admits
-/// another transaction there or drops it (docs/node-architecture.md).
+/// another transaction there or drops it (sling/docs/node-architecture.md).
 fn replacement_fees(quote: Eip1559Estimation) -> Eip1559Estimation {
     Eip1559Estimation {
         max_fee_per_gas: quote.max_fee_per_gas,
@@ -1539,7 +1539,7 @@ mod tests {
     /// a new call, which the pool admits and mines with it; the same new
     /// call in the head's place is refused
     /// (`stateless_wave_defers_to_the_pool`). The order of a wave is weighed
-    /// on these two (docs/node-architecture.md, the epoch manager's batch).
+    /// on these two (sling/docs/node-architecture.md, the epoch manager's batch).
     #[tokio::test]
     #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn a_new_call_is_admitted_behind_a_pending_head() -> Result<()> {

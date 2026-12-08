@@ -207,7 +207,8 @@ impl MachineRunner {
             );
         }
         // The runner's throughput, which bounds the inputs it can keep up
-        // with (dimensioning.md, the reference price) and sizes the disk.
+        // with (cartesi/dave, docs/dimensioning.md, the reference price) and
+        // sizes the disk.
         let elapsed = started.elapsed();
         log::info!(
             "published inputs {epoch}:{from}..{} in {:.1} s ({} ms per input); {backlog} more \
