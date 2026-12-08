@@ -284,3 +284,270 @@ evidence: the spec's links and
 The [2026-09-16 validation record](2026-09-16-track3-validation.md) supports
 those integration decisions within its stated scope. It is not proof of
 private-engine conformance or deployment capacity.
+
+## Sling node
+
+The node arrived from cartesi/dave in December 2026, and these entries came
+with it from that repository's to-do list, where each was agreed work. They are
+carried as written there, with paths and recipe names changed to this
+repository's, and were not rechecked against the code here. A document named
+in parentheses owns the entry's reasoning: the node's are under `sling/docs/`,
+and the ones marked cartesi/dave stayed there.
+
+### Before a release that is audited
+
+- Measure the node on validator-grade hardware and on Linux. Every figure so
+  far is from one macOS laptop on APFS, and a Linux clone writes back the
+  source's dirty pages first. Time one root response and one leaf build while
+  a runner batch of stress inputs runs (the two share cores with no priority),
+  and count one re-preparation of a leaf proof still pending at the next tick
+  in the fallback latency. On Linux XFS on a cloud volume, measure the
+  runner's whole time per input (15 to 18 ms accepted and 22.6 ms rejected on
+  macOS with v0.23, echo, against the 36 ms threshold; time it on local NVMe
+  and on the cloud volume at baseline provisioning), the clone's latency and
+  bytes written per input with a dirty source, the runner's sustained inputs
+  per second for accepted, rejected and alternating inputs (a fixture that
+  rejects by payload), and the disk per snapshot at the default gap. Rerun
+  `just sling measure-node-vs-emulator`, last run on emulator v0.22. The
+  default gap and the aggregate-throughput price follow from these. A lead to
+  verify there, the emulator team's figures on their host and echo image, not
+  ours: on XFS with v0.23 a load takes 2.2 ms, the first root hash 3.0 ms, the
+  root hash after the input 10.0 ms, and the input itself about 40 ms on a
+  fresh reflinked clone against about 10 ms once the clone is in memory. If
+  ours agree, a Linux input is over the 36 ms threshold. (cartesi/dave:
+  `docs/measurements/constants.md`, `docs/dimensioning.md`, which keep the
+  geometry's own confirmation.)
+- On the release candidate's staging, the first on two levels, stop and
+  restart the node mid leaf build: three-level releases never took the
+  span-by-span, resumable tall build, which only the spec and engine-machine
+  tests exercise. Record how long the restart takes from the process start to
+  the first action sent (startup, the refold of the tournament's logs,
+  re-preparation): the case for stopping as a crash rests on it staying well
+  under `G`, and it is unmeasured. Take a dispute there through the height-38
+  leaf seal (an even height, so commitment two seals), the step proof and
+  settlement, since nothing has run the canonical table node-against-chain.
+  Run it on Linux XFS with `reflink=1`, operated from the README by someone
+  who did not write the node, and run the harness once on the canonical devnet
+  bundle first (its tail adversary's stride must come from the pinned table).
+  Fill a small XFS volume once, during a runner batch and during a crossing,
+  and check that the node stops cleanly and settles the same root after space
+  returns. (`computation-hash.md`; cartesi/dave, `docs/dispute-game.md`)
+- Have someone who did not write them review the commitment and proof paths
+  (`engine/ruler.rs`, `engine/machine_stf.rs`, `engine/dispute.rs`,
+  `storage/rollups_machine.rs`, `storage/advance.rs`), with
+  `computation-hash.md` as the guide, preferably from the machine team: the
+  budget-seam leaf bug of September 2026 was shared by the Lua oracle, so the
+  oracles share blind spots. (`computation-hash.md`)
+
+### Before mainnet funds
+
+- Rehearse the backstop for an undetected node bug: on a throwaway Sepolia
+  application, hold the node out past join closure, let a fabricated claim
+  win, and have the guardian foreclose inside the claim staging period. Then
+  tell integrators that the staging period must exceed the guardian's reaction
+  time, to run two or more nodes on independent providers, to keep the sentry
+  set from being all one implementation, and to route the nodes' ERROR and
+  restart alerts to the guardian. The guardian and the staging period are the
+  consensus contract's (cartesi/rollups-contracts); the node held out and the
+  alerts are the node's. (`epoch-lifecycle.md`, `detection.md`)
+- Build the detector: the chain-only checks, one tick per scheduled run,
+  sharing no code, host or provider with the node. It computes no state. A
+  defect every node shares is seen by a second implementation run as a
+  validator or a sentry; an independent replay is a lead for where none runs.
+  Where it lives is not decided. (`detection.md`)
+
+### The node
+
+- At a sealed leaf the node claims a timeout only once one has occurred, and
+  otherwise sends the proof. It does not plan the claim instead of the proof
+  when the opponent's clock cannot outlive the proof. This is the one place
+  where the node does not follow the strategy that cartesi/dave's
+  honest-survival argument is conditional on (cartesi/dave,
+  `docs/dimensioning.md`, "Honest survival under the budgets"). The contracts'
+  composition contract for the honest node (cartesi/dave,
+  `docs/reviews/2026-10-13-prt-cyber-verification/HONEST-NODE-CONTRACT.md`) is
+  the brief for closing it, with the two planner leads recorded there.
+  (`node-architecture.md`)
+- Before a heavy application runs at a low snapshot gap in production: publish
+  a boundary once a batch's executed work reaches the contract's replay budget
+  as well as at the gap's count, whichever comes first, so a heavy application
+  keeps the default gap and a cheap-input flood keeps one snapshot per gap
+  inputs. Append-only and deterministic (the work is the machine's mcycle). A
+  count cap that thins old boundaries (about 2^14 per epoch) also bounds disk,
+  but adds a deletion path in a live epoch. (cartesi/dave,
+  `docs/dimensioning.md`, the per-input contract)
+- Measure and write down the node's supported workload envelope (inputs, live
+  tournaments, provider capacity, action latency), in the steady state and
+  under the dimensioned attack, the post-closure staggered-release regime
+  included. (`plans/provider-requirements.md`; cartesi/dave,
+  `docs/dimensioning.md`, `docs/prt-delay-bound.md`)
+- Find a relay with a short hold or same-nonce admission, so that the L1 cost
+  protection the node recommends draws nothing on C: qualify Flashbots Protect
+  (default and `/fast`, with `blockRange`) and MEV Blocker `/noreverts` on
+  mainnet with a small dedicated funded key, record the results and update the
+  node README's candidate list: no relay is measured yet.
+  (`runbooks/submit-relay.md`)
+- Have the node say when it is falling behind. The runner logs its rate and
+  its backlog with no verdict. With a sealed epoch whose root the node has not
+  joined, compare the time the backlog takes at that rate with the time left
+  before the root's closure, and log an error once the first exceeds the
+  second. (`detection.md`, `node-architecture.md`)
+- Coordinate reference-node validity: accepted-yield lengths, unknown
+  automatic notifications, declared outputs roots and pending accepted yields
+  at the cycle boundary. The consensus facts are cartesi/rollups-contracts'.
+  (`epoch-lifecycle.md`)
+- Coordinate reference-node capped epoch rollover: select inputs by sealed
+  index bounds, including inputs carried from earlier blocks. The consensus
+  facts are cartesi/rollups-contracts'. (`epoch-lifecycle.md`)
+- Track machine-emulator pull request 390 (a new pristine uarch hash and proof
+  format) as its own coordinated generation; cartesi/dave tracks it too.
+- Open: a `--version` flag; the startup line, which names the release tag,
+  stands in for it. (the node's README, operator notes)
+
+### The node's tests
+
+- The Lua client and the end-to-end scenarios the node had in cartesi/dave
+  were not brought here. They judged the node as a process, against a client
+  that shares no code with it, through whole disputes on a devnet. Whether a
+  test here takes their place, and what it is, was open when the node
+  arrived; `sling/docs/test-harness.md` (Known coverage gaps) lists what they
+  covered and nothing here does.
+- The first full-stack test: a withdrawal on the example application, settled
+  by the node and its voucher executed on chain. It needs the sequencer's
+  harness, a devnet state with a Dave consensus, and the voucher's output
+  proof, which is its largest new piece.
+- Reach the input cap in a node-against-chain run. The cap is a compile-time
+  constant on every side, so it takes a devnet and builds at a small one.
+  Sealing at the cap, the last input slot's opening and the last stride are
+  pinned below that. (`test-harness.md`)
+- Identify the reference CLI by package digest instead of its version string,
+  which cannot tell the release from its pre-releases or from an unreleased
+  upstream build. (`test-harness.md`)
+- Optional: a steered divergence point for the harness's tail adversary, to
+  dispute active spans in-process. (`test-harness.md`)
+- Two honest nodes on different keys defending one epoch against one
+  adversary, in the harness: no test has run two sling nodes at once.
+  (`test-harness.md`)
+
+## Code the sequencer and the sling node share
+
+The node arrived with its own copies of code the sequencer also has: both read
+InputBox logs from an L1 provider, split ranges, retry, redact endpoint URLs
+and submit transactions. This is the kept list of what to share, in the order
+to do it. It was made by reading both programs in one tree on 2026-12-05;
+sizes are estimates, and each entry is to be rechecked before it is acted on.
+The three copies of the range split (the sequencer's reader, its watchdog and
+the node) name each other in comments until then.
+
+### Small ports, no crate
+
+Each is a fix one program has and the other lacks.
+
+- Mempool answer wordings, each way: the sequencer gains the node's
+  replacement wordings (Erigon's among them), the node gains two of
+  Nethermind's. The sequencer's `is_pending_tx_conflict`
+  (`l1/submitter/poster.rs`) matches "known transaction" anywhere, which also
+  matches "unknown transaction type 0x7e"; the node anchors the match and
+  tests that case (`provider.rs`). Keep the anchored form.
+- The sequencer stops taking its private key as a command-line flag
+  (`commands/config.rs`). The node removed its own because any local user can
+  read a process's arguments.
+- The node takes the sequencer's rule for remote endpoints: https unless
+  loopback or explicitly allowed, and no redirects (`l1/provider.rs`). A lead
+  to verify: the node's URL redaction leaks the key when a server echoes only
+  the path or the query.
+- The sequencer's supervisor recipe (`sequencer/docs/running.md`) prevents a
+  restart on 30 and ABRT only, while its own exit table also treats 2 and 40
+  as "do not restart". The node's README has `2 30 40`.
+- The sequencer's test Anvil keeps block states on disk; the node's harness
+  starts Anvil with `--max-persisted-states 0`.
+
+### One shared crate for reading L1, in three steps
+
+The owner decided that the input reader becomes a crate both programs link,
+after the arrival. The crate sits at the top level under its package name.
+
+1. The client code that carries no policy: the retry rule, URL redaction,
+   error text, and the order of the client's layers (about 230 to 320 lines
+   out of the sequencer's `l1/provider.rs`; the node deletes about 115 of its
+   own). No parameters. Timeout, HTTP version, idle pool, redirects and the
+   https rule stay in each program: each is argued differently on each side.
+2. The ordered ranged log fetch, for any event type (60 to 150 lines). It
+   replaces the sequencer's `bisect` and `into_l1_order` and the node's
+   `logs_bisecting`. It refuses a log without a block position, and it cuts a
+   range as the sequencer does (an odd range's extra block to the left half,
+   and no query for an empty range), so the vector shared with the watchdog
+   checks it. It needs one test the copies do not have: that the sub-ranges
+   asked cover the range exactly under random failures.
+3. The input reader's window: the fetch plus the completeness check (index
+   contiguity, the count at the head, and the rule for a window's end), with
+   the dense index as a parameter so that it also serves the node's
+   `EpochSealed` (150 to 300 lines). The caller gives the window's end: the
+   sequencer the head, the node its chunk. Neither program changes behaviour.
+
+Not planned: one ingestion core that both reading loops are written around.
+Their storage, error models and work after the fetch differ. Revisit after
+step 3 has run in both programs.
+
+Open with it: what the node does on a log without a block position (fail the
+tick and page, or exit), and whether the node takes the sequencer's refusal of
+an InputBox below version 3.
+
+### On a named event
+
+- A test-support crate under a top-level `tests/`, made with the first
+  full-stack test and from what that test needs: the Anvil starter over a
+  dump, address reads, the key list, the binary lookup, a bounded wait, a
+  process wrapper. It must not depend on the wallet, `sequencer-core` or the
+  node.
+- A signer crate (key from the environment or a file, KMS behind a feature):
+  when a sequencer binary meant to be deployed exists.
+- The sequencer's funding check (the node warns before its key runs dry, the
+  sequencer does not) and the node's single retry with the tip raised: at the
+  first deployment. The second is a fee policy decision.
+
+### Stays apart
+
+The two transaction lanes with their replacement arithmetic, gas headroom and
+fee oracle (the node is under deadlines, the sequencer under cost and
+recovery); the HTTP client's settings, block tags, the chain id check and the
+submit endpoint; logging and error style; exit-code constants, data directory
+locks and transaction helpers; each harness's own subject. There is no merged
+operator page either: exit 40 means "do not restart" in both with opposite
+procedures (the sequencer rebuilds with `setup --recovery`; the node's README
+says never to wipe the only node's directory in place).
+
+## Build, dependencies and release
+
+Written on 2026-12-08, when the sling node arrived; each entry names what was
+read or run.
+
+- Publish the crates, after a review of versioning, release and distribution.
+  The facts it starts from: no crate of this repository is on crates.io; on
+  crates.io the name `sequencer` is another project's; a published crate
+  cannot depend on an unpublished one, so `sequencer` and `sequencer-core` go
+  together; today an application depends on a git tag and builds the library
+  with its own lock and profiles; the machine bindings are wanted by projects
+  outside this repository.
+- Bump the Rust toolchain (`rust-toolchain.toml`). A new compiler moves the
+  guest image by itself, so it goes in alone, with the image hashes before and
+  after.
+- Bump Foundry together with cartesi/rollups-contracts and cartesi/dave. The
+  pin here stays at the version those two build with, because the devnet state
+  the tests load is tied to its Anvil. The move that is wanted is to an Anvil
+  that does not answer a call pinned to the current head from the next block's
+  state; run the pinned-call experiment against the candidate first.
+- sha2 0.11 in the sequencer: it drops the `io::Write` implementation through
+  which a snapshot file is hashed (`egress/api/snapshot.rs`), so it is a source
+  change in that code. Take it when alloy moves to that line, which is when
+  the 0.10 copy leaves the graph.
+- Ground the watchdog on the node that is here. `docs/cartesi-machine.md`
+  (Rollup host semantics) and the watchdog's sources pin its rules to the
+  node's `MachineStf` as it was at cartesi/dave's tag v3.0.0-beta.1. The node
+  in `sling/` is a later revision of that code. Recheck each named function
+  against `sling/node/src/engine/machine_stf.rs`, then name the path in place
+  of the tag: from then on one pull request can change the node and the
+  watchdog together.
+- The sequencer's rules out of the root `AGENTS.md` into a
+  `sequencer/AGENTS.md`, beside `sling/AGENTS.md`, so that work on the node
+  does not load the sequencer's invariants.
