@@ -19,7 +19,7 @@ use anyhow::{Context, Result, ensure};
 use cartesi_rollups_contracts::{dave_consensus::DaveConsensus, i_tournament::ITournament};
 use cartesi_sling_e2e::{
     chain::{Chain, MAX_PAYLOAD, NODE, OPPONENT},
-    node::{Node, NodeConfig, node_binary, tail},
+    node::{Node, NodeConfig, loud, node_binary, tail},
     opponent::ConstantTree,
 };
 use std::time::{Duration, Instant};
@@ -338,13 +338,10 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
     eprintln!("SIGTERM at the end: {status} in {:?}", asked.elapsed());
     assert_eq!(status.code(), Some(0));
     let log = node.log();
-    let loud: Vec<_> = log
-        .lines()
-        .filter(|line| line.contains(" ERROR ") || line.contains(" WARN "))
-        .collect();
-    assert!(loud.is_empty(), "{}", loud.join("\n"));
+    let unexpected: Vec<_> = loud(&log).collect();
+    assert!(unexpected.is_empty(), "{}", unexpected.join("\n"));
     eprintln!(
-        "{} log lines, none WARN or ERROR; {} transactions mined; {:?} in all",
+        "{} log lines, none an operator must read; {} transactions mined; {:?} in all",
         log.lines().count(),
         chain.mined.len(),
         started.elapsed()

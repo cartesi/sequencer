@@ -14,6 +14,19 @@ use std::{
 /// before it takes the default action, so the test waits for it.
 pub const LISTENING: &str = "Listening for stop signals";
 
+/// The one WARN line the test lets through. It is about where the test put
+/// the node, not about the node: on Linux the node warns at every start
+/// that its data directory is not on XFS, and a temporary directory is not.
+const NOT_ON_XFS: &str = "production expects XFS";
+
+/// The log lines an operator would have to read: every WARN and ERROR line
+/// but the one above.
+pub fn loud(log: &str) -> impl Iterator<Item = &str> {
+    log.lines()
+        .filter(|line| line.contains(" ERROR ") || line.contains(" WARN "))
+        .filter(|line| !line.contains(NOT_ON_XFS))
+}
+
 /// How to start the node: what an operator sets.
 pub struct NodeConfig {
     pub binary: PathBuf,
@@ -126,9 +139,9 @@ impl Node {
         self.spawn()
     }
 
-    /// Fails on what an operator would see: the process gone, or a WARN or
-    /// ERROR line in its log. Called before every block, so a failure is
-    /// reported when it happens and in the node's own words.
+    /// Fails on what an operator would see: the process gone, or a line of
+    /// its log that [`loud`] keeps. Called before every block, so a failure
+    /// is reported when it happens and in the node's own words.
     pub fn check(&mut self) -> Result<()> {
         let text = self.log();
         if let Some(child) = self.child.as_mut()
@@ -137,11 +150,9 @@ impl Node {
             self.child = None;
             anyhow::bail!("the node exited by itself: {status}\n{}", tail(&text, 12));
         }
-        for line in text.lines() {
-            if line.contains(" ERROR ") || line.contains(" WARN ") {
-                let short: String = line.chars().take(600).collect();
-                anyhow::bail!("the node's log has a line an operator must read:\n{short}");
-            }
+        if let Some(line) = loud(&text).next() {
+            let short: String = line.chars().take(600).collect();
+            anyhow::bail!("the node's log has a line an operator must read:\n{short}");
         }
         Ok(())
     }
