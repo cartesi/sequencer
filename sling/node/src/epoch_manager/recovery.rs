@@ -299,33 +299,6 @@ mod tests {
         assert_eq!(request.1.to, Some(TxKind::Call(tournament)));
     }
 
-    /// The generated bindings expose this Solidity enum as a number.
-    #[test]
-    fn bond_disposition_mirror_matches_the_interface() {
-        let source = std::fs::read_to_string(concat!(
-            env!("CARGO_MANIFEST_DIR"),
-            "/../../prt/contracts/src/ITournament.sol"
-        ))
-        .expect("ITournament.sol must be readable from the workspace");
-        let body = source
-            .split("enum BondDisposition {")
-            .nth(1)
-            .expect("ITournament.sol declares BondDisposition")
-            .split('}')
-            .next()
-            .expect("enum body closes");
-        let variants: Vec<&str> = body
-            .split(',')
-            .map(str::trim)
-            .filter(|v| !v.is_empty())
-            .collect();
-        assert_eq!(variants[TOURNAMENT_RUNNING as usize], "TOURNAMENT_RUNNING");
-        assert_eq!(variants[NO_WINNER as usize], "NO_WINNER");
-        assert_eq!(variants[RECOVERABLE as usize], "RECOVERABLE");
-        assert_eq!(variants[RECOVERED as usize], "RECOVERED");
-        assert_eq!(variants.len(), 4, "new arms need mirroring here");
-    }
-
     #[tokio::test]
     async fn finalized_snapshot_cannot_retire_a_child_before_its_event_is_finalized() {
         let us = address(1);

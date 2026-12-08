@@ -121,42 +121,6 @@ impl fmt::Display for TournamentGeometry {
 
 #[cfg(test)]
 impl TournamentGeometry {
-    /// The table checked into ArbitrationConstants.sol, whichever it is.
-    /// Tests that need a particular geometry name it instead.
-    pub fn checked_in() -> Self {
-        let manifest_dir = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-        let arbitration = std::fs::read_to_string(
-            manifest_dir
-                .join("../../prt/contracts/src/arbitration-config/ArbitrationConstants.sol"),
-        )
-        .expect("read ArbitrationConstants.sol");
-        // Each function's array literal lists its levels, top first.
-        let array_after = |marker: &str| -> Vec<u64> {
-            let from = arbitration
-                .find(marker)
-                .expect("function in ArbitrationConstants.sol");
-            let open = from + arbitration[from..].find("= [").expect("array literal");
-            let close = open + arbitration[open..].find(']').expect("array literal end");
-            arbitration[open..close]
-                .split("uint64(")
-                .skip(1)
-                .map(|item| {
-                    item.split(')')
-                        .next()
-                        .unwrap()
-                        .trim()
-                        .parse()
-                        .expect("uint64 literal")
-                })
-                .collect()
-        };
-        let log2steps = array_after("function log2step");
-        let heights = array_after("function height");
-        assert_eq!(log2steps.len(), heights.len());
-        let pairs: Vec<_> = log2steps.into_iter().zip(heights).collect();
-        Self::from_pairs(&pairs)
-    }
-
     /// The three-level table [44, 27, 0] / [48, 17, 27].
     pub fn three_level() -> Self {
         Self::from_pairs(&[(44, 48), (27, 17), (0, 27)])

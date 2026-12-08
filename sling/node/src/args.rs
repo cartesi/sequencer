@@ -798,15 +798,12 @@ mod tests {
         )
         .await
         .unwrap();
-        // The devnet bundle serves the table of the geometry profile it was
-        // built with (DEVNET_GEOMETRY, the three-level test table by default).
-        let expected = match std::env::var("DEVNET_GEOMETRY").as_deref() {
-            Ok("canonical") => TournamentGeometry::checked_in(),
-            _ => TournamentGeometry::three_level(),
-        };
+        // The devnet state of the rollups-contracts release deploys PRT's
+        // three-level test table.
         assert_eq!(
-            geometry, expected,
-            "the devnet bundle serves another geometry than DEVNET_GEOMETRY selects"
+            geometry,
+            TournamentGeometry::three_level(),
+            "the devnet state serves another table than the three-level one"
         );
     }
 
