@@ -265,7 +265,7 @@ mod tests {
 
     fn required_image(program: &str) -> PathBuf {
         let path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-            .join("../../test/programs")
+            .join("../../machine/test-programs")
             .join(program)
             .join("machine-image");
         path.canonicalize().unwrap_or_else(|error| {

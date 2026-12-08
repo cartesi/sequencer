@@ -1,6 +1,10 @@
 // (c) Cartesi and individual authors (see AUTHORS)
 // SPDX-License-Identifier: Apache-2.0 (see LICENSE)
 
+// The layout of the `#[tokio::main]` future overflows rustc's default query
+// depth on this workspace's dependency lines.
+#![recursion_limit = "256"]
+
 use cartesi_sling_node::{args::NodeConfig, fatal, run};
 
 use env_logger::Env;

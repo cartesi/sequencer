@@ -24,7 +24,7 @@ impl MatchID {
     }
 }
 
-impl From<MatchID> for cartesi_prt_contracts::tournament::Match::Id {
+impl From<MatchID> for cartesi_rollups_contracts::i_tournament::Match::Id {
     fn from(match_id: MatchID) -> Self {
         Self {
             commitmentOne: match_id.commitment_one.into(),

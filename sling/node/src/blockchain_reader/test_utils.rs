@@ -11,44 +11,38 @@ use alloy::{
     signers::{Signer, local::PrivateKeySigner},
     transports::http::Http,
 };
-use cartesi_dave_contracts::i_dave_app_factory::IDaveAppFactory::{self, WithdrawalConfig};
 use cartesi_machine::{Machine, config::runtime::RuntimeConfig};
+use cartesi_rollups_contracts::i_dave_app_factory::IDaveAppFactory::{self, WithdrawalConfig};
 use cartesi_rollups_contracts::i_input_box::IInputBox;
 use std::{fs, path::PathBuf};
 
 type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
-const PROGRAM: &str = "../../test/programs/echo/";
-const ANVIL_STATE: &str = "../../cartesi-rollups/contracts/state.json";
-const DEPLOYMENTS: &str = "../../cartesi-rollups/contracts/deployments/31337";
+const PROGRAM: &str = "../../machine/test-programs/echo/";
+/// The devnet state of the rollups-contracts release, where `just setup`
+/// unpacks it for every test in the repository that needs a chain. The
+/// version equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked
+/// by scripts/verify-toolchain-pins.sh).
+const DEVNET: &str =
+    "../../sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1";
 
 pub fn program_path() -> PathBuf {
     PathBuf::from(PROGRAM).canonicalize().unwrap()
 }
 
-/// Resolve a devnet bundle artifact, checking the bundle-completeness
-/// marker first. The bundle is rebuilt in place by
-/// `just rollups-contracts::build-devnet`, which drops the fingerprint
-/// before touching artifacts and rewrites it last, so a missing marker
-/// means missing, torn, or mid-rebuild - name the fix instead of dying
-/// on a bare ENOENT (which is how a concurrent rebuild once presented).
-fn devnet_bundle(relative: &str) -> PathBuf {
-    const FIX: &str = "devnet bundle missing, torn, or mid-rebuild; \
-         run: just rollups-contracts::build-devnet \
-         (just doctor diagnoses the whole checkout)";
-    let marker = "../../cartesi-rollups/contracts/state.fingerprint";
-    assert!(PathBuf::from(marker).exists(), "{FIX}");
-    PathBuf::from(relative)
-        .canonicalize()
-        .unwrap_or_else(|error| panic!("{relative}: {error}; {FIX}"))
+/// A file or directory of the devnet state.
+fn devnet(relative: &str) -> PathBuf {
+    let path = PathBuf::from(DEVNET).join(relative);
+    path.canonicalize()
+        .unwrap_or_else(|error| panic!("{}: {error}; run `just setup` first", path.display()))
 }
 
 pub fn anvil_state_path() -> PathBuf {
-    devnet_bundle(ANVIL_STATE)
+    devnet("state.json")
 }
 
 pub fn deployments_path() -> PathBuf {
-    devnet_bundle(DEPLOYMENTS)
+    devnet("deployments/31337")
 }
 
 pub fn deployment_address(contract_id: &str) -> Address {

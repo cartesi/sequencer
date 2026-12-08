@@ -10,7 +10,7 @@ use std::collections::HashMap;
 
 use alloy::primitives::{Address, U256};
 use anyhow::{Context, Result as AnyResult};
-use cartesi_prt_contracts::tournament::{
+use cartesi_rollups_contracts::i_tournament::{
     self,
     ITournament::{
         BisectingMatchView as AbiBisectingMatchView,
@@ -115,7 +115,7 @@ pub async fn read_descriptor(
     address: Address,
     head: ChainHead,
 ) -> AnyResult<TournamentDescriptor> {
-    let wire = tournament::Tournament::new(address, chain.provider())
+    let wire = i_tournament::ITournament::new(address, chain.provider())
         .tournamentDescriptor()
         .block(head.block_id())
         .call()
@@ -129,7 +129,7 @@ pub async fn read_descriptor(
 /// less. A pure function of the tournament's immutable arguments, so read at
 /// latest: a head pinned before a long build may be pruned by then.
 pub async fn read_bond(chain: &Chain, tournament: Address) -> AnyResult<U256> {
-    tournament::Tournament::new(tournament, chain.provider())
+    i_tournament::ITournament::new(tournament, chain.provider())
         .bondValue()
         .call()
         .await
@@ -156,7 +156,8 @@ pub async fn read_standings(
     let at = head.block_id();
 
     let decoded = stream::iter(requests.into_iter().map(|request| {
-        let contract = tournament::Tournament::new(request.descriptor.address(), chain.provider());
+        let contract =
+            i_tournament::ITournament::new(request.descriptor.address(), chain.provider());
         async move {
             let wire = contract
                 .tournamentStanding()
@@ -215,7 +216,7 @@ pub async fn read_match(
     let id = match_.id();
     let match_id_hash = match_.id_hash();
     let at = head.block_id();
-    let contract = tournament::Tournament::new(descriptor.address(), chain.provider());
+    let contract = i_tournament::ITournament::new(descriptor.address(), chain.provider());
 
     let (state, disposition) = match match_.status() {
         MatchStatus::Resolved { .. } => {

@@ -37,6 +37,8 @@ require() { grep -qF -- "$2" "${root}/$1" || fail "$1 does not contain: $2"; }
 require Cargo.toml "cartesi-rollups-contracts = \"=${ROLLUPS_CONTRACTS_VERSION}\""
 require sequencer/tests/harness/src/paths.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
+require sling/node/src/blockchain_reader/test_utils.rs \
+  "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
 
 # The image is named by digest, and the binary it holds by content.
 [[ "${BUSYBOX_IMAGE}" =~ @sha256:[0-9a-f]{64}$ ]] \

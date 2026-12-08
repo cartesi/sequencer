@@ -13,7 +13,7 @@ use std::collections::HashMap;
 
 use alloy::{primitives::Address, rpc::types::Log, sol_types::SolEvent};
 use anyhow::{Context, Result, anyhow, bail, ensure};
-use cartesi_prt_contracts::tournament as bindings;
+use cartesi_rollups_contracts::i_tournament as bindings;
 
 use crate::{
     chain::{Chain, ChainHead},
@@ -263,23 +263,23 @@ fn decode_log(log: &Log) -> Result<Option<EventKind>> {
         .copied()
         .ok_or_else(|| anyhow!("tournament {tournament} emitted a log without a topic"))?;
     if [
-        bindings::Tournament::StandingChanged::SIGNATURE_HASH,
-        bindings::Tournament::PartialBondRefund::SIGNATURE_HASH,
-        bindings::Tournament::BondRecovered::SIGNATURE_HASH,
+        bindings::ITournament::StandingChanged::SIGNATURE_HASH,
+        bindings::ITournament::PartialBondRefund::SIGNATURE_HASH,
+        bindings::ITournament::BondRecovered::SIGNATURE_HASH,
     ]
     .contains(&topic)
     {
         return Ok(None);
     }
 
-    let kind = if topic == bindings::Tournament::CommitmentJoined::SIGNATURE_HASH {
-        let event = bindings::Tournament::CommitmentJoined::decode_log(&log.inner)
+    let kind = if topic == bindings::ITournament::CommitmentJoined::SIGNATURE_HASH {
+        let event = bindings::ITournament::CommitmentJoined::decode_log(&log.inner)
             .context("malformed CommitmentJoined event")?;
         EventKind::CommitmentJoined {
             root: event.commitment.into(),
         }
-    } else if topic == bindings::Tournament::MatchCreated::SIGNATURE_HASH {
-        let event = bindings::Tournament::MatchCreated::decode_log(&log.inner)
+    } else if topic == bindings::ITournament::MatchCreated::SIGNATURE_HASH {
+        let event = bindings::ITournament::MatchCreated::decode_log(&log.inner)
             .context("malformed MatchCreated event")?;
         EventKind::MatchCreated {
             id: MatchID {
@@ -288,25 +288,25 @@ fn decode_log(log: &Log) -> Result<Option<EventKind>> {
             },
             eliminable_at: event.eliminableAt,
         }
-    } else if topic == bindings::Tournament::MatchAdvanced::SIGNATURE_HASH {
-        let event = bindings::Tournament::MatchAdvanced::decode_log(&log.inner)
+    } else if topic == bindings::ITournament::MatchAdvanced::SIGNATURE_HASH {
+        let event = bindings::ITournament::MatchAdvanced::decode_log(&log.inner)
             .context("malformed MatchAdvanced event")?;
         EventKind::MatchAdvanced {
             match_id_hash: event.matchIdHash.into(),
             eliminable_at: event.eliminableAt,
         }
-    } else if topic == bindings::Tournament::LeafMatchSealed::SIGNATURE_HASH {
-        let event = bindings::Tournament::LeafMatchSealed::decode_log(&log.inner)
+    } else if topic == bindings::ITournament::LeafMatchSealed::SIGNATURE_HASH {
+        let event = bindings::ITournament::LeafMatchSealed::decode_log(&log.inner)
             .context("malformed LeafMatchSealed event")?;
         EventKind::LeafMatchSealed {
             match_id_hash: event.matchIdHash.into(),
             eliminable_at: event.eliminableAt,
         }
-    } else if topic == bindings::Tournament::NewInnerTournament::SIGNATURE_HASH {
+    } else if topic == bindings::ITournament::NewInnerTournament::SIGNATURE_HASH {
         // The factory projects the event's descriptor from the clone
         // arguments, so it is the child's own `tournamentDescriptor()`
         // without a call into the child.
-        let event = bindings::Tournament::NewInnerTournament::decode_log(&log.inner)
+        let event = bindings::ITournament::NewInnerTournament::decode_log(&log.inner)
             .context("malformed NewInnerTournament event")?
             .data;
         let child = event.childTournament;
@@ -315,8 +315,8 @@ fn decode_log(log: &Log) -> Result<Option<EventKind>> {
             child: observer::decode_descriptor(child, event.descriptor)
                 .with_context(|| format!("decode descriptor for tournament {child}"))?,
         }
-    } else if topic == bindings::Tournament::MatchDeleted::SIGNATURE_HASH {
-        let event = bindings::Tournament::MatchDeleted::decode_log(&log.inner)
+    } else if topic == bindings::ITournament::MatchDeleted::SIGNATURE_HASH {
+        let event = bindings::ITournament::MatchDeleted::decode_log(&log.inner)
             .context("malformed MatchDeleted event")?;
         let id = MatchID {
             commitment_one: event.one.into(),
@@ -442,7 +442,7 @@ mod tests {
             emitter,
             at,
             index,
-            bindings::Tournament::CommitmentJoined {
+            bindings::ITournament::CommitmentJoined {
                 commitment: root.into(),
                 finalStateHash: digest(root.data()[0].wrapping_add(100)).into(),
                 submitter: address(root.data()[0]),
@@ -461,7 +461,7 @@ mod tests {
             emitter,
             at,
             index,
-            bindings::Tournament::MatchCreated {
+            bindings::ITournament::MatchCreated {
                 matchIdHash: id.hash().into(),
                 one: id.commitment_one.into(),
                 two: id.commitment_two.into(),
@@ -483,7 +483,7 @@ mod tests {
             emitter,
             at,
             index,
-            bindings::Tournament::MatchAdvanced {
+            bindings::ITournament::MatchAdvanced {
                 matchIdHash: id.hash().into(),
                 one: id.commitment_one.into(),
                 two: id.commitment_two.into(),
@@ -508,7 +508,7 @@ mod tests {
             emitter,
             at,
             index,
-            bindings::Tournament::NewInnerTournament {
+            bindings::ITournament::NewInnerTournament {
                 matchIdHash: id.hash().into(),
                 childTournament: child,
                 one: id.commitment_one.into(),
@@ -533,7 +533,7 @@ mod tests {
             emitter,
             at,
             index,
-            bindings::Tournament::MatchDeleted {
+            bindings::ITournament::MatchDeleted {
                 matchIdHash: id.hash().into(),
                 one: id.commitment_one.into(),
                 two: id.commitment_two.into(),
@@ -696,7 +696,7 @@ mod tests {
             root,
             at,
             3,
-            bindings::Tournament::PartialBondRefund {
+            bindings::ITournament::PartialBondRefund {
                 recipient: address(2),
                 value: U256::from(3),
                 success: true,
@@ -708,7 +708,7 @@ mod tests {
             root,
             at,
             4,
-            bindings::Tournament::StandingChanged {
+            bindings::ITournament::StandingChanged {
                 matchCount: U256::ZERO,
                 dangling: digest(10).into(),
                 parentCommitment: B256::ZERO,
@@ -738,7 +738,7 @@ mod tests {
 
         // The descriptor is decoded as strictly as a view's.
         let mut invalid = new_inner_log(root, at, 1, id, child);
-        let mut event = bindings::Tournament::NewInnerTournament::decode_log(&invalid.inner)
+        let mut event = bindings::ITournament::NewInnerTournament::decode_log(&invalid.inner)
             .unwrap()
             .data;
         event.descriptor.kind = 7;
@@ -1080,7 +1080,7 @@ mod tests {
         let mut reader = StateReader::new(chain, 40);
 
         asserter.push_success(&Some(block(finalized, B256::repeat_byte(0x40))));
-        push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+        push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
             &asserter,
             &descriptor_response(0, TournamentKind::Leaf),
         );
@@ -1127,7 +1127,7 @@ mod tests {
         let mut reader = StateReader::new(chain, 40);
 
         asserter.push_success(&Some(block(finalized, B256::repeat_byte(0x40))));
-        push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+        push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
             &asserter,
             &descriptor_response(0, TournamentKind::Leaf),
         );
@@ -1186,7 +1186,7 @@ mod tests {
         let (chain, asserter, warm_requests) = recording_chain();
         let mut warm = StateReader::new(chain, 40);
         asserter.push_success(&Some(block(first_finalized, B256::repeat_byte(0x40))));
-        push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+        push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
             &asserter,
             &descriptor_response(0, TournamentKind::NonLeaf),
         );
@@ -1213,7 +1213,7 @@ mod tests {
         let (chain, asserter, cold_requests) = recording_chain();
         let mut cold = StateReader::new(chain, 40);
         asserter.push_success(&Some(block(second_finalized, discovered.hash)));
-        push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+        push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
             &asserter,
             &descriptor_response(0, TournamentKind::NonLeaf),
         );
@@ -1273,7 +1273,7 @@ mod tests {
 
         // The provider omits the match's creation from the first fold.
         asserter.push_success(&Some(block(first_finalized, B256::repeat_byte(0x40))));
-        push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+        push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
             &asserter,
             &descriptor_response(0, TournamentKind::Leaf),
         );
@@ -1298,7 +1298,7 @@ mod tests {
 
         // The next tick refolds from the root's creation block.
         asserter.push_success(&Some(block(second_finalized, B256::repeat_byte(0x42))));
-        push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+        push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
             &asserter,
             &descriptor_response(0, TournamentKind::Leaf),
         );
@@ -1340,7 +1340,7 @@ mod tests {
         let mut reader = StateReader::new(chain.clone(), 40);
         let fold = |logs: &[Log]| {
             rpc.push_success(&Some(block(finalized, B256::repeat_byte(0x40))));
-            push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+            push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
                 &rpc,
                 &descriptor_response(0, TournamentKind::Leaf),
             );
@@ -1404,7 +1404,7 @@ mod tests {
         let mut reader = StateReader::new(chain.clone(), 40);
         let cold_fold = || {
             asserter.push_success(&Some(block(finalized, B256::repeat_byte(0x40))));
-            push_call_response::<bindings::Tournament::tournamentDescriptorCall>(
+            push_call_response::<bindings::ITournament::tournamentDescriptorCall>(
                 &asserter,
                 &descriptor_response(0, TournamentKind::Leaf),
             );
@@ -1417,9 +1417,9 @@ mod tests {
         // The Hero's own read of its engaged match, wrapped as context
         // assembly wraps it: first a failed call, then the contradiction.
         asserter.push_failure_msg("call timed out");
-        push_call_response::<bindings::Tournament::classifyMatchTimeoutCall>(
+        push_call_response::<bindings::ITournament::classifyMatchTimeoutCall>(
             &asserter,
-            &bindings::Tournament::classifyMatchTimeoutReturn {
+            &bindings::ITournament::classifyMatchTimeoutReturn {
                 actualPhase: 3,
                 outcome: 0,
                 deferredCharge: 0,

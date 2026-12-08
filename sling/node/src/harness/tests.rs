@@ -13,11 +13,11 @@ use alloy::{
     rpc::types::TransactionRequest,
     sol_types::SolCall,
 };
-use cartesi_dave_contracts::dave_consensus::DaveConsensus::{
+use cartesi_machine::constants::cmio::tohost::manual::RX_ACCEPTED;
+use cartesi_rollups_contracts::dave_consensus::DaveConsensus::{
     acceptStagedTournamentResultCall, stageTournamentResultCall, submitSentryClaimCall,
 };
-use cartesi_machine::constants::cmio::tohost::manual::RX_ACCEPTED;
-use cartesi_prt_contracts::tournament::Tournament::{
+use cartesi_rollups_contracts::i_tournament::ITournament::{
     MatchCreated, advanceMatchCall, eliminateInnerTournamentCall, eliminateMatchByTimeoutCall,
     joinTournamentCall, sealInnerMatchAndCreateInnerTournamentCall, tryRecoveringBondCall,
     winInnerTournamentCall, winLeafMatchCall, winMatchByTimeoutCall,

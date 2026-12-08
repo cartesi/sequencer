@@ -35,7 +35,7 @@ use crate::chain::{Chain, ChainHead};
 use crate::provider::LaneRequest;
 use crate::storage::Epoch;
 use crate::tournament::observer::POINT_READ_CONCURRENCY;
-use cartesi_prt_contracts::tournament;
+use cartesi_rollups_contracts::i_tournament;
 
 /// ITournament.BondDisposition, by declaration order.
 const TOURNAMENT_RUNNING: u8 = 0;
@@ -80,7 +80,7 @@ impl RecoveryTree {
         let mut parents = self.tournaments.clone();
         while !parents.is_empty() {
             let events = chain
-                .decoded_logs_from_any::<tournament::Tournament::NewInnerTournament>(
+                .decoded_logs_from_any::<i_tournament::ITournament::NewInnerTournament>(
                     &parents,
                     self.next_block,
                     to,
@@ -127,7 +127,7 @@ pub async fn plan_recovery(
 
     let tournaments = tree.tournaments.clone();
     let recoveries = stream::iter(tournaments.into_iter().map(|address| async move {
-        let recovery = tournament::Tournament::new(address, chain.provider())
+        let recovery = i_tournament::ITournament::new(address, chain.provider())
             .bondRecovery()
             .block(finalized.block_id())
             .call()
@@ -178,7 +178,7 @@ pub async fn plan_recovery(
 
     let latest = chain.latest_head().await?;
     for tournament in candidates {
-        let contract = tournament::Tournament::new(tournament, chain.provider());
+        let contract = i_tournament::ITournament::new(tournament, chain.provider());
         let recovery = contract
             .bondRecovery()
             .block(latest.block_id())
@@ -249,9 +249,9 @@ mod tests {
     }
 
     fn push_bond(asserter: &Asserter, disposition: u8, claimer: Address) {
-        push_call_response::<tournament::Tournament::bondRecoveryCall>(
+        push_call_response::<i_tournament::ITournament::bondRecoveryCall>(
             asserter,
-            &tournament::Tournament::bondRecoveryReturn {
+            &i_tournament::ITournament::bondRecoveryReturn {
                 disposition,
                 claimer,
                 payment: U256::ZERO,
@@ -260,14 +260,14 @@ mod tests {
     }
 
     fn child_log(parent: Address, child: Address, at: ChainHead) -> Log {
-        let event = tournament::Tournament::NewInnerTournament {
+        let event = i_tournament::ITournament::NewInnerTournament {
             matchIdHash: B256::repeat_byte(0x44),
             childTournament: child,
             one: B256::repeat_byte(0x45),
             two: B256::repeat_byte(0x46),
             contestedFinalStateOne: B256::repeat_byte(0x47),
             contestedFinalStateTwo: B256::repeat_byte(0x48),
-            descriptor: tournament::ITournament::TournamentDescriptor {
+            descriptor: i_tournament::ITournament::TournamentDescriptor {
                 initialHash: B256::repeat_byte(0x49),
                 baseCycle: U256::ZERO,
                 log2Stride: 0,

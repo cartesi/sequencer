@@ -12,7 +12,7 @@ use log::trace;
 use crate::merkle::{Digest, MerkleProof};
 use crate::provider::LaneRequest;
 use crate::tournament::MatchID;
-use cartesi_prt_contracts::tournament;
+use cartesi_rollups_contracts::i_tournament;
 
 fn siblings(proof: &MerkleProof) -> Vec<B256> {
     proof
@@ -30,7 +30,7 @@ pub fn join_tournament(
     right_child: Digest,
     bond_value: U256,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     trace!(
         "join tournament {:?} with final_state {} at position {}, left {}, right {}, proof_len {}",
         tournament,
@@ -61,7 +61,7 @@ pub fn advance_match(
     new_left_node: Digest,
     new_right_node: Digest,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .advanceMatch(
             match_id.into(),
@@ -82,7 +82,7 @@ pub fn seal_inner_match(
     right_leaf: Digest,
     initial_hash_proof: &MerkleProof,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .sealInnerMatchAndCreateInnerTournament(
             match_id.into(),
@@ -105,7 +105,7 @@ pub fn win_inner_match(
     left_node: Digest,
     right_node: Digest,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .winInnerTournament(child_tournament, left_node.into(), right_node.into())
         .into_transaction_request();
@@ -119,7 +119,7 @@ pub fn win_timeout_match(
     left_node: Digest,
     right_node: Digest,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .winMatchByTimeout(match_id.into(), left_node.into(), right_node.into())
         .into_transaction_request();
@@ -134,7 +134,7 @@ pub fn seal_leaf_match(
     right_leaf: Digest,
     initial_hash_proof: &MerkleProof,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .sealLeafMatch(
             match_id.into(),
@@ -157,7 +157,7 @@ pub fn win_leaf_match(
     right_node: Digest,
     proofs: Vec<u8>,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .winLeafMatch(
             match_id.into(),
@@ -174,7 +174,7 @@ pub fn eliminate_match(
     tournament: Address,
     match_id: MatchID,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .eliminateMatchByTimeout(match_id.into())
         .into_transaction_request();
@@ -186,7 +186,7 @@ pub fn eliminate_inner_tournament(
     tournament: Address,
     inner_tournament: Address,
 ) -> LaneRequest {
-    let tournament = tournament::Tournament::new(tournament, provider);
+    let tournament = i_tournament::ITournament::new(tournament, provider);
     let request = tournament
         .eliminateInnerTournament(inner_tournament)
         .into_transaction_request();

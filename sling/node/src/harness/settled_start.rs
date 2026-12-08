@@ -11,7 +11,7 @@ use crate::{
     merkle::Digest,
 };
 use alloy::{primitives::FixedBytes, sol_types::SolCall};
-use cartesi_prt_contracts::tournament::Tournament::joinTournamentCall;
+use cartesi_rollups_contracts::i_tournament::ITournament::joinTournamentCall;
 use clap::Parser;
 use std::path::Path;
 

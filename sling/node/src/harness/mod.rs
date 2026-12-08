@@ -29,9 +29,9 @@ use alloy::{
     signers::{Signer, local::PrivateKeySigner},
 };
 use anyhow::{Context, Result, ensure};
-use cartesi_dave_contracts::dave_consensus::DaveConsensus;
-use cartesi_prt_contracts::tournament::Tournament;
+use cartesi_rollups_contracts::dave_consensus::DaveConsensus;
 use cartesi_rollups_contracts::i_input_box::IInputBox;
+use cartesi_rollups_contracts::i_tournament::ITournament;
 use std::{path::PathBuf, time::Duration};
 use tempfile::TempDir;
 
@@ -220,7 +220,7 @@ impl World {
     /// whether it reverted. Runs that do not finish print it.
     pub fn trace(&self) -> String {
         use alloy::sol_types::SolCall;
-        use cartesi_prt_contracts::tournament::Tournament as T;
+        use cartesi_rollups_contracts::i_tournament::ITournament as T;
         let verbs = [
             (T::joinTournamentCall::SELECTOR, "join"),
             (T::advanceMatchCall::SELECTOR, "advance"),
@@ -273,14 +273,14 @@ impl World {
             .collect()
     }
 
-    fn tournament(&self, address: Address) -> Tournament::TournamentInstance<DynProvider> {
-        Tournament::new(address, self.provider.clone())
+    fn tournament(&self, address: Address) -> ITournament::ITournamentInstance<DynProvider> {
+        ITournament::new(address, self.provider.clone())
     }
 
     pub async fn matches_created(
         &self,
         tournament: Address,
-    ) -> Result<Vec<Tournament::MatchCreated>> {
+    ) -> Result<Vec<ITournament::MatchCreated>> {
         let instance = self.tournament(tournament);
         let filter = instance.MatchCreated_filter().from_block(0);
         Ok(filter
@@ -294,7 +294,7 @@ impl World {
     pub async fn matches_deleted(
         &self,
         tournament: Address,
-    ) -> Result<Vec<Tournament::MatchDeleted>> {
+    ) -> Result<Vec<ITournament::MatchDeleted>> {
         let instance = self.tournament(tournament);
         let filter = instance.MatchDeleted_filter().from_block(0);
         Ok(filter
@@ -309,7 +309,7 @@ impl World {
     pub async fn commitments_joined(
         &self,
         tournament: Address,
-    ) -> Result<Vec<(Tournament::CommitmentJoined, u64)>> {
+    ) -> Result<Vec<(ITournament::CommitmentJoined, u64)>> {
         let instance = self.tournament(tournament);
         let filter = instance.CommitmentJoined_filter().from_block(0);
         Ok(filter
@@ -324,7 +324,7 @@ impl World {
     pub async fn bonds_recovered(
         &self,
         tournament: Address,
-    ) -> Result<Vec<(Tournament::BondRecovered, u64)>> {
+    ) -> Result<Vec<(ITournament::BondRecovered, u64)>> {
         let instance = self.tournament(tournament);
         let filter = instance.BondRecovered_filter().from_block(0);
         Ok(filter
@@ -349,7 +349,7 @@ impl World {
         &self,
         tournament: Address,
         commitment: FixedBytes<32>,
-    ) -> Result<cartesi_prt_contracts::tournament::ITournament::CommitmentStandingView> {
+    ) -> Result<cartesi_rollups_contracts::i_tournament::ITournament::CommitmentStandingView> {
         Ok(self
             .tournament(tournament)
             .commitmentStanding(commitment)
@@ -362,10 +362,10 @@ impl World {
     pub async fn timeout_outcome_at(
         &self,
         tournament: Address,
-        created: &Tournament::MatchCreated,
+        created: &ITournament::MatchCreated,
         block: u64,
     ) -> Result<u8> {
-        let id = cartesi_prt_contracts::tournament::Match::Id {
+        let id = cartesi_rollups_contracts::i_tournament::Match::Id {
             commitmentOne: created.one,
             commitmentTwo: created.two,
         };
@@ -385,7 +385,7 @@ impl World {
     pub async fn inner_tournaments(
         &self,
         tournament: Address,
-    ) -> Result<Vec<Tournament::NewInnerTournament>> {
+    ) -> Result<Vec<ITournament::NewInnerTournament>> {
         let instance = self.tournament(tournament);
         let filter = instance.NewInnerTournament_filter().from_block(0);
         Ok(filter
@@ -469,7 +469,7 @@ impl World {
     /// takes no more joins and, with a lone claimer, can be decided.
     pub async fn root_closes_at(&self) -> Result<u64> {
         let sealed = self.consensus().getCurrentSealedEpoch().call().await?;
-        let descriptor = Tournament::new(sealed.tournament, self.provider.clone())
+        let descriptor = ITournament::new(sealed.tournament, self.provider.clone())
             .tournamentDescriptor()
             .call()
             .await?;

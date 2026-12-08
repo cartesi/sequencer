@@ -6,6 +6,7 @@
 // stays crate-private so rustc reports its dead code.
 pub mod args;
 pub mod blockchain_reader;
+mod cartesi_state_transition;
 pub mod chain;
 mod epoch_manager;
 mod escalation;

@@ -16,7 +16,7 @@ use log::{Level, debug, info, trace};
 use std::{fmt, iter::Peekable, time::Duration};
 
 use crate::storage::{Epoch, Input, InputId, Storage};
-use cartesi_dave_contracts::dave_consensus::DaveConsensus::{self, EpochSealed};
+use cartesi_rollups_contracts::dave_consensus::DaveConsensus::{self, EpochSealed};
 use cartesi_rollups_contracts::{
     i_application::IApplication,
     i_input_box::IInputBox::{self, InputAdded},
@@ -1511,7 +1511,7 @@ mod blockchain_reader_tests {
             &MachineConfig::new_with_ram(RAMConfig {
                 length: 134217728,
                 backing_store: cartesi_machine::config::machine::BackingStoreConfig {
-                    data_filename: "../../test/programs/linux.bin".into(),
+                    data_filename: "../../machine/test-programs/linux.bin".into(),
                     ..Default::default()
                 },
             }),

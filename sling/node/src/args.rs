@@ -14,15 +14,14 @@ use alloy::{
 };
 use alloy_chains::NamedChain;
 use anyhow::{Context, Result, ensure};
-use cartesi_dave_contracts::dave_consensus::DaveConsensus;
 use cartesi_machine::Machine;
-use cartesi_prt_contracts::{
-    cartesi_state_transition::CartesiStateTransition,
-    multi_level_tournament_factory::MultiLevelTournamentFactory,
+use cartesi_rollups_contracts::{
+    dave_consensus::DaveConsensus, i_multi_level_tournament_factory::IMultiLevelTournamentFactory,
 };
 use clap::{ArgGroup, Parser, Subcommand};
 use std::{fmt, path::PathBuf, sync::Arc, time::Duration};
 
+use crate::cartesi_state_transition::CartesiStateTransition;
 use crate::provider::{SignerSource, TransactionLane, create_rpc_provider, rpc_provider};
 
 pub(crate) const ANVIL_CHAIN_ID: u64 = 31337;
@@ -94,7 +93,7 @@ pub(crate) async fn discover_deployed_tournament(
     tournament_factory: Address,
     provider: &impl Provider,
 ) -> Result<TournamentGeometry> {
-    let factory = MultiLevelTournamentFactory::new(tournament_factory, provider);
+    let factory = IMultiLevelTournamentFactory::new(tournament_factory, provider);
     let level_count = factory
         .tournamentLevelCount()
         .call()

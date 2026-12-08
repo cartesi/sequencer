@@ -20,10 +20,10 @@ staging=
 usage() {
     cat >&2 <<'EOF'
 usage:
-  script/computation-hash-corpus.sh download
-  script/computation-hash-corpus.sh test-cli
-  script/computation-hash-corpus.sh test-dave
-  script/computation-hash-corpus.sh test
+  sling/computation-hash-corpus.sh download
+  sling/computation-hash-corpus.sh test-cli
+  sling/computation-hash-corpus.sh test-dave
+  sling/computation-hash-corpus.sh test
 EOF
     exit 2
 }
@@ -68,7 +68,7 @@ download_corpus() {
         echo "computation-hash corpus is ready: $corpus"
         return
     fi
-    script/fetch.sh "$release_url" "$archive_sha256" "$archive"
+    machine/test-programs/script/fetch.sh "$release_url" "$archive_sha256" "$archive"
 
     staging=$(mktemp -d "${release_cache}/.corpus.XXXXXX")
     tar --no-same-owner --no-same-permissions \
@@ -91,7 +91,7 @@ require_corpus() {
 
     if ! verify_corpus; then
         echo "error: the verified computation-hash corpus is not available" >&2
-        echo "fix: script/computation-hash-corpus.sh download" >&2
+        echo "fix: sling/computation-hash-corpus.sh download" >&2
         exit 1
     fi
 }

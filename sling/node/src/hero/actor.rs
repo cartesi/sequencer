@@ -428,7 +428,7 @@ mod tests {
         primitives::{TxKind, U256},
         sol_types::SolCall,
     };
-    use cartesi_prt_contracts::tournament::Tournament;
+    use cartesi_rollups_contracts::i_tournament::ITournament;
 
     use super::*;
     use crate::{chain::recording::recording_provider, merkle::MerkleProof, tournament::MatchID};
@@ -453,7 +453,7 @@ mod tests {
         let (provider, asserter, requests) = recording_provider();
         let chain = Chain::new(provider);
         asserter.push_success(&alloy::primitives::Bytes::from(
-            Tournament::bondValueCall::abi_encode_returns(&U256::from(7)),
+            ITournament::bondValueCall::abi_encode_returns(&U256::from(7)),
         ));
         let tournament = address(1);
         let child = address(2);
@@ -468,7 +468,7 @@ mod tests {
                     right_child: digest(5),
                 },
                 "joinTournament",
-                Tournament::joinTournamentCall::SELECTOR,
+                ITournament::joinTournamentCall::SELECTOR,
             ),
             (
                 PreparedArenaAction::ClaimTimeout {
@@ -478,7 +478,7 @@ mod tests {
                     right_node: digest(5),
                 },
                 "winMatchByTimeout",
-                Tournament::winMatchByTimeoutCall::SELECTOR,
+                ITournament::winMatchByTimeoutCall::SELECTOR,
             ),
             (
                 PreparedArenaAction::Advance {
@@ -490,7 +490,7 @@ mod tests {
                     new_right_node: digest(7),
                 },
                 "advanceMatch",
-                Tournament::advanceMatchCall::SELECTOR,
+                ITournament::advanceMatchCall::SELECTOR,
             ),
             (
                 PreparedArenaAction::SealLeaf {
@@ -501,7 +501,7 @@ mod tests {
                     agree_state_proof: proof(),
                 },
                 "sealLeafMatch",
-                Tournament::sealLeafMatchCall::SELECTOR,
+                ITournament::sealLeafMatchCall::SELECTOR,
             ),
             (
                 PreparedArenaAction::CreateChild {
@@ -512,7 +512,7 @@ mod tests {
                     agree_state_proof: proof(),
                 },
                 "sealInnerMatchAndCreateInnerTournament",
-                Tournament::sealInnerMatchAndCreateInnerTournamentCall::SELECTOR,
+                ITournament::sealInnerMatchAndCreateInnerTournamentCall::SELECTOR,
             ),
             (
                 PreparedArenaAction::ProveLeaf {
@@ -523,7 +523,7 @@ mod tests {
                     proof: vec![1, 2, 3],
                 },
                 "winLeafMatch",
-                Tournament::winLeafMatchCall::SELECTOR,
+                ITournament::winLeafMatchCall::SELECTOR,
             ),
             (
                 PreparedArenaAction::PropagateChild {
@@ -533,7 +533,7 @@ mod tests {
                     right_node: digest(5),
                 },
                 "winInnerTournament",
-                Tournament::winInnerTournamentCall::SELECTOR,
+                ITournament::winInnerTournamentCall::SELECTOR,
             ),
         ];
 

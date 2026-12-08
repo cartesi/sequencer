@@ -24,6 +24,7 @@ members = [
   "machine/guest/rollups-types",
   "machine/bindings/cartesi-machine",
   "machine/bindings/cartesi-machine-sys",
+  "sling/node",
 ]
 default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]
 # Provisional, with the [patch.crates-io] entry at the end of this file: the

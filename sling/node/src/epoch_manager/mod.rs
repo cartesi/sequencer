@@ -25,7 +25,7 @@ use crate::{
     },
     merkle::Digest,
 };
-use cartesi_dave_contracts::dave_consensus::DaveConsensus;
+use cartesi_rollups_contracts::dave_consensus::DaveConsensus;
 
 pub struct EpochManager {
     transaction_lane: TransactionLane,
@@ -758,8 +758,8 @@ mod tests {
         sol_types::SolCall,
         transports::mock::Asserter,
     };
-    use cartesi_prt_contracts::tournament::Tournament;
     use cartesi_rollups_contracts::i_application::IApplication;
+    use cartesi_rollups_contracts::i_tournament::ITournament;
     use std::path::Path;
 
     #[test]
@@ -891,9 +891,9 @@ mod tests {
     }
 
     fn push_bond(asserter: &Asserter, disposition: u8, claimer: Address) {
-        push_call::<Tournament::bondRecoveryCall>(
+        push_call::<ITournament::bondRecoveryCall>(
             asserter,
-            &Tournament::bondRecoveryReturn {
+            &ITournament::bondRecoveryReturn {
                 disposition,
                 claimer,
                 payment: U256::ZERO,

@@ -780,16 +780,16 @@ fn replacement_fees(quote: Eip1559Estimation) -> Eip1559Estimation {
 /// arguments, or the RPC error as is. Only bindings text and hex reach the
 /// log, so the contract's bytes stay inert.
 fn describe_revert(error: &TransportError) -> String {
-    use cartesi_dave_contracts::dave_consensus::DaveConsensus::DaveConsensusErrors;
-    use cartesi_prt_contracts::{
-        cartesi_state_transition::CartesiStateTransition::CartesiStateTransitionErrors,
-        tournament::Tournament::TournamentErrors,
+    use crate::cartesi_state_transition::CartesiStateTransition::CartesiStateTransitionErrors;
+    use cartesi_rollups_contracts::{
+        dave_consensus::DaveConsensus::DaveConsensusErrors,
+        i_tournament::ITournament::ITournamentErrors,
     };
     let named = error.as_error_resp().and_then(|payload| {
         let data = payload.as_revert_data()?;
         let selector: [u8; 4] = data.get(..4)?.try_into().ok()?;
         let signature = DaveConsensusErrors::signature_by_selector(selector)
-            .or_else(|| TournamentErrors::signature_by_selector(selector))
+            .or_else(|| ITournamentErrors::signature_by_selector(selector))
             .or_else(|| CartesiStateTransitionErrors::signature_by_selector(selector))?;
         Some(format!("{}: {signature}, data {data}", payload.message))
     });
@@ -864,7 +864,7 @@ mod tests {
     #[test]
     fn a_revert_names_its_custom_error() {
         use alloy::sol_types::SolError;
-        use cartesi_dave_contracts::dave_consensus::DaveConsensus::ApplicationForeclosed;
+        use cartesi_rollups_contracts::dave_consensus::DaveConsensus::ApplicationForeclosed;
         let revert = |data: Bytes| -> TransportError {
             RpcError::ErrorResp(ErrorPayload {
                 code: 3,

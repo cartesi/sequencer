@@ -2,20 +2,20 @@
 name = "cartesi-sling-node"
 version = { workspace = true }
 
-authors = { workspace = true }
-description = { workspace = true }
+authors = [
+  "Gabriel Coutinho de Paula <gcdepaula@protonmail.com>",
+  "Stephen Chen <stephenx747@gmail.com>",
+]
+description = "A Cartesi validator reference implementation"
 edition = { workspace = true }
 homepage = { workspace = true }
-license-file = { workspace = true }
-readme = { workspace = true }
+license = { workspace = true }
+readme = "../README.md"
 repository = { workspace = true }
 
 [dependencies]
-cartesi-machine = { workspace = true }
-cartesi-dave-contracts = { workspace = true }
-
+cartesi-machine = { workspace = true, features = ["external_cartesi"] }
 cartesi-rollups-contracts = { workspace = true }
-cartesi-prt-contracts = { workspace = true }
 
 # the folded-in kms signer (formerly common-rs/kms)
 aws-config = { version = "1.6", default-features = false, features = [
@@ -27,19 +27,35 @@ aws-sdk-kms = { version = "1.65", default-features = false, features = [
     "rt-tokio",
 ] }
 
-alloy = { workspace = true, features = ["json-rpc", "signer-aws"] }
-alloy-transport = { workspace = true }
-alloy-chains = { workspace = true }
-reqwest = { workspace = true }
+alloy = { workspace = true, features = [
+    "contract",
+    "json-rpc",
+    "network",
+    "reqwest",
+    "signer-aws",
+    "signer-local",
+    "signers",
+    "sol-types",
+] }
+alloy-transport = "2.5"
+alloy-chains = "0.2"
+# reqwest's own defaults, which the workspace line turns off.
+reqwest = { workspace = true, features = [
+    "charset",
+    "default-tls",
+    "http2",
+    "system-proxy",
+] }
 
-anyhow = { workspace = true }
-clap = { workspace = true }
-futures = { workspace = true }
+anyhow = "1.0"
+clap = { workspace = true, features = ["env"] }
+futures = "0.3"
 thiserror = { workspace = true }
-tokio = { workspace = true }
-log = { workspace = true }
-rusqlite = { workspace = true }
-hex = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+log = "0.4"
+# fallible_uint: the store reads and writes u64 columns.
+rusqlite = { workspace = true, features = ["fallible_uint", "functions"] }
+hex = "0.4"
 tower = "0.5"
 env_logger = "0.11.5"
 # statvfs for the data directory's free space; _exit at the process end;
@@ -47,9 +63,9 @@ env_logger = "0.11.5"
 libc = "0.2"
 
 [dev-dependencies]
-alloy = { workspace = true, features = ["json-rpc", "node-bindings", "rpc-types"] }
-serde_json = "1.0"
-tempfile = "3"
+alloy = { workspace = true, features = ["node-bindings", "rpc-types"] }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
 # the kms module's localstack round-trip test
 testcontainers-modules = { version = "0.13.0", default-features = false, features = [
     "localstack",

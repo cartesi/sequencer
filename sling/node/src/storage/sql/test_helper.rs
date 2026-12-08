@@ -21,7 +21,7 @@ use tempfile::{TempDir, tempdir};
 /// A fully initialized Storage over a real (tiny) machine image: the
 /// production setup path, template snapshot and engine config
 /// included, pinned to the two-level table. Tests need
-/// `../../test/programs/linux.bin` present.
+/// `../../machine/test-programs/linux.bin` present.
 pub fn setup_storage() -> (TempDir, Storage) {
     setup_storage_with(&TournamentGeometry::two_level())
 }
@@ -87,7 +87,7 @@ pub fn store_template(path: &Path, adjust: impl FnOnce(&mut Machine)) {
         &MachineConfig::new_with_ram(RAMConfig {
             length: 134217728,
             backing_store: cartesi_machine::config::machine::BackingStoreConfig {
-                data_filename: "../../test/programs/linux.bin".into(),
+                data_filename: "../../machine/test-programs/linux.bin".into(),
                 ..Default::default()
             },
         }),
