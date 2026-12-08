@@ -1076,14 +1076,14 @@ mod tests {
         config.ram = RAMConfig {
             length: 134217728,
             backing_store: BackingStoreConfig {
-                data_filename: "../../../test/programs/linux.bin".into(),
+                data_filename: "../../test-programs/linux.bin".into(),
                 ..Default::default()
             },
         };
         config.dtb.entrypoint = "echo Hello from inside!".to_string();
         config.flash_drive = vec![MemoryRangeConfig {
             backing_store: BackingStoreConfig {
-                data_filename: "../../../test/programs/rootfs.ext2".into(),
+                data_filename: "../../test-programs/rootfs.ext2".into(),
                 ..Default::default()
             },
             ..Default::default()
@@ -1096,7 +1096,7 @@ mod tests {
         config.ram = RAMConfig {
             length: 134217728,
             backing_store: BackingStoreConfig {
-                data_filename: "../../../test/programs/linux.bin".into(),
+                data_filename: "../../test-programs/linux.bin".into(),
                 ..Default::default()
             },
         };
@@ -1106,7 +1106,7 @@ mod tests {
                 .to_string();
         config.flash_drive = vec![MemoryRangeConfig {
             backing_store: BackingStoreConfig {
-                data_filename: "../../../test/programs/rootfs.ext2".into(),
+                data_filename: "../../test-programs/rootfs.ext2".into(),
                 ..Default::default()
             },
             ..Default::default()
@@ -1802,7 +1802,7 @@ mod tests {
         Ok(())
     }
 
-    const YIELD_IMAGE: &str = "../../../test/programs/yield/machine-image";
+    const YIELD_IMAGE: &str = "../../test-programs/yield/machine-image";
 
     /// The yield program awaiting its first input. It rejects every input
     /// after about a million big cycles of shell work, reverting to this

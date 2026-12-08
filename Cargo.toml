@@ -22,6 +22,8 @@ members = [
   "machine/testsi",
   "machine/testsi/testsi-macros",
   "machine/guest/rollups-types",
+  "machine/bindings/cartesi-machine",
+  "machine/bindings/cartesi-machine-sys",
 ]
 default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]
 
@@ -45,6 +47,9 @@ libcmt-sys = { version = "0.1", path = "machine/guest/libcmt-sys" }
 trolley = { version = "0.1", path = "machine/guest/trolley" }
 testsi = { version = "0.1", path = "machine/testsi" }
 rollups-types = { version = "0.1", path = "machine/guest/rollups-types" }
+
+# ── Cartesi Machine bindings (host side; they link the installed emulator) ──
+cartesi-machine = { version = "0.23.0", path = "machine/bindings/cartesi-machine" }
 
 # ── Contracts (exact pin; equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env,
 #    checked by scripts/verify-toolchain-pins.sh) ──

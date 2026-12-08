@@ -1,13 +1,18 @@
 [package]
 name = "cartesi-machine"
-version = { workspace = true }
+# The emulator release these bindings are written for, not the workspace's
+# version.
+version = "0.23.0"
 edition = { workspace = true }
 
-authors = { workspace = true }
-description = { workspace = true }
+authors = [
+  "Gabriel Coutinho de Paula <gcdepaula@protonmail.com>",
+  "Stephen Chen <20940639+stephenctw@users.noreply.github.com>",
+]
+description = "Cartesi Machine bindings for Rust"
 homepage = { workspace = true }
-license-file = { workspace = true }
-readme = { workspace = true }
+license = { workspace = true }
+readme = "README.md"
 repository = { workspace = true }
 
 

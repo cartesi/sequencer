@@ -35,9 +35,8 @@ are not published.
   vouchers, notices, reports and GIO.
 - **`testsi`** (with its proc-macro crate `testsi-macros`): a host-side test
   harness that loads a stored machine image and feeds it advance-state inputs.
-  It uses the Cartesi Machine v0.23 Rust bindings from
-  [cartesi/dave](https://github.com/cartesi/dave), pinned by rev in
-  `machine/testsi/Cargo.toml`. These link the prebuilt emulator named by
+  It uses the Cartesi Machine v0.23 Rust bindings in
+  [`machine/bindings/`](../bindings/). These link the prebuilt emulator named by
   `LIBCARTESI_PATH` / `INCLUDECARTESI_PATH`: the dev flake exports both, and so
   does CI when it installs the emulator `.deb`.
 - **`rollups-types`**: the Cartesi Rollups ABI types (`EvmAdvance` input,
