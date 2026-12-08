@@ -91,7 +91,8 @@ pub trait Stf {
 
     // Logged operations apply the same transitions and emit the witness
     // encoding consumed by the on-chain state transition. Machine
-    // differentials and STF e2e tests check that separate contract.
+    // differentials and the replay of the witnesses on the deployed step
+    // (harness/witnesses.rs) check that separate contract.
 
     /// The window-opening witness: the data-availability encoding of
     /// window `window`'s input (empty when the window has none) and,

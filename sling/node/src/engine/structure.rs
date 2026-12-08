@@ -260,7 +260,8 @@ mod tests {
         };
         s.assert_valid();
 
-        // A larger cousin of sling/docs/computation-hash.md's toy picture:
+        // A larger cousin of the toy picture in cartesi/dave,
+        // docs/computation-hash.md:
         // 4 inputs, 4 big cycles per input, 8 uarch slots per big cycle.
         let cases = [
             (

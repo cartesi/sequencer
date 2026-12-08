@@ -1591,8 +1591,7 @@ fn commitment_proofs_open_to_their_roots() {
 /// restarted source over the same state directory must serve the level
 /// exactly like a fresh store. A tall build killed midway is
 /// `a_tall_build_resumes_after_its_stored_spans`; atomicity under
-/// injected failure is pinned by the storage tests, and process kills by
-/// the chaos e2e scenario. The level is
+/// injected failure is pinned by the storage tests. The level is
 /// the big-cycle-root builder's active branch inside window 1.
 #[test]
 #[ignore = "requires verified echo and yield machine images; run `just sling test-engine-machine`"]

@@ -21,12 +21,12 @@ use anyhow::Result;
 use rusqlite::Connection;
 use std::sync::Arc;
 
-// Tiny structures: (a, b, c) as in sling/docs/computation-hash.md.
+// Tiny structures: (a, b, c) as in cartesi/dave, docs/computation-hash.md.
 const S_DIAGRAM: Structure = Structure {
     log2_input_span: 1,
     log2_barch_span: 1,
     log2_uarch_span: 2,
-}; // 16 positions: the toy picture in the docs
+}; // 16 positions: the toy picture there
 
 pub(crate) const S_SMALL: Structure = Structure {
     log2_input_span: 2,

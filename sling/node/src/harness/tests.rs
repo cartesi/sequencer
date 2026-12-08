@@ -1226,7 +1226,7 @@ async fn the_longer_clock_wins_a_sealed_leaf_by_timeout() -> Result<()> {
         TWO_WINS
     );
 
-    // Back online as a fresh process, as the Lua scenario respawned it.
+    // Back online as a fresh process.
     let mut node = node.restart(&world)?;
     node.turn(&mut world).await?;
     assert_deleted(&world, leaf, &created, TIMEOUT, TWO_WON).await?;
@@ -1265,7 +1265,7 @@ async fn both_clocks_expire_on_a_sealed_leaf() -> Result<()> {
         ELIMINATE_BOTH
     );
 
-    // Back online as a fresh process, as the Lua scenario respawned it.
+    // Back online as a fresh process.
     let mut node = node.restart(&world)?;
     node.turn(&mut world).await?;
     assert_deleted(&world, leaf, &created, TIMEOUT, NO_WINNER).await?;

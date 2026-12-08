@@ -64,8 +64,8 @@ pub async fn run(config: NodeConfig) -> Result<()> {
     // taking the signal's default action. Storage::initialize already
     // swept the staging leftovers a crash left behind.
     let mut stop_signals = StopSignals::listen().context("failed to listen for stop signals")?;
-    // From this line on a stop signal exits 0. The e2e harness waits for it
-    // before a SIGTERM whose status it checks (sling/docs/test-harness.md).
+    // From this line on a stop signal exits 0. A test that stops the node
+    // and checks its exit status waits for this line first.
     info!("Listening for stop signals");
 
     // The machine runner is the blocking lane (machine execution +

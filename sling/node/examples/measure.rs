@@ -1160,7 +1160,8 @@ fn constants_report(
         "Constants changes cross the contract-client compatibility boundary.\n\
          Adopt a bump only with coordinated validation of:\n\
          ArbitrationConstants.sol (LEVELS, log2step, height, COMMITMENT_BUDGET);\n\
-         sling/docs/computation-hash.md's level table; harness fixtures. The node\n\
+         the level tables in cartesi/dave, docs/computation-hash.md; harness\n\
+         fixtures. The node\n\
          discovers and pins the deployed table, so it carries no stride constant."
     )?;
     writeln!(report)?;
