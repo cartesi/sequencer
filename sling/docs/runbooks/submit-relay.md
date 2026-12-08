@@ -11,7 +11,7 @@ nonce quickly is preferred. Rerun it when a relay announces a change and
 before a release.
 
 No node code takes part. What the lane does with each answer a relay can give
-is pinned by the tests in `cartesi-rollups/node/src/provider.rs`; what is
+is pinned by the tests in `sling/node/src/provider.rs`; what is
 unknown is the relay, and `cast` observes it directly: receipts, the latest
 nonce and the error text.
 
@@ -21,10 +21,12 @@ nonce and the error text.
    races among the honest nodes that share a commitment, and an adversary who
    orders transactions can land an identical copy of each honest step first.
    Each landed revert costs its gas, up to about 3.76M for a leaf proof
-   ([L-06](../reviews/2026-10-13-prt-cyber-verification/FINDINGS.md)).
+   (cartesi/dave,
+   `docs/reviews/2026-10-13-prt-cyber-verification/FINDINGS.md`, on
+   identical-copy front-running).
 2. It reaches builders that cover most blocks. The response window G, 5
    minutes, covers one polling interval, the action's preparation and its
-   inclusion ([dimensioning.md](../dimensioning.md), Tournament clock
+   inclusion (cartesi/dave, `docs/dimensioning.md`, Tournament clock
    budgets); a relay that reaches few builders stretches the inclusion.
 3. It frees a held nonce within G. Behind such a relay a transaction that can
    no longer succeed is never included, so it holds its nonce. The relay
@@ -179,7 +181,7 @@ Requirements 1 and 3, a held transaction at nonce `n`, the latest count:
      requirement 3 passes when R is within 5 minutes.
 4. Record each B send's error text, if any, and the verdict the lane would
    reach on it after its outbid retry (`judge` and `outbid` in
-   `cartesi-rollups/node/src/provider.rs`).
+   `sling/node/src/provider.rs`).
 
 A run in which A always lands first, or another sender moves the nonce, is
 inconclusive, not a pass: retry it.
@@ -199,7 +201,9 @@ cost real gas, well under 0.01 ETH at ordinary fees.
 | Date | Chain | Endpoint (no secrets) | 1. No reverts | 2. Median blocks to inclusion | 3. Frees a held nonce within G | Replacement admitted | R | B's error text and lane verdict |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
-No run is recorded yet ([todo.md](../todo.md), Node). Once one is, update the
+No run is recorded yet (the backlog,
+[`docs/review/register.md`](../../../docs/review/register.md), Sling node).
+Once one is, update the
 candidate list in the node README. If no candidate frees a held nonce within
 G, even with a retention setting, record R and price its draw on C.
 
@@ -214,7 +218,7 @@ The page names the newest send at the stuck nonce, a call that still
 succeeds at latest; the held transaction is an earlier send at that nonce,
 often a step whose effect has since landed some other way. Its verdict is
 the endpoint's answer to that newest send (`SendVerdict` in
-`cartesi-rollups/node/src/provider.rs`):
+`sling/node/src/provider.rs`):
 
 - `Submitted`: accepted.
 - `AlreadyKnown`: the identical transaction is already pending.

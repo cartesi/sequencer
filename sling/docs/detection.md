@@ -1,5 +1,8 @@
 # Detection
 
+This document's place is provisional. It is about detecting a faulty node
+from outside the node, and where such a detector lives is not decided.
+
 What a detector outside the node must see, by when, and what it leaves to
 the validators. This file describes no tool: it is what one is built and
 reviewed against.
@@ -7,13 +10,14 @@ reviewed against.
 ## Why
 
 The tournament and the node rest on assumptions
-([dispute-game.md](dispute-game.md#security-statement-and-assumptions)):
+(cartesi/dave, `docs/dispute-game.md`, Security statement and assumptions):
 correct contracts, and one correct, live node within the censorship budget.
 When one of them fails a wrong result can win, and nothing inside this system
 objects. The answer outside it is detection plus the application's fallback,
 the guardian's `foreclose()`, whose reaction window is the claim staging
-period
-([epoch-lifecycle.md](epoch-lifecycle.md#consensus-layer-staging-sentries-and-foreclosure)).
+period (cartesi/rollups-contracts, `docs/dave-consensus.md`, What settlement
+rests on; what the node does under foreclosure is in
+[epoch-lifecycle.md](epoch-lifecycle.md#consensus-layer-staging-sentries-and-foreclosure)).
 
 An alarm is for one of three things, and each takes its own kind of
 knowledge:
@@ -94,7 +98,7 @@ learns of the seal at its finality, and still has the epoch's last inputs
 to run and its commitment to build. Its root join lands after finality,
 that remaining work, a polling interval and inclusion, and on Ethereum
 finality alone is past `G` on every epoch
-([dimensioning.md](dimensioning.md#tournament-clock-budgets)). A sentry
+(cartesi/dave, `docs/dimensioning.md`, Tournament clock budgets). A sentry
 node claims in the batch of that join, or alone at about that time when
 its join is not the one on chain, so one target serves both. The hard
 thresholds are the chain's own deadlines: the root's closure, the root's
@@ -128,9 +132,11 @@ finish and the end of the staging period.
     thresholds:
     - The page: none by the operator's join target (above). The dispute
       game's own target, `G` from the root's start
-      ([dispute-game.md](dispute-game.md#security-statement-and-assumptions)),
+      (cartesi/dave, `docs/dispute-game.md`, Security statement and
+      assumptions),
       is where a join starts to draw on `C`, the one delay ledger
-      ([dimensioning.md](dimensioning.md#one-delay-ledger-one-reference-price)).
+      (cartesi/dave, `docs/dimensioning.md`, One delay ledger, one
+      reference price).
       It is no threshold for a page: the finality wait alone passes it.
     - The hard cutoff, reported apart: the root's closure, the instant a
       joining clock would start at nothing, from which every join is
@@ -258,7 +264,7 @@ A suggestion for whoever operates an application. Each watcher is exact
 where the others are blind, so none replaces another:
 
 - Each node, by its operator: every ERROR line, restart loops, and what
-  [its README](../cartesi-rollups/node/README.md) lists beside them. Silent
+  [its README](../README.md) lists beside them. Silent
   once the node is dead or no longer the operator's.
 - The chain, by a detector on a host and a provider the nodes do not use:
   it is what still speaks then.

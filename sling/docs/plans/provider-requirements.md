@@ -1,9 +1,11 @@
 # Provider requirements
 
-Status: open, written 2026-10-06 as a brief for a later campaign; linked
-from [`docs/todo.md`](../todo.md). When it lands, the envelope moves into
-the node README's operator notes, its reasoning into
-[`dimensioning.md`](../dimensioning.md), and this file is deleted.
+Status: open, written 2026-10-06 as a brief for a later campaign, listed in
+the backlog ([`docs/review/register.md`](../../../docs/review/register.md),
+Sling node). When it
+lands, the envelope moves into the node README's operator notes, its
+reasoning into cartesi/dave, `docs/dimensioning.md`, and this file is
+deleted.
 
 ## Why
 
@@ -32,8 +34,9 @@ range and response size, latency), and the action latency that results.
   tournament closes to joins at its start plus its allowance, at most one
   commitment waits unpaired, and each match takes time, so only the Sybils
   that fit the join window meet the survivor one by one; the rest pair with
-  each other and reach it through a bracket (dispute-game.md, "Delay, work,
-  and bracket shape"). That regime's size per level is a lead to compute.
+  each other and reach it through a bracket (cartesi/dave,
+  `docs/dispute-game.md`, "Delay, work, and bracket shape"). That regime's
+  size per level is a lead to compute.
   The open question is whether the reads follow that work. Each tick the
   tournament reader extends every live tournament in the tree, the Sybils'
   own matches included, reading each level of the tree with one
@@ -51,9 +54,9 @@ range and response size, latency), and the action latency that results.
 - Ingestion and disputes running together against one provider quota, with
   the steady-state input workloads above.
 - The whole path from an action's eligibility to its inclusion. Each
-  response's budget is `G = 5 minutes` (dispute-game.md), and RPC shares it
-  with polling, proof preparation and submission; lateness beyond it is
-  charged to `C`.
+  response's budget is `G = 5 minutes` (cartesi/dave,
+  `docs/dispute-game.md`), and RPC shares it with polling, proof
+  preparation and submission; lateness beyond it is charged to `C`.
 - Timeliness under a degraded provider. A tick plans the dispute, then the
   recovery scan, and only then sends the wave (`epoch_manager/mod.rs`). A
   failed scan keeps the prepared dispute work, but its latency delays every
@@ -76,7 +79,7 @@ range and response size, latency), and the action latency that results.
   load-balanced or proxied endpoint mixes backends a few blocks apart
   within one harvest, so a short result would be silent there.
 - Hosted plans' caps (Infura, Alchemy, a self-hosted node) against the
-  measured load. The live tests (`just test-live-rpc`) are the first data
+  measured load. The live tests (`just sling test-live-rpc`) are the first data
   points: one 10,000-block chunk of USDC logs (349,084) took 138 s on
   Infura, and Alchemy's free tier caps `eth_getLogs` at 10 blocks. A filter's
   address list is one more cap: the tournament reader and the recovery walk

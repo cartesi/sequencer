@@ -1,36 +1,32 @@
 # Epoch lifecycle
 
-How inputs become epochs, epochs become tournaments, and tournaments become
-settled results. This is the rollups-level view; the implemented tournament
-protocol is specified in [`dispute-game.md`](dispute-game.md), while commitment
-construction is specified in [`computation-hash.md`](computation-hash.md).
+What the sling node does with each epoch, from its inputs to its settlement,
+and during the epoch's dispute. The consensus contract the node follows
+(`InputBox`, `DaveConsensus`, `DaveAppFactory`) is documented in
+cartesi/rollups-contracts: its mechanism in the NatSpec of `IDaveConsensus`
+and `IApplication`, and what settlement rests on in `docs/dave-consensus.md`.
+The tournament protocol the node disputes in is documented in cartesi/dave,
+`docs/dispute-game.md`.
+Commitment construction is specified in
+[`computation-hash.md`](computation-hash.md).
 
-## On-chain actors
+## Epoch states, from the node's perspective
 
-- `InputBox` (from `cartesi-rollups-contracts`): applications receive
-  inputs here; every input gets a global, monotonically increasing index.
-- `DaveConsensus` (`cartesi-rollups/contracts/src/DaveConsensus.sol`): the
-  consensus contract for one application. It partitions the input stream
-  into epochs, and for each sealed epoch instantiates a root tournament
-  (via the PRT tournament factory) that will decide the epoch's final
-  machine state.
-- Tournaments (`prt/contracts/`): resolve which commitment (computation
-  hash) is correct for the sealed epoch.
+The consensus contract takes each epoch through four states, open, sealed,
+staged and settled; the node depends on those states and their entry points
+(cartesi/rollups-contracts, the NatSpec of `IDaveConsensus`). The node adds
+a fifth:
 
-The `EpochSealed` event is the pivot. It carries the epoch number, the
-input index lower and upper bounds (exclusive upper, global indexing),
-the initial machine state hash, the settled previous epoch's outputs
-Merkle root (zero at genesis), and the root tournament address. In the
-transaction that seals an epoch, the tournament factory's
-`TournamentCreated` for that root, with its descriptor and bond, is logged
-before `EpochSealed` (pinned by `DaveAppFactory.t.sol`), so a log reader
-holds it until the `EpochSealed` that names the tournament.
+5. Locally complete: settlement and every remaining bond payment owed to this
+   node are resolved in finalized state. Only then does its durable completion
+   cursor advance to the next epoch. Other participants may already be working
+   on that epoch while this node finishes its refunds.
 
-Sealing includes at most 2^24 pending inputs, derived from the Machine's
-input-coordinate width, both at construction and at acceptance. Excess
-inputs remain pending for later epochs. Only the inputs in accepted epochs
-become finalized; a backlog does not mark its unprocessed tail finalized.
-The cap bounds input count; execution time still depends on the app and runner.
+The node reads each sealed epoch's number, input index upper bound and root
+tournament from the consensus contract's `EpochSealed` log. It also depends
+on the contract sealing at most 2^24 pending inputs into one epoch and
+leaving the excess pending for later epochs (cartesi/rollups-contracts,
+`docs/dave-consensus.md`, Epochs).
 This node requires a capped consensus. Earlier uncapped deployments are
 unsupported: the node stalls at the first seal past the span.
 The reader also splits full pending epochs at this boundary before their
@@ -45,48 +41,13 @@ cap, so the reader does not compare them. The runner waits for a seal before
 rolling to the next epoch, and rolls only if the seal's bounds cover exactly
 the epoch's stored inputs, which keeps any mismatch loud before the node
 joins the epoch's dispute.
-The Lua client selects inputs directly from each sealed epoch's lower and
-upper bounds.
-
-DaveAppFactory's application address is a function of the template, withdrawal
-configuration and full consensus settings, and the application factory
-reserves it for DaveAppFactory: only `newDaveApp` with those arguments, from
-any caller, deploys there. Use its calculator to predict addresses. Creation
-is permissionless and starts epoch 0's dispute in its block, and the
-calculator does not validate its arguments: what follows from each is among
-the non-claims in cartesi-rollups/contracts/AGENTS.md.
-
-## Epoch states, from the node's perspective
-
-1. Open: inputs are accumulating in the InputBox; the current epoch has no
-   tournament yet.
-2. Sealed: `DaveConsensus` emitted `EpochSealed`; the input set is frozen
-   and a root tournament exists. Validators compute their commitment over
-   the sealed inputs and join the tournament to defend it.
-3. Staged: the tournament finished and anyone called
-   `stageTournamentResult(epochNumber, proof)` - the machine validity proof is
-   validated here, and `EpochStaged` carries the staged post-epoch machine
-   state hash and outputs root. Sentries (0..N addresses fixed at deployment,
-   rotatable by the sentry manager) may independently `submitSentryClaim` the
-   post-epoch machine state hash they computed themselves. A claim does not
-   wait for staging: the contract takes it from the seal on.
-4. Settled: anyone called `acceptStagedTournamentResult(epochNumber)`,
-   allowed once the result is staged AND (every sentry claimed the staged
-   hash OR the claim staging period elapsed - with zero sentries, only
-   the period path exists). Accepting settles the epoch and seals the
-   next one; `EpochSealed` fires here.
-5. Locally complete: settlement and every remaining bond payment owed to this
-   node are resolved in finalized state. Only then does its durable completion
-   cursor advance to the next epoch. Other participants may already be working
-   on that epoch while this node finishes its refunds.
 
 ## Consensus layer: staging, sentries and foreclosure
 
-All four mutating entry points (stage, sentry claim, accept, sentry
-rotation) are gated by `notForeclosed(appContract)`: a foreclosed
-application freezes epoch progress entirely. Check foreclosure status
-before debugging an unexpected revert on any settlement call. Deeper
-contract context: `cartesi-rollups/contracts/AGENTS.md`.
+The consensus contract gates staging, sentry claims, acceptance and sentry
+rotation on the application not being foreclosed; the node depends on that
+gate (cartesi/rollups-contracts, `docs/dave-consensus.md`, Under
+foreclosure).
 
 Foreclosure never gates the node's dispute moves, cleanup or bond recovery.
 The node reads foreclosure at the Hero's head on a dispute tick that has a
@@ -103,21 +64,12 @@ before it exits: an open commitment can still be paired by a late joiner.
 A fresh data directory replays history first. An eliminated commitment in an
 abandoned root can remain waiting indefinitely, as before.
 
-The staging period is not only a sentry window: it is the reaction
-interval in which the application-layer foreclosure switch can stop a
-decided-but-wrong result from ever finalizing. Foreclosure freezes the
-epoch exactly where it stands: a staged result is never accepted, the
-input-index lower bound never advances, and `wasInputFinalized` keeps
-reporting the frozen epoch's inputs as never finalized - the signal the
-application layer's deposit-refund path keys on, while withdrawals fall
-back to the last finalized state. The freeze is an intended terminal
-state, not a stranded-value bug.
-
 A terminal application (halted, out of cycle budget, or yielded with an
-exception, on any input) ends its epoch in a state no machine validity proof
-accepts, so that epoch can never be staged. The node still defends that true
-state in the root tournament: an undefended root would let a fabricated,
-stageable claim win by timeout. Having won, the node holds the epoch with an
+exception, on any input) ends its epoch in a state the consensus contract can
+never stage, by the machine validity rules (cartesi/rollups-contracts,
+`docs/dave-consensus.md`, An epoch that cannot be staged). The node still
+defends that true state in the root tournament: an undefended root would let
+a fabricated, stageable claim win by timeout. Having won, the node holds the epoch with an
 error log, like a no-winner result, and foreclosure is how the application
 moves on. The runner pages after committing the halting input's batch, so the
 guardian need not wait for the root allowance before hearing about the halt.
@@ -126,45 +78,24 @@ template already terminal is refused at startup instead: the engine starts
 every epoch from a state awaiting input, so the node cannot defend such an
 application at all, and its epochs are the guardian's alone.
 
-Settlement validity follows LibMachineValidityProof: a manual RX_ACCEPTED
-yield and its committed TX-buffer root. The HTIF data field is ignored.
-Execution reads the manual yield's reason directly from HTIF, without loading
-its guest-sized payload. Unknown automatic-yield reasons do not invalidate
-machine state. A mismatch between the committed TX word and a root
-reconstructed from emitted outputs does not invalidate the commitment either;
-reconstructed output proofs need not validate against that committed word.
-Cross-client agreement on these rules requires coordination with the
+The consensus contract stages a result only if its final state is a manual
+`RX_ACCEPTED` yield, by the same machine validity rules. Execution reads the
+manual yield's reason directly from HTIF, without loading its guest-sized
+payload. Cross-client agreement on these rules requires coordination with the
 reference-node team. Capped epoch rollover also requires clients to select
 inputs by the sealed index bounds, including inputs carried from earlier
 blocks.
 
-Settlement never touches the tournament's bond path: staging and
-acceptance move no value, and nothing on the consensus path calls
-`tryRecoveringBond`. No recipient code runs inside a settlement transaction.
-The node explicitly recovers its winning bonds from the root and linked inner
-tournaments. Its local epoch lifecycle includes those refunds; the contract's
+Settlement moves no tournament bond (cartesi/rollups-contracts,
+`docs/dave-consensus.md`, What settlement rests on). The node explicitly
+recovers its winning bonds from the root and linked inner tournaments. Its local epoch lifecycle includes those refunds; the contract's
 settlement lifecycle remains independent. A foreign claimant's payment and a
 no-winner tournament's retained balance do not prevent local completion.
-
-The trust at this layer, in one place. Under the tournament's assumptions
-(dispute-game.md), one live honest node makes the honest claim win the root.
-DaveConsensus stages that claim only if its final state settles (a manual
-`RX_ACCEPTED` yield) and accepts it once every sentry agrees or the claim
-staging period ends; sentries shorten the wait and can neither veto nor
-corrupt it. Everything the tournament cannot settle or may have gotten
-wrong belongs to the application's guardian: a root without a winner, a
-terminal application's epoch (defended, never stageable), and a result
-decided outside the tournament's model, such as censorship beyond `C`. The
-guardian calls `Application.foreclose()` (rollups-contracts,
-`onlyGuardian`), which freezes the application irreversibly; the claim
-staging period is its reaction window. This section and
-cartesi-rollups/contracts/AGENTS.md move with DaveConsensus if it leaves
-this repository.
 
 ## Node data flow
 
 Three worker threads share one SQLite database (see
-`docs/node-architecture.md` for the concurrency model):
+[`node-architecture.md`](node-architecture.md) for the concurrency model):
 
 ```
                  finalized input/epoch logs
@@ -182,13 +113,13 @@ Three worker threads share one SQLite database (see
   machine-runner  ---- snapshots, window-root quartets -------> SQLite
 ```
 
-- blockchain-reader (`cartesi-rollups/node/src/blockchain_reader`): polls
+- blockchain-reader (`sling/node/src/blockchain_reader`): polls
   finalized blocks only, reads `InputAdded` and `EpochSealed` logs (none when
   the chain's input count and sealed epoch at the finalized head show nothing
   new), assigns each input to an epoch by comparing its global index against
   sealed boundaries, and writes both tables transactionally together with the
   last-processed block number.
-- machine-runner (`cartesi-rollups/node/src/machine_runner`): executes complete
+- machine-runner (`sling/node/src/machine_runner`): executes complete
   `--snapshot-gap-inputs` batches while an epoch is open, leaving a shorter
   tail unexecuted. Once the epoch is sealed, it executes the remaining tail
   before rolling. Each input produces one level-0 window-subtree root from its
@@ -199,7 +130,7 @@ Three worker threads share one SQLite database (see
   and the three machine leaf proofs for `iflags_Y`, HTIF tohost, and the first
   TX-buffer block) together with the next epoch's initial snapshot. The TX
   block itself is the outputs Merkle root.
-- epoch-manager (`cartesi-rollups/node/src/epoch_manager`): follows the durable
+- epoch-manager (`sling/node/src/epoch_manager`): follows the durable
   `epoch_completion` cursor rather than the latest sealed epoch. Until that
   epoch settles, its Hero uses the locally computed settlement material to
   choose a dispute action or one cleanup. A sentry claims the state it
@@ -233,7 +164,7 @@ The lane rebuilds each batch from current observations and assigns consecutive
 nonces from the signer's latest mined count, with fresh market fees. The node
 accepts ordinary races, retries, and modest participation delay while finishing
 the previous epoch. The signer's funding floor is in the
-[node README](../cartesi-rollups/node/README.md); the lane's rules are in
+[node README](../README.md); the lane's rules are in
 [node architecture](node-architecture.md#mutation-scheduling-and-transaction-submission).
 
 Completion releases the old Hero before advancing the cursor. The machine
@@ -251,7 +182,7 @@ could succeed and cannot be repaired by a later retry.
 
 ## The dispute loop (Hero)
 
-`cartesi-rollups/node/src/hero`. Once per polling iteration (a tick):
+`sling/node/src/hero`. Once per polling iteration (a tick):
 
 1. Advance one finalized, event-derived recursive `Dispute`, then clone and
    extend it over the disposable latest tail. Events supply
@@ -283,10 +214,9 @@ could succeed and cannot be repaired by a later retry.
    ancestors wait on, and a cleanup is selected only when that tick has no
    Hero response. Cleanup plans eliminations only: the node never propagates
    a Sybil-versus-Sybil child's winner, which may linger until its carryover
-   window ends. That window is the winner's remaining child clock, at most
-   the child's allowance `max(r1, r2)`, up to about one root allowance per
-   nesting level (the `T + 2G` refill applies only on propagation). It delays
-   settlement, not the correct commitment's survival.
+   window ends; that window is defined in cartesi/dave,
+   `docs/dispute-game.md`. It delays settlement, not the correct commitment's
+   survival.
 4. A won inner tournament propagates to the parent match; losing the root
    tournament is reported (and should page a human: it means our
    commitment is wrong or we were censored beyond the protocol's bound).
@@ -298,6 +228,11 @@ chain, starting at the root tournament's creation block. Latest Foam never
 survives a tick. The main quartet cache (`sling_nodes`) and machine snapshots
 remain the computation cache.
 
+The node follows tournaments only from the root that `EpochSealed` names,
+through each parent's `NewInnerTournament`, and never reads the factories'
+events. It joins only a tournament whose creation the finalized prefix holds,
+since a reorg can put an orphan clone at an address read from latest.
+
 ## Settlement invariant
 
 Staging is planned only after the local Hero reports the root won. It then
@@ -305,9 +240,10 @@ asserts that the winner's commitment and final state equal the locally
 computed ones, and acceptance asserts the same of the staged final state and
 outputs root; a mismatch there means a node bug or corrupt local state, so it
 panics (node-architecture.md, failure policy). Every settlement read is
-pinned to the latest block where the Hero observed its win, and the contract
-derives the stageable winner from the same standing the Hero reads, so both
-sides describe one block and a tip reorg cannot fire an assert. A lost root or
+pinned to the latest block where the Hero observed its win. The node depends
+on the contract deriving the stageable winner from the same standing the Hero
+reads (cartesi/rollups-contracts, `docs/dave-consensus.md`), so both sides
+describe one block and a tip reorg cannot fire an assert. A lost root or
 a root without a winner is an error log every tick and is never staged; a
 lost root should page a human. Its error says whether the winner ends in this
 node's final state (this node was not defended in time; the correct state

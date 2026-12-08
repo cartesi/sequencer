@@ -1,12 +1,12 @@
-# Dave Rollups Node
+# The sling node
 
 The PRT validator node (the sling node), one crate: it follows an
 application's inputs, recomputes its state, settles epochs, and defends the
 correct result in disputes. It is a focused validator and stays one: it
 keeps no outputs and serves no output or voucher proofs, and any reader
 feature belongs in a separate executable.
-Architecture and known debts: [docs/node-architecture.md](../../docs/node-architecture.md).
-How epochs and disputes flow: [docs/epoch-lifecycle.md](../../docs/epoch-lifecycle.md).
+Architecture and known debts: [docs/node-architecture.md](docs/node-architecture.md).
+How epochs and disputes flow: [docs/epoch-lifecycle.md](docs/epoch-lifecycle.md).
 
 ## Layout (`src/`)
 
@@ -35,23 +35,33 @@ The dispute engine (formerly the `cartesi-prt-core` crate):
   prepares contract mutation requests.
 - `merkle/` - the tree builders shared by commitment construction.
 
-The Rust node is the only honest dispute client. The Lua client
-(`prt/client-lua/`) is its testing companion: its commitment construction
-is an independent oracle that the e2e tests cross-check every epoch and
-that must agree with the node's, and its player is the e2e sybil actor,
-which needs to agree with the node only well enough to steer disputes.
+The Rust node is the only honest dispute client.
 
 ## Build (release)
 
 Run at the repository root:
 ```
-just build-release-rust-workspace
+cargo build --release -p cartesi-sling-node
 ```
 
 The executable will appear at:
 ```
 ./target/release/cartesi-sling-node
 ```
+
+The machine bindings link an installed Cartesi Machine emulator and build
+none: `LIBCARTESI_PATH` must name, with an absolute path, the directory that
+holds `libcartesi.a`, and the repository's dev shell exports it
+(`machine/bindings/cartesi-machine-sys/README.md`). The archive is linked
+statically; when it references libslirp, as the release package's does, the
+machine that builds and the one that runs both need libslirp installed.
+
+A release of this repository ships the node two ways from one build: a
+container image, `ghcr.io/cartesi/sling-node:<tag>` and
+`docker.io/cartesi/sling-node:<tag>`, and
+`cartesi-sling-node-<tag>-linux-<arch>.tar.gz`, the same binary. It is built
+on Ubuntu 24.04 with the emulator linked in, and loads libslirp, libgomp and
+libstdc++ from the system.
 
 ## Run
 
@@ -86,7 +96,7 @@ relay must:
    and does not start (exit 1) while the relay does not answer.
 
 No relay has passed the qualification in
-[docs/runbooks/submit-relay.md](../../docs/runbooks/submit-relay.md) yet.
+[docs/runbooks/submit-relay.md](docs/runbooks/submit-relay.md) yet.
 What the candidates document, read 2026-10-15 and unmeasured until the
 runbook records results:
 
@@ -196,8 +206,8 @@ XFS. Elsewhere:
 
 Performance is the operator's to size. The node aims to add no work
 over the emulator's own (work-count tests guard the algorithms;
-`just measure-node-vs-emulator` compares it with the emulator on the same
-host, last run on emulator v0.22, docs/todo.md), and the Hero
+`just sling measure-node-vs-emulator` compares it with the emulator on the
+same host, last run on emulator v0.22), and the Hero
 logs how long each action took from reading the chain through commitment
 builds and proving (`prepared ... in ...`), plus any slow tick that built
 without acting, for comparison with the deployed response and commitment
@@ -298,7 +308,7 @@ Options:
   reference price of a flood that outruns the node, about 0.1-1.3 ETH there
   against 90-1,300 on Ethereum, was argued on emulator v0.22; under v0.23
   and the cap on an epoch's inputs it is due its re-derivation
-  ([dimensioning.md](../../docs/dimensioning.md), the reference price). On
+  (cartesi/dave, `docs/dimensioning.md`, the reference price). On
   Arbitrum the node fails at startup (exit 1, which the supervisor below
   retries forever): it cannot find epoch 0's seal, since contracts there
   record the parent chain's block numbers, while logs and the node's heads use
@@ -343,7 +353,16 @@ Options:
   hash: deployed <hash>, linked emulator <hash>`) and exit 30, which no
   restart clears. A fresh data directory answers the change of stored
   machine format, not this: an application deployed with the previous
-  generation keeps the node release that matches it.
+  generation keeps the node release that matches it. The node's bindings
+  for the consensus, the InputBox, the application and the tournaments come
+  from the `cartesi-rollups-contracts` crate, which the root `Cargo.toml`
+  pins to one exact rollups-contracts release (`ROLLUPS_CONTRACTS_VERSION`
+  in `toolchain-pins.env`); the state transition's two getters, which that
+  crate does not bind, are declared in the node
+  (`node/src/cartesi_state_transition.rs`). That release in turn pins the
+  release of cartesi/dave its tournament contracts are built from, so the
+  node reaches PRT through it: where the node's documents cite cartesi/dave,
+  the version meant is the one the pinned rollups-contracts release uses.
 - To upgrade across a change that requires a fresh data directory, start the
   new node on a new directory with its own funded signer, let it catch up,
   then stop the old one; never wipe the only node's directory in place. The
@@ -358,7 +377,7 @@ Options:
   of the consensus, and the configuration it runs with on one line, the
   endpoint URLs redacted.
 - Read the levels as the failure policy defines them
-  ([node-architecture.md](../../docs/node-architecture.md#failure-policy)):
+  ([node-architecture.md](docs/node-architecture.md#failure-policy)):
   an ERROR asks an operator to act; a WARN means the node carries on. A
   failure that would cost a dispute logs WARN while it lasts and ERROR once
   it has lasted 5 minutes, the response window past which a late response
@@ -417,7 +436,7 @@ Options:
   without landing, naming a last verdict rather than a failed estimate,
   means the relay holds, drops or refuses its sends; the nonce it names is
   the stuck one (a nonce that advances each tick instead means the call mines
-  without effect; [submit-relay.md](../../docs/runbooks/submit-relay.md) says
+  without effect; [submit-relay.md](docs/runbooks/submit-relay.md) says
   how to find the held transaction; a sentry claim can be the one, once
   foreclosure or a rotation of its slot leaves it unable to succeed). Until
   the relay recovers, restart
@@ -512,7 +531,7 @@ Options:
 - A lost root, a root without a winner, and a won epoch whose final state
   cannot settle (a terminal application) each log an error every tick: they
   are the application guardian's to resolve, by foreclosure if need be
-  ([epoch-lifecycle.md](../../docs/epoch-lifecycle.md#consensus-layer-staging-sentries-and-foreclosure)).
+  ([epoch-lifecycle.md](docs/epoch-lifecycle.md#consensus-layer-staging-sentries-and-foreclosure)).
   A lost root's error says whether the winner ends in this node's final state
   or diverges from it; a sentry node claims its own state either way. After a
   divergent state settles, the node stops with exit 30 at the next epoch.

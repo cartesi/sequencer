@@ -1,6 +1,6 @@
-# Rollups node architecture
+# Node architecture
 
-The rollups node (`cartesi-rollups/node/`) is the single-crate implementation
+The sling node (`sling/node/`) is the single-crate implementation
 produced by the node rewrite. This document records how it currently works and,
 just as importantly, an honest inventory of its remaining debts. Completed
 campaign history belongs in Git and dated review evidence, not in the active
@@ -138,8 +138,8 @@ check this around acceptance and in mid-dispute (`harness/tests.rs`).
 
 ## Failure policy
 
-The Rust node is the only honest dispute client; the Lua player is an e2e
-adversary. Every honest node runs this code on the same chain, so whatever
+The Rust node is the only honest dispute client. Every honest node runs
+this code on the same chain, so whatever
 chain data deterministically stops one node stops all of them at the same
 block, and the adversary picks the block. That makes two rules protocol
 safety, not hygiene:
@@ -252,7 +252,7 @@ blocks pages the same way but costs no clock on Ethereum, where
 the finalized block is more than an hour old: ingestion, joins, refunds and
 completion wait for finality, which the node cannot work around either,
 while a joined match's responses and its settlement read latest and go on
-(dimensioning.md, one delay ledger). An ingestion check
+(cartesi/dave, `docs/dimensioning.md`, one delay ledger). An ingestion check
 that keeps failing means the provider keeps
 omitting logs (point the node at a complete one), or a stored chunk lacks
 one: its error names both remedies. That is the one stall a retry never heals:
@@ -413,7 +413,10 @@ gap bounds both clock-path costs it touches, the first crossing below a
 window root and the open tail a seal leaves for the root join, by gap - 1
 inputs of overhead plus work; disk is bounded by the runner's throughput,
 and on XFS the link limit never binds (at a low gap that bound is the
-cheapest wall: dimensioning.md, per-input contract).
+cheapest wall: cartesi/dave, `docs/dimensioning.md`, per-input contract).
+The node spaces boundaries by that count alone, never by executed work, so
+a heavy application, which lowers the gap, needs boundaries spaced by work
+as well as count before it runs at a low gap in production.
 
 A boundary row names a present directory whose machine hashes to the row.
 Filesystem-first publication and GC after commit establish that, and no
@@ -867,12 +870,14 @@ step races among the honest nodes that share a commitment, so each may pay for
 the reverts of steps another won, a reverted leaf proof's calldata included.
 An adversary who orders transactions can impose the same cost on every honest
 action by landing an identical copy first, up to the EIP-7623 floor of a
-maximum-input leaf proof, about 3.76M gas, at no extra bond
-(reviews/2026-10-13-prt-cyber-verification, L-06). On L1 a copy can also pay
-for itself: the refund pays whoever lands a step, and its slack can exceed a
-copier's cost (prt-refund-accounting.md), so copies may come from
-opportunists as well. The copy still makes the move, so without a relay this
-is a slow drain on the signer, a degradation and not a loss of defense. A
+maximum-input leaf proof, about 3.76M gas, at no extra bond (cartesi/dave,
+`docs/reviews/2026-10-13-prt-cyber-verification/FINDINGS.md`, on
+identical-copy front-running). On L1 a copy can
+also pay for itself: the refund pays whoever lands a step, and its slack can
+exceed a copier's cost (cartesi/dave, `docs/prt-refund-accounting.md`), so
+copies may come from opportunists as well. The copy still makes the move,
+so without a relay this is a slow drain on the signer, a degradation and
+not a loss of defense. A
 revert-protecting relay behind `--blockchain-http-submit-endpoint` avoids
 that cost, and the node recommends one on L1 as cost protection, logging at
 startup when there is none, on any chain but anvil's. A relay has a cost of
@@ -889,9 +894,10 @@ transaction that survives the retry has a fee cap above 1.8 times the latest
 base fee, so it is includable and is waited out: a changed intent behind it
 costs at most that transaction's inclusion and a paid revert. The retry has
 costs. A replaced slot pays its full max fee, and the excess over the refund
-price (base fee plus 10 gwei, dispute-game.md) is not refunded. A healthy
-pending transaction is replaced too once the quote's max fee has risen 10%
-since it was signed, which ordinary rising congestion does. The retry ignores
+price (base fee plus 10 gwei, cartesi/dave, `docs/dispute-game.md`) is not
+refunded. A healthy pending transaction is replaced too once the quote's
+max fee has risen 10% since it was signed, which ordinary rising
+congestion does. The retry ignores
 intent: when a transient Hero planning failure shrinks a wave to its
 recoveries, a recovery may displace the pending Hero action at the same nonce
 for a tick. A full pool or a minimum tip (a bare "transaction underpriced")
@@ -927,10 +933,11 @@ winner's nonce advanced, so it defends the next step while the losers wait.
 The commitment waits only when every honest transaction for a step is doomed
 at once: by an adversary's copy, timed blind into the send-to-inclusion
 window the relay hides, or by the opponent's expiry overtaking a leaf proof,
-whose fallback timeout claim then queues behind it (todo.md, the
-timeout-claim item). Each such occurrence lands the next action up to the
-hold R later, about R + one polling interval + inclusion - G beyond G, drawn
-from C: about 40 s with Flashbots' default 25 blocks. The draw is bounded by
+whose fallback timeout claim then queues behind it (Known debts, the
+timeout claim at a sealed leaf). Each such occurrence lands the next action
+up to the hold R later, about R + one polling interval + inclusion - G
+beyond G, drawn from C: about 40 s with Flashbots' default 25 blocks. The
+draw is bounded by
 R and documented rather than engineered away, so the lane stays stateless: a
 relay that frees a held nonce well within G draws nothing, and one whose hold
 has no bound does not qualify.
@@ -951,24 +958,32 @@ assumed peak fee live in the node README.
 
 The node claims only that it adds no work over the emulator's own. Whether
 a geometry fits an application on given hardware is measured on the node's
-own leaf path (the node crate's `measure.rs --constants`,
-docs/measurements/constants.md) and sized by the operator; the node never
-refuses to run for performance. CI gates deterministic work
+own leaf path (the node crate's `measure.rs --constants`, recorded in
+cartesi/dave, `docs/measurements/constants.md`) and sized by the operator;
+the node never refuses to run for performance. CI gates deterministic work
 counts, never time (`engine/spec.rs`: a leaf build runs each ustep once, an
 idle stretch costs one captured cycle per stratum span (at most 256 per
 build), folded spans cost no machine work; a join
 replays the disputed input's prefix once for the build and once per stored
 fanout stratum, five times at height 38, within the measured overhead).
-`just measure-node-vs-emulator` times a cold join and a deep proof against
-the emulator on the same host, with peak RSS and disk
-(docs/measurements/node-vs-emulator.md). Its last run was on emulator v0.22,
-on macOS; a run with the pinned emulator on validator-grade hardware is due
-(docs/todo.md). At runtime the Hero logs each action's preparation time,
+`just sling measure-node-vs-emulator` times a cold join and a deep proof
+against the emulator on the same host, with peak RSS and disk
+(measurements/node-vs-emulator.md). Its last run was on emulator v0.22,
+on macOS; a run with the pinned emulator on validator-grade hardware is due.
+At runtime the Hero logs each action's preparation time,
 commitment builds included.
 
 ## Known debts
 
-None open. A new debt is listed here with the doc that owns its reasoning.
+A new debt is listed here with the doc that owns its reasoning.
+
+- The timeout claim at a sealed leaf. The Hero claims a timeout only once
+  one has occurred and otherwise sends the proof (`hero/planner.rs`): it
+  does not plan the claim instead of the proof when the opponent's clock
+  cannot outlive the proof. This is the one place where the node does not
+  follow the strategy the honest-survival claim is conditional on
+  (cartesi/dave, `docs/dimensioning.md`, "Honest survival under the
+  budgets").
 
 Kept on purpose: `--blockchain-id` must be a chain alloy names, although the
 name only sets a client poll interval that no production path polls with and
