@@ -20,6 +20,7 @@ interface IDaveAppFactory {
     function calculateDaveAppAddress(bytes32 templateHash, uint256 claimStagingPeriod, address sentryManager, address[] memory sentries, WithdrawalConfig memory withdrawalConfig, bytes32 salt) external view returns (address appContractAddress, address daveConsensusAddress);
     function getTournamentFactory() external view returns (address);
     function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address sentryManager, address[] memory sentries, WithdrawalConfig memory withdrawalConfig, bytes32 salt) external returns (address appContract, address daveConsensus);
+    function version() external view returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata);
 }
 ```
 
@@ -190,6 +191,39 @@ interface IDaveAppFactory {
       }
     ],
     "stateMutability": "nonpayable"
+  },
+  {
+    "type": "function",
+    "name": "version",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "major",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "minor",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "patch",
+        "type": "uint64",
+        "internalType": "uint64"
+      },
+      {
+        "name": "preRelease",
+        "type": "string",
+        "internalType": "string"
+      },
+      {
+        "name": "buildMetadata",
+        "type": "string",
+        "internalType": "string"
+      }
+    ],
+    "stateMutability": "view"
   },
   {
     "type": "event",
@@ -1588,6 +1622,202 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             }
         }
     };
+    #[derive(serde::Serialize, serde::Deserialize)]
+    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    /**Function with signature `version()` and selector `0x54fd4d50`.
+```solidity
+function version() external view returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata);
+```*/
+    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
+    #[derive(Clone)]
+    pub struct versionCall;
+    #[derive(serde::Serialize, serde::Deserialize)]
+    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    ///Container type for the return parameters of the [`version()`](versionCall) function.
+    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
+    #[derive(Clone)]
+    pub struct versionReturn {
+        #[allow(missing_docs)]
+        pub major: u64,
+        #[allow(missing_docs)]
+        pub minor: u64,
+        #[allow(missing_docs)]
+        pub patch: u64,
+        #[allow(missing_docs)]
+        pub preRelease: alloy::sol_types::private::String,
+        #[allow(missing_docs)]
+        pub buildMetadata: alloy::sol_types::private::String,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    const _: () = {
+        use alloy::sol_types as alloy_sol_types;
+        {
+            #[doc(hidden)]
+            #[allow(dead_code)]
+            type UnderlyingSolTuple<'a> = ();
+            #[doc(hidden)]
+            type UnderlyingRustTuple<'a> = ();
+            #[cfg(test)]
+            #[allow(dead_code, unreachable_patterns)]
+            fn _type_assertion(
+                _t: alloy_sol_types::private::AssertTypeEq<UnderlyingRustTuple>,
+            ) {
+                match _t {
+                    alloy_sol_types::private::AssertTypeEq::<
+                        <UnderlyingSolTuple as alloy_sol_types::SolType>::RustType,
+                    >(_) => {}
+                }
+            }
+            #[automatically_derived]
+            #[doc(hidden)]
+            impl ::core::convert::From<versionCall> for UnderlyingRustTuple<'_> {
+                fn from(value: versionCall) -> Self {
+                    ()
+                }
+            }
+            #[automatically_derived]
+            #[doc(hidden)]
+            impl ::core::convert::From<UnderlyingRustTuple<'_>> for versionCall {
+                fn from(tuple: UnderlyingRustTuple<'_>) -> Self {
+                    Self
+                }
+            }
+        }
+        {
+            #[doc(hidden)]
+            #[allow(dead_code)]
+            type UnderlyingSolTuple<'a> = (
+                alloy::sol_types::sol_data::Uint<64>,
+                alloy::sol_types::sol_data::Uint<64>,
+                alloy::sol_types::sol_data::Uint<64>,
+                alloy::sol_types::sol_data::String,
+                alloy::sol_types::sol_data::String,
+            );
+            #[doc(hidden)]
+            type UnderlyingRustTuple<'a> = (
+                u64,
+                u64,
+                u64,
+                alloy::sol_types::private::String,
+                alloy::sol_types::private::String,
+            );
+            #[cfg(test)]
+            #[allow(dead_code, unreachable_patterns)]
+            fn _type_assertion(
+                _t: alloy_sol_types::private::AssertTypeEq<UnderlyingRustTuple>,
+            ) {
+                match _t {
+                    alloy_sol_types::private::AssertTypeEq::<
+                        <UnderlyingSolTuple as alloy_sol_types::SolType>::RustType,
+                    >(_) => {}
+                }
+            }
+            #[automatically_derived]
+            #[doc(hidden)]
+            impl ::core::convert::From<versionReturn> for UnderlyingRustTuple<'_> {
+                fn from(value: versionReturn) -> Self {
+                    (
+                        value.major,
+                        value.minor,
+                        value.patch,
+                        value.preRelease,
+                        value.buildMetadata,
+                    )
+                }
+            }
+            #[automatically_derived]
+            #[doc(hidden)]
+            impl ::core::convert::From<UnderlyingRustTuple<'_>> for versionReturn {
+                fn from(tuple: UnderlyingRustTuple<'_>) -> Self {
+                    Self {
+                        major: tuple.0,
+                        minor: tuple.1,
+                        patch: tuple.2,
+                        preRelease: tuple.3,
+                        buildMetadata: tuple.4,
+                    }
+                }
+            }
+        }
+        impl versionReturn {
+            fn _tokenize(
+                &self,
+            ) -> <versionCall as alloy_sol_types::SolCall>::ReturnToken<'_> {
+                (
+                    <alloy::sol_types::sol_data::Uint<
+                        64,
+                    > as alloy_sol_types::SolType>::tokenize(&self.major),
+                    <alloy::sol_types::sol_data::Uint<
+                        64,
+                    > as alloy_sol_types::SolType>::tokenize(&self.minor),
+                    <alloy::sol_types::sol_data::Uint<
+                        64,
+                    > as alloy_sol_types::SolType>::tokenize(&self.patch),
+                    <alloy::sol_types::sol_data::String as alloy_sol_types::SolType>::tokenize(
+                        &self.preRelease,
+                    ),
+                    <alloy::sol_types::sol_data::String as alloy_sol_types::SolType>::tokenize(
+                        &self.buildMetadata,
+                    ),
+                )
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolCall for versionCall {
+            type Parameters<'a> = ();
+            type Token<'a> = <Self::Parameters<
+                'a,
+            > as alloy_sol_types::SolType>::Token<'a>;
+            type Return = versionReturn;
+            type ReturnTuple<'a> = (
+                alloy::sol_types::sol_data::Uint<64>,
+                alloy::sol_types::sol_data::Uint<64>,
+                alloy::sol_types::sol_data::Uint<64>,
+                alloy::sol_types::sol_data::String,
+                alloy::sol_types::sol_data::String,
+            );
+            type ReturnToken<'a> = <Self::ReturnTuple<
+                'a,
+            > as alloy_sol_types::SolType>::Token<'a>;
+            const SIGNATURE: &'static str = "version()";
+            const SELECTOR: [u8; 4] = [84u8, 253u8, 77u8, 80u8];
+            #[inline]
+            fn new<'a>(
+                tuple: <Self::Parameters<'a> as alloy_sol_types::SolType>::RustType,
+            ) -> Self {
+                tuple.into()
+            }
+            #[inline]
+            fn tokenize(&self) -> Self::Token<'_> {
+                ()
+            }
+            #[inline]
+            fn tokenize_returns(ret: &Self::Return) -> Self::ReturnToken<'_> {
+                versionReturn::_tokenize(ret)
+            }
+            #[inline]
+            fn abi_decode_returns(data: &[u8]) -> alloy_sol_types::Result<Self::Return> {
+                <Self::ReturnTuple<
+                    '_,
+                > as alloy_sol_types::SolType>::abi_decode_sequence(data)
+                    .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                <Self::ReturnTuple<
+                    '_,
+                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                    .map(Into::into)
+            }
+        }
+    };
     ///Container for all the [`IDaveAppFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -1599,6 +1829,8 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
         getTournamentFactory(getTournamentFactoryCall),
         #[allow(missing_docs)]
         newDaveApp(newDaveAppCall),
+        #[allow(missing_docs)]
+        version(versionCall),
     }
     impl IDaveAppFactoryCalls {
         /// All the selectors of this enum.
@@ -1608,18 +1840,21 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
         ///
         /// Prefer using `SolInterface` methods instead.
         pub const SELECTORS: &'static [[u8; 4usize]] = &[
+            [84u8, 253u8, 77u8, 80u8],
             [85u8, 146u8, 255u8, 138u8],
             [126u8, 161u8, 118u8, 59u8],
             [129u8, 58u8, 26u8, 175u8],
         ];
         /// The names of the variants in the same order as `SELECTORS`.
         pub const VARIANT_NAMES: &'static [&'static str] = &[
+            ::core::stringify!(version),
             ::core::stringify!(calculateDaveAppAddress),
             ::core::stringify!(newDaveApp),
             ::core::stringify!(getTournamentFactory),
         ];
         /// The signatures in the same order as `SELECTORS`.
         pub const SIGNATURES: &'static [&'static str] = &[
+            <versionCall as alloy_sol_types::SolCall>::SIGNATURE,
             <calculateDaveAppAddressCall as alloy_sol_types::SolCall>::SIGNATURE,
             <newDaveAppCall as alloy_sol_types::SolCall>::SIGNATURE,
             <getTournamentFactoryCall as alloy_sol_types::SolCall>::SIGNATURE,
@@ -1649,7 +1884,7 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
     impl alloy_sol_types::SolInterface for IDaveAppFactoryCalls {
         const NAME: &'static str = "IDaveAppFactoryCalls";
         const MIN_DATA_LENGTH: usize = 0usize;
-        const COUNT: usize = 3usize;
+        const COUNT: usize = 4usize;
         #[inline]
         fn selector(&self) -> [u8; 4] {
             match self {
@@ -1662,6 +1897,7 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                 Self::newDaveApp(_) => {
                     <newDaveAppCall as alloy_sol_types::SolCall>::SELECTOR
                 }
+                Self::version(_) => <versionCall as alloy_sol_types::SolCall>::SELECTOR,
             }
         }
         #[inline]
@@ -1681,6 +1917,15 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             static DECODE_SHIMS: &[fn(
                 &[u8],
             ) -> alloy_sol_types::Result<IDaveAppFactoryCalls>] = &[
+                {
+                    fn version(
+                        data: &[u8],
+                    ) -> alloy_sol_types::Result<IDaveAppFactoryCalls> {
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                            .map(IDaveAppFactoryCalls::version)
+                    }
+                    version
+                },
                 {
                     fn calculateDaveAppAddress(
                         data: &[u8],
@@ -1734,6 +1979,17 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             static DECODE_VALIDATE_SHIMS: &[fn(
                 &[u8],
             ) -> alloy_sol_types::Result<IDaveAppFactoryCalls>] = &[
+                {
+                    fn version(
+                        data: &[u8],
+                    ) -> alloy_sol_types::Result<IDaveAppFactoryCalls> {
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
+                                data,
+                            )
+                            .map(IDaveAppFactoryCalls::version)
+                    }
+                    version
+                },
                 {
                     fn calculateDaveAppAddress(
                         data: &[u8],
@@ -1794,6 +2050,9 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                 Self::newDaveApp(inner) => {
                     <newDaveAppCall as alloy_sol_types::SolCall>::abi_encoded_size(inner)
                 }
+                Self::version(inner) => {
+                    <versionCall as alloy_sol_types::SolCall>::abi_encoded_size(inner)
+                }
             }
         }
         #[inline]
@@ -1816,6 +2075,9 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                         inner,
                         out,
                     )
+                }
+                Self::version(inner) => {
+                    <versionCall as alloy_sol_types::SolCall>::abi_encode_raw(inner, out)
                 }
             }
         }
@@ -2356,6 +2618,10 @@ the bytecode concatenated with the constructor's ABI-encoded arguments.*/
                     salt,
                 },
             )
+        }
+        ///Creates a new call builder for the [`version`] function.
+        pub fn version(&self) -> alloy_contract::SolCallBuilder<&P, versionCall, N> {
+            self.call_builder(&versionCall)
         }
     }
     /// Event filters.

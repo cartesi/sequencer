@@ -3,19 +3,26 @@
 This directory exists only while rollups-contracts 3.0.0-beta.2 is not
 released. It is dropped from the branch before the branch lands.
 
-Two kinds of commit make the arrangement. Those that touch only this
-directory are dropped whole: the one that adds it, and the ones that
-brought the devnet states of the release's last draft. The other is the
-bump to 3.0.0-beta.2, which stays: it loses the lines that point here, and
-its addresses are taken again from the release (the steps below).
+Two kinds of commit make the arrangement. Those whose subject begins
+`provisional:` are dropped whole: the one that adds this directory, the
+ones that brought the two devnet states, and the one that replaced the
+crate and both states when the rollups-contracts branch was rebuilt. That
+last one also sets the two hashes in the root `justfile`, which step 3
+below sets again. The other kind is the bump to 3.0.0-beta.2, which stays:
+it loses the lines that point here, and its addresses are taken again from
+the release (the steps below).
 
-It holds what that release will publish and this repository consumes:
+It holds what this repository will take from that release, built today
+from the rollups-contracts branch that adds `DaveConsensus`. No release
+exists yet, and the two archive names are that branch's proposal to the
+maintainers of rollups-contracts: if a name changes, the names in the root
+`justfile`, in `scripts/verify-toolchain-pins.sh` and in the tests'
+constants follow.
 
 - `cartesi-rollups-contracts/`: the generated Rust bindings crate, as
-  `make rust-bindings` writes it in a clone of the rollups-contracts pull
-  request that adds `DaveConsensus`. Generated code; nothing here is edited
-  by hand. The root `Cargo.toml` points the workspace at it with a
-  `[patch.crates-io]` entry.
+  `make rust-bindings` writes it in a clone of that branch. Generated code;
+  nothing here is edited by hand. The root `Cargo.toml` points the
+  workspace at it with a `[patch.crates-io]` entry.
 - `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level.tar.gz`:
   the devnet state with PRT's three-level test table and its deployment
   address files, as `make devnet-three-level` writes them in the same
@@ -34,9 +41,9 @@ sequencer's crates needs the same `[patch.crates-io]` entry: a patch applies
 only in the workspace that writes it. `sequencer/c-application-smoke.sh`
 builds such a consumer and carries the entry for that reason.
 
-Every address in the devnet state is provisional. The version string is
-part of the contracts' bytecode and the release may still change the code,
-so the addresses move once more at the release.
+Every address in the two devnet states is provisional. The version string
+is part of the contracts' bytecode and the release may still change the
+code, so the addresses move once more at the release.
 
 ## What changes when the release exists
 
