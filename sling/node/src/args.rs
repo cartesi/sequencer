@@ -16,12 +16,12 @@ use alloy_chains::NamedChain;
 use anyhow::{Context, Result, ensure};
 use cartesi_machine::Machine;
 use cartesi_rollups_contracts::{
-    dave_consensus::DaveConsensus, i_multi_level_tournament_factory::IMultiLevelTournamentFactory,
+    dave_consensus::DaveConsensus, i_cartesi_state_transition::ICartesiStateTransition,
+    i_multi_level_tournament_factory::IMultiLevelTournamentFactory,
 };
 use clap::{ArgGroup, Parser, Subcommand};
 use std::{fmt, path::PathBuf, sync::Arc, time::Duration};
 
-use crate::cartesi_state_transition::CartesiStateTransition;
 use crate::provider::{SignerSource, TransactionLane, create_rpc_provider, rpc_provider};
 
 pub(crate) const ANVIL_CHAIN_ID: u64 = 31337;
@@ -131,7 +131,7 @@ pub(crate) async fn discover_deployed_tournament(
     let state_transition = factory.stateTransition().call().await.with_context(|| {
         format!("failed to query state transition from tournament factory {tournament_factory}")
     })?;
-    let deployed = CartesiStateTransition::new(state_transition, provider);
+    let deployed = ICartesiStateTransition::new(state_transition, provider);
     let deployed_marchid = deployed.CM_MARCHID().call().await.with_context(|| {
         format!(
             "failed to query MARCHID from state transition {state_transition} configured by tournament factory {tournament_factory}"

@@ -780,9 +780,9 @@ fn replacement_fees(quote: Eip1559Estimation) -> Eip1559Estimation {
 /// arguments, or the RPC error as is. Only bindings text and hex reach the
 /// log, so the contract's bytes stay inert.
 fn describe_revert(error: &TransportError) -> String {
-    use crate::cartesi_state_transition::CartesiStateTransition::CartesiStateTransitionErrors;
     use cartesi_rollups_contracts::{
         dave_consensus::DaveConsensus::DaveConsensusErrors,
+        i_cartesi_state_transition::ICartesiStateTransition::ICartesiStateTransitionErrors,
         i_tournament::ITournament::ITournamentErrors,
     };
     let named = error.as_error_resp().and_then(|payload| {
@@ -790,7 +790,7 @@ fn describe_revert(error: &TransportError) -> String {
         let selector: [u8; 4] = data.get(..4)?.try_into().ok()?;
         let signature = DaveConsensusErrors::signature_by_selector(selector)
             .or_else(|| ITournamentErrors::signature_by_selector(selector))
-            .or_else(|| CartesiStateTransitionErrors::signature_by_selector(selector))?;
+            .or_else(|| ICartesiStateTransitionErrors::signature_by_selector(selector))?;
         Some(format!("{}: {signature}, data {data}", payload.message))
     });
     named.unwrap_or_else(|| error.to_string())

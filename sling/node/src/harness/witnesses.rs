@@ -19,12 +19,14 @@
 
 use super::tests::settle;
 use super::*;
-use crate::cartesi_state_transition::CartesiStateTransition;
 use crate::engine::machine_stf::tests::seam_witnesses;
 use crate::engine::{DisputeSource, Hashing, MachineStf, Ruler, Stf, Structure};
 use crate::merkle::Digest;
 use alloy::primitives::{B256, U256};
-use cartesi_rollups_contracts::i_multi_level_tournament_factory::IMultiLevelTournamentFactory;
+use cartesi_rollups_contracts::{
+    i_cartesi_state_transition::ICartesiStateTransition,
+    i_multi_level_tournament_factory::IMultiLevelTournamentFactory,
+};
 
 /// The epoch that holds the inputs.
 const EPOCH: u64 = 1;
@@ -103,7 +105,7 @@ impl Sealed {
         position: U256,
         proof: Vec<u8>,
     ) -> Result<Digest> {
-        let after = CartesiStateTransition::new(self.step, self.world.chain.provider().clone())
+        let after = ICartesiStateTransition::new(self.step, self.world.chain.provider().clone())
             .transitionState(
                 before.into(),
                 position,

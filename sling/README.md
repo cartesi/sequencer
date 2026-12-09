@@ -389,15 +389,14 @@ set.
   restart clears. A fresh data directory answers the change of stored
   machine format, not this: an application deployed with the previous
   generation keeps the node release that matches it. The node's bindings
-  for the consensus, the InputBox, the application and the tournaments come
-  from the `cartesi-rollups-contracts` crate, which the root `Cargo.toml`
-  pins to one exact rollups-contracts release (`ROLLUPS_CONTRACTS_VERSION`
-  in `toolchain-pins.env`); the state transition's two getters, which that
-  crate does not bind, are declared in the node
-  (`node/src/cartesi_state_transition.rs`). That release in turn pins the
-  release of cartesi/dave its tournament contracts are built from, so the
-  node reaches PRT through it: where the node's documents cite cartesi/dave,
-  the version meant is the one the pinned rollups-contracts release uses.
+  for the consensus, the InputBox, the application, the tournaments and the
+  state transition come from the `cartesi-rollups-contracts` crate, which
+  the root `Cargo.toml` pins to one exact rollups-contracts release
+  (`ROLLUPS_CONTRACTS_VERSION` in `toolchain-pins.env`). That release in
+  turn pins the release of cartesi/dave its tournament contracts are built
+  from, so the node reaches PRT through it: where the node's documents cite
+  cartesi/dave, the version meant is the one the pinned rollups-contracts
+  release uses.
 - To upgrade across a change that requires a fresh data directory, start the
   new node on a new directory with its own funded signer, let it catch up,
   then stop the old one; never wipe the only node's directory in place. The

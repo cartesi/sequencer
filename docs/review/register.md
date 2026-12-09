@@ -411,16 +411,6 @@ and the ones marked cartesi/dave stayed there.
   the node without end, and the operator sees only a restart loop. A failure
   that is permanent should end with a terminal status. (the node's README,
   operator notes; `node-architecture.md`)
-- The node declares PRT's `CartesiStateTransition` by hand
-  (`sling/node/src/cartesi_state_transition.rs`): the two getters it reads
-  at startup, `transitionState` for the harness's witness replay, and four
-  errors it names when a transaction reverts. Every other contract binding
-  comes from the `cartesi-rollups-contracts` crate, which has none for this
-  contract. The harness reads the getters from the devnet's deployment on
-  every CI run; nothing checks the list of errors, and a stale one only
-  leaves a revert unnamed in a log. The file goes when the crate binds the
-  contract, which cartesi/rollups-contracts plans for when PRT has an
-  interface for it (`ICartesiStateTransition`).
 - Open: a `--version` flag; the startup line, which names the release tag,
   stands in for it. (the node's README, operator notes)
 
