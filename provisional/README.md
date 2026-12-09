@@ -1,16 +1,8 @@
 # Provisional: the unreleased rollups-contracts 3.0.0-beta.2
 
 This directory exists only while rollups-contracts 3.0.0-beta.2 is not
-released. It is dropped from the branch before the branch lands.
-
-Two kinds of commit make the arrangement. Those whose subject begins
-`provisional:` are dropped whole: the one that adds this directory, the
-ones that brought the two devnet states, and the one that replaced the
-crate and both states when the rollups-contracts branch was rebuilt. That
-last one also sets the two hashes in the root `justfile`, which step 3
-below sets again. The other kind is the bump to 3.0.0-beta.2, which stays:
-it loses the lines that point here, and its addresses are taken again from
-the release (the steps below).
+released. It never reaches main: when the release exists the branch is
+rebuilt without it (the last section).
 
 It holds what this repository will take from that release, built today
 from the rollups-contracts branch that adds `DaveConsensus`. No release
@@ -34,34 +26,91 @@ constants follow.
   of the node's end-to-end crate starts on it.
 
 `just setup-devnet-deps` takes both archives from here instead of
-downloading them.
+downloading them. The archives keep their names when they are built anew,
+so a checkout that holds an earlier build fails the recipe's hash check:
+delete the two archives under `sequencer/tests/.deps` and run it again.
 
 Until the release, a crate outside this workspace that depends on the
 sequencer's crates needs the same `[patch.crates-io]` entry: a patch applies
 only in the workspace that writes it. `sequencer/c-application-smoke.sh`
 builds such a consumer and carries the entry for that reason.
 
-Every address in the two devnet states is provisional. The version string
-is part of the contracts' bytecode and the release may still change the
-code, so the addresses move once more at the release.
+Every address in the two devnet states is provisional. An address follows
+its contract's bytecode, the metadata hash included, so it moves if any
+source the contract is compiled from changes before the release, and
+stays if none does. The three addresses this repository holds (step 2
+below) did not move when the states were last built anew; PRT's all did.
 
 ## What changes when the release exists
 
-1. Remove this directory, the `[patch.crates-io]` entry and the `exclude`
-   line in the root `Cargo.toml`, the same patch entry in the consumer
-   manifest that `sequencer/c-application-smoke.sh` writes, and the line
-   for this directory in `.gitattributes`.
-2. Run `cargo update -p cartesi-rollups-contracts`, so `Cargo.lock` names
-   the registry and its checksum.
-3. In the root `justfile`, point `root_anvil_dump_dir` back at the
-   repository root and set the two hashes, `anvil_dump_sha256` and
-   `production_anvil_dump_sha256`, to those of the released assets.
-4. Take the addresses from the released `deployments/31337`: the ERC-20
-   portal constant in `examples/wallet/app-core/src/application/wallet.rs`,
-   the empty wallet snapshot in `sequencer/tests/fixtures`, and the InputBox
-   address in `sequencer/docs/watchdog/operator-deployment.md`. The portal
-   constant is built into the example's machine image, so both of its
-   template hashes move again. No tracked file records them (a release
-   computes them, `scripts/generate-release-manifest.sh`), so the commit
-   that takes the addresses states the new ones.
-5. Run the gates again. A change in a binding or in an address shows there.
+The branch is rebuilt by a rebase, so that no commit of main holds the
+generated crate or the archives. Nothing is added on top.
+
+Dropped whole: every commit whose subject begins `provisional:` or
+`docs(provisional):`. They touch only this directory, with two exceptions
+that go with them: the first adds this directory's two lines to
+`.gitattributes`, and one sets the two hashes in the root `justfile` that
+step 3 sets again.
+
+Folded into the bump commit: `build: the tests load the three-level devnet
+state`. The bump commit pinned the state under the plain name, which held
+the three-level table until the middle of this branch and holds the
+production table in the release; the commits between the two, which
+carry the node's disputes from its join to the workspace on, would load a
+state those disputes cannot run on. So the bump commit names the
+three-level asset and pins its hash from the start. Where the folded
+commit edits a file or a line that a later commit writes
+(`sling/e2e/src/chain.rs` is created later), that commit takes the edit.
+
+Changed where they stand, two commits that stay:
+
+- `build: bump rollups-contracts to 3.0.0-beta.2` wrote the
+  `[patch.crates-io]` entry and the `exclude` line in the root
+  `Cargo.toml`, the same patch entry in the consumer manifest that
+  `sequencer/c-application-smoke.sh` writes, the lock entry without a
+  registry, the path of the archive under this directory and its hash in
+  the root `justfile`, and the three addresses of step 2.
+- `test(sling): the built node settles two epochs on the production table`
+  set `root_anvil_dump_dir` and `production_anvil_dump_sha256` there.
+
+The steps:
+
+1. In the bump commit, remove the patch entry and the `exclude` line from
+   the root `Cargo.toml` and the patch entry from the consumer manifest in
+   `sequencer/c-application-smoke.sh`, each with the comment above it. Run
+   `cargo update -p cartesi-rollups-contracts`, so `Cargo.lock` names the
+   registry and its checksum.
+2. In the same commit, take the addresses from the released
+   `deployments/31337`: the ERC-20 portal constant in
+   `examples/wallet/app-core/src/application/wallet.rs`, the empty wallet
+   snapshot in `sequencer/tests/fixtures`, and the InputBox address in
+   `sequencer/docs/watchdog/operator-deployment.md`.
+3. In the same commit, with the fold above, set `anvil_dump_sha256` to the
+   hash of the released three-level asset and take the archive from the
+   repository's root, as main does (`root_anvil_dump_tar` there,
+   `root_anvil_dump_dir := "."` once the later commit introduces it): the
+   recipe then finds no archive in the repository and downloads. In the
+   later commit, set `production_anvil_dump_sha256` to the hash of the
+   released plain-named asset. The variable `root_anvil_dump_dir` stays,
+   since `sling/docs/test-harness.md`, "Against unreleased contracts",
+   uses it.
+4. The portal constant is built into the example's machine image. If the
+   portal's address moved, both template hashes move at the bump commit,
+   and with it at the two later commits that move them again (overflow
+   checks, dependencies to latest). The messages of those two state their
+   hashes, and the bump commit's does not yet: measure at each of the
+   three (`just canonical-print-build-hashes`) and state the hashes in
+   its message. No living document holds them, since a release computes
+   them (`scripts/generate-release-manifest.sh`).
+   `docs/review/2026-11-30-guest-image.md` holds the ones main had before
+   this branch, and asks the next change that moves them to record its own
+   and retire that record. This branch is that change whether or not the
+   portal moved: the last of the three commits retires the record.
+5. Run the gates at the new head: `bash scripts/verify-toolchain-pins.sh`,
+   `just verify`, `just sling test-harness`, `just sling test-e2e` and
+   `just test-rollups-e2e`. A change in a binding or in an address fails
+   one of them.
+
+The same rebuild does one thing that touches nothing here: the message of
+the first commit, which lays the repository out by product, gains the two
+template hashes it moved to.
