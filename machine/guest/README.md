@@ -33,7 +33,8 @@ are not published.
   lint there.
 - **`trolley`**: a safe guest-side rollup API over libcmt: the input loop,
   vouchers, notices, reports and GIO.
-- **`testsi`** (with its proc-macro crate `testsi-macros`): a host-side test
+- **`testsi`** (in `machine/testsi`, with its proc-macro crate
+  `testsi-macros`): a host-side test
   harness that loads a stored machine image and feeds it advance-state inputs.
   It uses the Cartesi Machine v0.23 Rust bindings in
   [`machine/bindings/`](../bindings/). These link the prebuilt emulator named by

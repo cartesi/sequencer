@@ -42,7 +42,8 @@ sequencer's architecture and rules, and the
 [commands](AGENTS.md#shell-and-commands) for building and testing. The sling
 node has a guide of its own, [`sling/AGENTS.md`](sling/AGENTS.md). After a
 clone, `just setup` fetches the submodule and the pinned dependencies and builds
-the stock test programs.
+the two stock test programs the tests need, echo and yield (`just programs
+build-stress` builds the third).
 
 ## License
 

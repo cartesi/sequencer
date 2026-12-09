@@ -213,12 +213,13 @@ builds and proving (`prepared ... in ...`), plus any slow tick that built
 without acting, for comparison with the deployed response and commitment
 budgets.
 
-Each transaction's gas limit is its estimate at the latest block plus half
-again, at least 650,000 (a join that pairs on inclusion measured 489,365
-more than its estimate on Sepolia under Glamsterdam's state-gas pricing,
-110,161 before), and stops at the EIP-7825 cap of 16,777,216 when the
-estimate fits under it; the largest action, a maximum-input leaf proof,
-estimates about 5.1M (about 6.04M under Glamsterdam's calldata floor). A
+Each transaction's gas limit is its estimate at the latest block plus a
+margin: half the estimate, or 650,000 where half is less (a join that pairs
+on inclusion measured 489,365 more than its estimate on Sepolia under
+Glamsterdam's state-gas pricing, 110,161 before), and stops at the EIP-7825
+cap of 16,777,216 when the estimate fits under it; the largest action, a
+maximum-input leaf proof, estimates about 5.1M (about 6.04M under
+Glamsterdam's calldata floor). A
 call whose estimate there fails, by a revert or otherwise, is not sent, and
 the next tick plans it again. A transaction
 the pool turns down on price is sent once more with its priority fee raised

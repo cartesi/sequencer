@@ -129,7 +129,7 @@ execution never produces and our image recipes reject
 (`--assert-rolling-template` exits 2 on it): the step delivers the next input
 and the machine then stays halted, while the CLI ends the epoch at the halt, a
 case [`sling/docs/computation-hash.md`](../sling/docs/computation-hash.md)
-lists, as an unverified lead, among the cases where the CLI is no reference.
+lists among the cases where the CLI is no reference (observed on v0.23.0).
 
 - The host reads the root hash, snapshots, then sends the input together with
   that root as the *revert root hash*. At an `RX_ACCEPTED` yield the emulator

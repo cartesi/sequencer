@@ -197,7 +197,7 @@ v0.23.0-test3 tag reported 0.23.0-test2, and v0.22.0's pre-releases, some
 with another uarch, reported the release's) or from an unreleased
 upstream build, so they need its package digest (the backlog).
 Where the CLI disagrees with the step it is no reference (computation-hash.md,
-the CLI exclusions).
+Where implementations must agree).
 
 `runner_settles_the_reference_root`
 (`sling/node/tests/engine_machine.rs`) checks the production
@@ -224,37 +224,47 @@ the node calls, PRT's included, and the devnet state its tests load. To try
 the node against a PRT or a `DaveConsensus` that no release carries, give it
 both from a rollups-contracts tree that has the change. For a change in PRT
 that tree first points its PRT dependency at the commit (cartesi/dave,
-`docs/build-system.md`, A change that crosses the pin). Two ways are known
-to work. Both are steps by hand: there is no tool and no CI job for them.
+`docs/build-system.md`, A change that crosses the pin). If the change adds
+or renames an interface the node calls, as `ICartesiStateTransition` was
+added, the interface also goes in `PUBLIC_CONTRACTS` in that tree's
+`Makefile`: `make rust-bindings` binds only the contracts listed there. Two
+ways are known to work. Both are steps by hand: there is no tool and no CI
+job for them.
 
 From a clone, before any tag:
 
 1. In the rollups-contracts clone, `make rust-bindings` writes the crate
-   under `out/bindings`, and `make devnet-three-level` writes `state.json`
-   and `deployments/31337` with PRT's three-level test table, the state
-   the tests load. `make devnet` writes the same two with PRT's production
-   table, for the end-to-end crate's second test.
+   under `out/bindings`, and `make release-artifacts` writes the two
+   archives under `dist/`, each under its asset's name: it builds the
+   devnet with PRT's production table and packs its `state.json` and
+   `deployments/31337`, then does the same with PRT's three-level test
+   table, the state the tests load. The two devnets write the same files
+   (`make devnet`, `make devnet-three-level`), so a clone holds the last
+   one built and each is packed before the next is built. The packing
+   needs GNU tar.
 2. Here, a `[patch.crates-io]` entry in the root `Cargo.toml` names a copy
    of that crate, and the requirement there asks for the version the crate
    declares. A copy inside this tree also goes in the workspace's
    `exclude`. A patch applies only in the workspace that writes it, so the
    consumer manifest that `sequencer/c-application-smoke.sh` writes needs
    the same entry.
-3. Pack each state with its `deployments/` as the release asset packs
-   them, under the asset's name. In the root `justfile`, point
-   `root_anvil_dump_dir` at the directory that holds the archives and pin
-   their SHA-256; `just setup-devnet-deps` unpacks them where the tests
-   look.
+3. In the root `justfile`, point `root_anvil_dump_dir` at the directory
+   that holds the two archives and pin their SHA-256 (`anvil_dump_sha256`
+   for the three-level one, `production_anvil_dump_sha256` for the other).
+   Delete any archive of the same name from `sequencer/tests/.deps`: the
+   recipe keeps one it finds there and then fails its hash check. `just
+   setup-devnet-deps` then unpacks the new ones where the tests look.
 4. Run `cargo test -p cartesi-sling-node`, `just sling test-harness` and
    `just sling test-e2e`. The node's tests read every address from
    `deployments/31337`; the sequencer's tests and the example hold some as
    constants, and their gates fail where one moved.
 
 From a pre-release tag of rollups-contracts: the tag publishes the crate,
-the Soldeer package and the devnet state, and the node moves to it as to
+the Soldeer package and the devnet states, and the node moves to it as to
 any release. That is `ROLLUPS_CONTRACTS_VERSION` in `toolchain-pins.env`,
-the requirement in the root `Cargo.toml`, the archive's hash in the root
-`justfile`, and the versioned name in the test sources that
+the requirement in the root `Cargo.toml` with `Cargo.lock` (`cargo update
+-p cartesi-rollups-contracts`), the two archives' hashes in the root
+`justfile`, and the versioned names in the test sources that
 `scripts/verify-toolchain-pins.sh` lists.
 
 The first way costs no release, and its addresses are a release's only if

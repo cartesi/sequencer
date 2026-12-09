@@ -311,6 +311,10 @@ and the ones marked cartesi/dave stayed there.
   per second for accepted, rejected and alternating inputs (a fixture that
   rejects by payload), and the disk per snapshot at the default gap. Rerun
   `just sling measure-node-vs-emulator`, last run on emulator v0.22. The
+  baseline that `just sling measure` writes
+  (`sling/docs/measurements/measurements.md`) does not say where it ran: have
+  it print the host, the thread count and the emulator's version, as the
+  other report does, before it is regenerated. The
   default gap and the aggregate-throughput price follow from these. A lead to
   verify there, the emulator team's figures on their host and echo image, not
   ours: on XFS with v0.23 a load takes 2.2 ms, the first root hash 3.0 ms, the

@@ -242,7 +242,8 @@ outputs root; a mismatch there means a node bug or corrupt local state, so it
 panics (node-architecture.md, failure policy). Every settlement read is
 pinned to the latest block where the Hero observed its win. The node depends
 on the contract deriving the stageable winner from the same standing the Hero
-reads (cartesi/rollups-contracts, `docs/dave-consensus.md`), so both sides
+reads (cartesi/rollups-contracts, `docs/dave-consensus.md`, What settlement
+rests on), so both sides
 describe one block and a tip reorg cannot fire an assert. A lost root or
 a root without a winner is an error log every tick and is never staged; a
 lost root should page a human. Its error says whether the winner ends in this

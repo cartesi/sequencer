@@ -30,12 +30,13 @@ NatSpec it names; the entries below use those terms as plain words.
   seam 1 an `RX_REJECTED` yield still reverts at the closing reset; at seam
   2 an `RX_ACCEPTED` yield still takes the next input, because the step
   reads only the pending yield. The node, the emulator's collector and its
-  CLI follow the step at both since v0.22 (computation-hash.md, the CLI
-  exclusions).
+  CLI follow the step at both since v0.22 (computation-hash.md, Where
+  implementations must agree).
 - collect API, bulk collector: the emulator's
   `cm_collect_uarch_cycle_root_hashes` and `cm_collect_mcycle_root_hashes`,
   which run a span and return its sampled roots in one call (wrapped in
-  machine/bindings `types/collect.rs`). The node calls only the uarch
+  `machine/bindings/cartesi-machine/src/machine.rs`, their results in
+  `types/collect.rs`). The node calls only the uarch
   collector (code: `Collector::Bulk`); the mcycle collector is bound but
   unused. It builds tall leaves (stride 0, height 28 or more: the two-level
   table's leaf level, heights 38 and 30) with it, bundled per big cycle;

@@ -5,7 +5,8 @@ This runbook qualifies a relay for the node's
 why, measures a candidate with `cast` and a dedicated key, and keeps the dated
 results. The node recommends a relay on L1 as cost protection against paid
 reverts, and logs at startup without one
-([node-architecture.md](../node-architecture.md), Mutation scheduling); since
+([node-architecture.md](../node-architecture.md), Mutation scheduling and
+transaction submission); since
 each hold draws on the dispute's clock past G, a relay that frees a held
 nonce quickly is preferred. Rerun it when a relay announces a change and
 before a release.
@@ -212,9 +213,10 @@ G, even with a retention setting, record R and price its draw on C.
 
 Behind a relay, the epoch manager's ERROR that a call has been planned for
 some minutes without landing, naming a last verdict rather than a failed
-estimate, means the relay holds, drops or refuses the sends. Its WARN that a
-transaction got no answer from the submit endpoint means the relay is
-unreachable, and its ERROR "failed to submit" carries the relay's rejection.
+estimate, means the relay holds, drops or refuses the sends. The transaction
+lane's WARN (`node/src/provider.rs`) that a transaction got no answer from
+the submit endpoint means the relay is unreachable, and its ERROR "failed to
+submit" carries the relay's rejection.
 The page names the newest send at the stuck nonce, a call that still
 succeeds at latest; the held transaction is an earlier send at that nonce,
 often a step whose effect has since landed some other way. Its verdict is

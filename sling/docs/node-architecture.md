@@ -240,10 +240,11 @@ part in the next epoch's dispute. G is hardcoded, since the node knows no
 block time to convert the table's budgets; revisit it if a deployment's G
 departs from 5 minutes. A read endpoint that stops following the chain fails
 nothing (it answers consistently with its old head), so the reader also logs
-ERROR on every tick whose latest block is older than G (not on anvil's chain,
-which mines only with a transaction); a stalled provider is outside the trust
-model, so it is reported, not worked around. A chain that stops producing
-blocks pages the same way but costs no clock on Ethereum, where
+ERROR on every tick that leaves it caught up, or that failed, while the
+latest block is older than G (not on anvil's chain, which mines only with a
+transaction; and not in the middle of a catch-up); a stalled provider is
+outside the trust model, so it is reported, not worked around. A chain that
+stops producing blocks pages the same way but costs no clock on Ethereum, where
 `block.number` stops with it. While latest is fresh, it also logs ERROR when
 the finalized block is more than an hour old: ingestion, joins, refunds and
 completion wait for finality, which the node cannot work around either,
@@ -843,10 +844,11 @@ EIP-7825 cap when the estimate fits under it, so the padding never makes an
 admissible call inadmissible and never funds an EIP-8037 reservoir, whose
 state gas the refund meter cannot see. A call whose estimate at latest fails,
 by a revert or otherwise, is not sent: it costs nothing, and the lane warns
-with the reason: the custom error decoded against the consensus, tournament
-and step bindings by name, or the RPC error as is. The next tick plans it
-again, so a transient failure costs one polling interval, as a failed
-planning read does. The next call of the batch takes the nonce the skipped
+with the reason: the custom error by its name in the contracts crate's
+bindings of the consensus, the tournament and the state transition, or, for
+an error none of the three declares, the RPC error as is. The next tick
+plans it again, so a transient failure costs one polling interval, as a
+failed planning read does. The next call of the batch takes the nonce the skipped
 call would have had, so a skipped move can find that call still pending on
 the next tick, and then waits behind it as it does behind any pending claim
 or refund (below). A guessed limit would not rescue it, since the pool

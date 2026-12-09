@@ -11,10 +11,11 @@ mod programs 'machine/test-programs/justfile'
 mod sling 'sling/justfile'
 
 # ── Devnet dependency pins ───────────────────────────────────────────
-# The pre-deployed Anvil state published by the rollups-contracts release,
-# plus the forge-built MockERC20 fixture. Consumed by sequencer/tests/harness — and
-# through it e2e, benchmarks, and the watchdog compare harness — so the
-# setup recipe lives here at the root; the versions come from toolchain-pins.env.
+# The pre-deployed Anvil states published by the rollups-contracts release,
+# plus the forge-built MockERC20 fixture. Consumed by sequencer/tests/harness
+# (and through it e2e, benchmarks, and the watchdog compare harness) and by
+# the node's tests (sling/node, sling/e2e), so the setup recipe lives here at
+# the root; the versions come from toolchain-pins.env.
 # The release publishes one state per tournament table. The tests load the
 # one with PRT's three-level test table, whose clocks are short enough for
 # a dispute in a test. The one under the plain name has PRT's production

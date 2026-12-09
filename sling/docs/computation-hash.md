@@ -48,10 +48,13 @@ not Keccak-256, under which T cannot equal H and the uarch cannot run. The
 emulator's C API exports H (`cm_get_uarch_pristine_hash`) and the node's
 coordinates (`CM_UARCH_STATE_START_ADDRESS` 0x400000 and
 `CM_UARCH_STATE_LOG2_SIZE` 22), and the Rust bindings read all three from it.
-This repository holds no contract source to compare these constants with;
-the deployed code of the pinned rollups-contracts release is the reference,
-and the startup comparison above is the node's check
-(`args::discover_deployed_tournament`).
+This repository holds no contract source to compare these constants with:
+PRT's `CartesiStateTransition` defines them from the emulator's constants
+(cartesi/dave, `src/state-transition/CartesiStateTransition.sol`), and its
+interface, `ICartesiStateTransition`, which the contracts crate binds,
+declares the two getters. The deployed code of the pinned
+rollups-contracts release is the reference, and the startup comparison
+above is the node's check (`args::discover_deployed_tournament`).
 The bindings test
 `uarch_pristine_hash_is_what_a_uarch_reset_restores` holds H to what a uarch
 reset writes.
