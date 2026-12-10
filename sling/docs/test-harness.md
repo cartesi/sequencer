@@ -162,6 +162,20 @@ and no dispute. The stops come at two chosen moments, not at random ones,
 and none comes at startup or while the runner works through a batch of
 inputs.
 
+What the dispute is here for: the build that ships disputing, whole, once.
+The binary, its store and its transactions carry one dispute from the root
+down to a step proof and back up. On arm64 no other automated run
+disputes: every CI job runs on amd64, and of the node's tests the release
+workflow runs this one alone. The dispute is not here to judge how the
+node plays. The opponent answers every move in time and can lose only at
+position zero, so the node never claims a win by timeout (the test
+requires that it sent none) and never proves a closing slot. A node that
+could do neither would pass this test. The harness holds both:
+`a_silent_joiner_loses_by_timeout` and
+`the_longer_clock_wins_a_sealed_leaf_by_timeout` for the first, its
+closing-slot disputes and its witness tests (the scenario inventory) for
+the second.
+
 On the production table. The second test starts the built node on the
 release's other devnet state, which carries the table PRT deploys to a live
 network: two levels, strides 2^38 and 2^0, heights 54 and 38. It reads the
