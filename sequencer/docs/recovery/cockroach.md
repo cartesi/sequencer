@@ -72,7 +72,7 @@ artifact versions, commands, checks, and timings; repeat when the state mapping,
 checkpoint/recovery behavior, or relevant release artifacts change. A native
 dump round-trip or a test using shared scheduler fixtures alone does not exercise
 the canonical-machine export boundary. The
-[Track 6 integration plan](../../../docs/plans/2026-07-coordination-tracks.md#track-6--dump--application-api-redesign)
+[Track 6 integration plan](../plans/2026-07-coordination-tracks.md#track-6--dump--application-api-redesign)
 tracks the remaining tooling and validation work; this requirement is not an
 implemented deployment gate.
 

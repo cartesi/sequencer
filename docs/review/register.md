@@ -156,7 +156,7 @@ at `6b2a233`.
   population fits in a few pages and needing a rewind on invalidation, and
   moving checkpoints off the lane (next entry). Such a table is also where
   rebuilt-baseline nonces could be seeded; see
-  [Track 6](../plans/2026-07-coordination-tracks.md#track-6--dump--application-api-redesign).
+  [Track 6](../../sequencer/docs/plans/2026-07-coordination-tracks.md#track-6--dump--application-api-redesign).
   On the read side, the lookup walks the sender's invalidated entries above its
   current nonce: about 0.11 µs each, 16 ms at 100,000, bounded by that sender's
   own rolled-back volume. A covering `(sender, nonce, batch_index)` index would
@@ -267,17 +267,17 @@ evidence: the spec's links and
   [SSZ overhead](#batch-size-accounting-omits-ssz-overhead) fix; drain sealed
   batches before the switch.
 - **Riding the port's image:** the
-  [fee table](../plans/2026-07-coordination-tracks.md#track-5--fee-exponentiation-lut),
+  [fee table](../../sequencer/docs/plans/2026-07-coordination-tracks.md#track-5--fee-exponentiation-lut),
   the [fridge bound](#bound-the-canonical-direct-input-fridge), and a setup check
   of the guest's compiled `sequencer_address`. With them come versioned gate
   and signature vectors, adding the unpinned `s ≥ n` and `v` from 29 to 34.
 
 ## Integration work owned elsewhere
 
-- [Track 3 follow-ups](../plans/2026-07-track3-feed-replay-design.md):
+- [Track 3 follow-ups](../../sequencer/docs/plans/2026-07-track3-feed-replay-design.md):
   private-engine snapshot-to-live replication and representative deployment latency,
   including checkpoint creation and complete L1-reconciliation turns.
-- [Track 6](../plans/2026-07-coordination-tracks.md#track-6--dump--application-api-redesign):
+- [Track 6](../../sequencer/docs/plans/2026-07-coordination-tracks.md#track-6--dump--application-api-redesign):
   external engine/scheduler agreement, application-specific recovery export, independent
   fee-conversion vectors, and consumer-driven ABI/checkpoint decisions.
 

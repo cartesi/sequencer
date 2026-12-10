@@ -30,7 +30,7 @@ When you change anything listed under *enforced by*, re-check every line under
   `unwrap_or_default` on data the contracts make impossible; use the loud
   variant of the same operation.
 - **Admission, terminal faults, the maintenance flush, and startup repair**
-  follow the [authority-boundary ADR](../../docs/plans/2026-08-authority-boundary-adr.md)
+  follow the [authority-boundary ADR](plans/2026-08-authority-boundary-adr.md)
   (mechanisms 1–3) and the [recovery design](recovery/README.md). Raw worker
   and HTTP launch surfaces are crate-private, and public low-level storage
   helpers are not an authority API: mutation and output authorization stay

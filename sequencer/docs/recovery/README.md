@@ -54,7 +54,7 @@ The recovery cycle crosses a process boundary:
 2. **Respawn.** The orchestrator restarts expected recovery (`10`) and retryable
    exits (`20`). Terminal exit `30` or `SIGABRT` requires investigation before a
    deliberate restart. Process
-   ownership and shutdown belong to the [authority-boundary ADR](../../../docs/plans/2026-08-authority-boundary-adr.md).
+   ownership and shutdown belong to the [authority-boundary ADR](../plans/2026-08-authority-boundary-adr.md).
 3. **Recover under the process lock, with no workers.** Check local terminal
    facts before any provider call, attempt initial L1 sync, select at most one
    repair, then inspect again after a repair.

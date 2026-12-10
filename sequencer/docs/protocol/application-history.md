@@ -188,4 +188,4 @@ writers become supported.
 
 The [integration validation record](../../../docs/review/2026-09-16-track3-validation.md)
 records wallet replica and canonical-machine evidence. Remaining consumer and
-deployment gates belong to the [Track 3 plan](../../../docs/plans/2026-07-track3-feed-replay-design.md).
+deployment gates belong to the [Track 3 plan](../plans/2026-07-track3-feed-replay-design.md).

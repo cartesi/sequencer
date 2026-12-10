@@ -160,7 +160,7 @@ so a port must halt on the same inputs. No canonical successor state exists.
 A fee exponent `n` stands for `(129/128)^n` smallest token units. The
 application converts it; [`fee_to_linear`](../../sequencer-core/src/fee.rs)
 owns the bit-exact conversion. A checked-in lookup table in its place is
-**pending** ([Track 5](../../../docs/plans/2026-07-coordination-tracks.md#track-5--fee-exponentiation-lut)).
+**pending** ([Track 5](../plans/2026-07-coordination-tracks.md#track-5--fee-exponentiation-lut)).
 
 ## Conformance
 

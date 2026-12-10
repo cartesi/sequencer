@@ -185,7 +185,7 @@ suffix. See the [history contract](../protocol/application-history.md) and
 
 The product contract is `POST /tx` acknowledgement under 500 ms; the
 [benchmark specification](../../tests/benchmarks/BENCHMARK_SPEC.md) defines
-the evaluation conditions. The [retained comparison](../review/2026-09-16-track3-validation.md)
+the evaluation conditions. The [retained comparison](../../../docs/review/2026-09-16-track3-validation.md)
 records exact revisions, workload, and same-host ACK/WS measurements. They are
 regression evidence: client/host contention and excluded startup or backlog
 work prevent interpreting them as deployment capacity. Representative latency,

@@ -7,7 +7,7 @@ file keeps the remaining work.
 |---|---|
 | Runtime contract, state sources, commands, configuration, state directory, metrics, and why it is built this way | [Watchdog README](../watchdog/README.md) |
 | Divergence playbook and drills | [Incident runbook](../watchdog/incident-runbook.md) |
-| Emulator behavior and measurements | [Cartesi Machine facts](../cartesi-machine.md) |
+| Emulator behavior and measurements | [Cartesi Machine facts](../../../docs/cartesi-machine.md) |
 | Comparison bytes an application must produce | [Application contract §6](../protocol/application-contract.md#6-checkpoint-lifecycle) |
 | `GET /finalized_state/digest` | [API contract](../api.md#operator-snapshot-endpoints-internal-only) |
 

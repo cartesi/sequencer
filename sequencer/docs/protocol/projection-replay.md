@@ -10,7 +10,7 @@ owns routes, fields, limits, and refusals; the
 
 The planned shared recovery tool supersedes this workflow, so it gets bug fixes
 only; new client work should not build on it
-([Track 3](../../../docs/plans/2026-07-coordination-tracks.md#track-3--feed--replay-protocol-redesign)).
+([Track 3](../plans/2026-07-coordination-tracks.md#track-3--feed--replay-protocol-redesign)).
 
 ## Bootstrap and handoff
 

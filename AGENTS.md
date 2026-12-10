@@ -56,7 +56,7 @@ In order of importance:
 - **App-specific sequencer.** The sequencer may link against the application, enabling validation and execution at ingress time. This is a deliberate design choice.
 - **Soft confirmations may be invalidated.** Under adversarial conditions (network, infrastructure, provider, or L1 outages), soft confirmations can be rolled back via recovery. This is by design, not a bug — it is what makes the sequencer sound in the face of liveness failures.
 - **App UX may depend on the sequencer.** Without the sequencer, user experience may degrade substantially. This is an acceptable tradeoff: the on-chain scheduler remains the canonical source of truth; the sequencer only accelerates the UX.
-- **SQLite-centered local coordination.** Components publish and consume durable local facts through their owned SQLite tables, and the on-chain scheduler remains canonical authority. HTTP ingress ↔ inclusion lane is the one deliberate in-memory exception, not a precedent for a component bus ([ADR mechanism 4](docs/plans/2026-08-authority-boundary-adr.md)).
+- **SQLite-centered local coordination.** Components publish and consume durable local facts through their owned SQLite tables, and the on-chain scheduler remains canonical authority. HTTP ingress ↔ inclusion lane is the one deliberate in-memory exception, not a precedent for a component bus ([ADR mechanism 4](sequencer/docs/plans/2026-08-authority-boundary-adr.md)).
 - **Append-oriented storage.** Avoid mutable status flags for open/closed entities; prefer write-once NULL→value transitions with one owner each, and derive cursors and heads from persisted facts rather than duplicating them as mutable fields.
 - **Assumption-driven robustness.** Every hardening mechanism must name the invariant it protects, the assumptions under which it is needed, and a trigger for revisiting them. Machinery for failures outside the supported model enlarges the state surface developers must audit and can make the system less robust rather than more.
 - **The complexity budget belongs to concurrency, mutual exclusion, durability, and hostile-L1 robustness.** This sequencer is not algorithmically complex. A large file is a smell: an invariant we're not seeing, a reasonable assumption we're not taking, or plain over-engineering. Judge every mechanism — current or proposed — against its weight.
@@ -177,7 +177,7 @@ Paths below are relative to `sequencer/sequencer/src/`:
 - **Frame** — ordering boundary; commits `safe_block` + user ops.
 - **Batch** — list of frames posted on-chain as one L1 transaction (SSZ-encoded).
 - **Tip** — the open batch at the end of the valid branch; recovery invalidates a suffix and opens a new Tip ([automatic recovery](sequencer/docs/recovery/README.md#the-state-being-repaired)).
-- **Inclusion lane** — the single ordering lane ([ADR mechanism 4](docs/plans/2026-08-authority-boundary-adr.md)); the only writer of open batch/frame state ([I17](sequencer/docs/invariants.md)) and the system's execution bottleneck.
+- **Inclusion lane** — the single ordering lane ([ADR mechanism 4](sequencer/docs/plans/2026-08-authority-boundary-adr.md)); the only writer of open batch/frame state ([I17](sequencer/docs/invariants.md)) and the system's execution bottleneck.
 - **Soft confirmation** — sequencer's predicted ordering, emitted before the batch lands on L1.
 - **Snapshot** — immutable artifact registered at every batch close; acceptance selects the comparison and recovery checkpoint ([snapshot lifecycle](sequencer/docs/snapshots/lifecycle.md)).
 
@@ -251,7 +251,7 @@ Keep three kinds of material distinct:
 
 - **Current contracts and designs** describe what holds now and why, in present
   tense, without amendment banners or "previously/no longer" narration. Some
-  current architecture documents live in `docs/plans/`; the directory name does
+  current architecture documents live in `sequencer/docs/plans/`; the directory name does
   not make their established contracts optional.
 - **Active plans** name open decisions, dependencies, and remaining work, and
   distinguish proposed behavior from implemented contracts. On completion, put
@@ -373,7 +373,7 @@ work reaches another boundary.
 | Work | Read first and why |
 |---|---|
 | Scheduler acceptance, batch nonces, direct-input ordering, or frame clock | [Scheduler semantics](sequencer/docs/protocol/scheduler-semantics.md) — canonical algorithm and the implementations that must agree. |
-| Inclusion lane, storage writes, or runtime concurrency | [Invariant register](sequencer/docs/invariants.md) — enforcement and consumers; [authority-boundary ADR](docs/plans/2026-08-authority-boundary-adr.md) — ownership, acknowledgement, admission, and terminal stop. |
+| Inclusion lane, storage writes, or runtime concurrency | [Invariant register](sequencer/docs/invariants.md) — enforcement and consumers; [authority-boundary ADR](sequencer/docs/plans/2026-08-authority-boundary-adr.md) — ownership, acknowledgement, admission, and terminal stop. |
 | Application implementation, execution, or native integration | [Application contract](sequencer/docs/protocol/application-contract.md) — determinism, progress, failure, capacity, and checkpoints; [C binding](sequencer/docs/protocol/c-application-binding.md) for native engines. |
 | Automatic recovery or danger detection | [Automatic recovery](sequencer/docs/recovery/README.md), then [preemptive.tla](sequencer/docs/recovery/preemptive.tla) and [admission.tla](sequencer/docs/recovery/admission.tla) — repair ordering and the models' bounded guarantees. |
 | Manual rebuild after lost state or a sequencer bug | [Cockroach recovery](sequencer/docs/recovery/cockroach.md) — trusted checkpoint, fixed input boundary, and fresh baseline. |
@@ -386,4 +386,4 @@ work reaches another boundary.
 | Canonical guest, machine images, or a Cartesi Machine bump | [Cartesi Machine facts](docs/cartesi-machine.md) — version pinning, host semantics, storage, memory ranges, and the guest side. |
 | The sling node | [`sling/AGENTS.md`](sling/AGENTS.md): what a node bug costs, where the node's documents are, and its test recipes. |
 | A release, or adding or bumping a GitHub Action | [`release.yml`](.github/workflows/release.yml) header — what to run before tagging; [`verify-action-pins.sh`](scripts/verify-action-pins.sh) — pin form, upstream audit, and why bumps are manual. |
-| A new mechanism, simplification, or work spanning an active track | Owning design and [invariants](sequencer/docs/invariants.md) — reasons and assumptions; [review register](docs/review/register.md) — unresolved work; [coordination tracks](docs/plans/2026-07-coordination-tracks.md) — priorities and dependencies. |
+| A new mechanism, simplification, or work spanning an active track | Owning design and [invariants](sequencer/docs/invariants.md) — reasons and assumptions; [review register](docs/review/register.md) — unresolved work; [coordination tracks](sequencer/docs/plans/2026-07-coordination-tracks.md) — priorities and dependencies. |

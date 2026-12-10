@@ -68,7 +68,7 @@ processes on one directory (a kernel process lock) or a mistyped `--data-dir`
 (open refuses a path with no database). Deliberate subversion,
 copied-directory coordination, and distributed fencing are out of scope; the
 lock is a local foot-gun guard
-([ADR mechanism 1](../../../docs/plans/2026-08-authority-boundary-adr.md#1-runtimescope-structured-process-ownership)).
+([ADR mechanism 1](../plans/2026-08-authority-boundary-adr.md#1-runtimescope-structured-process-ownership)).
 Judge mechanisms for this class against this boundary.
 
 ### Fee oracle
@@ -127,7 +127,7 @@ acknowledged user operations are already durably committed. The configured
 logging subscriber is assumed to return promptly. There is no hard
 termination deadline if logging itself blocks. Shared-process hosting or
 blocking production diagnostics would require revisiting that assumption
-([authority-boundary ADR](../../../docs/plans/2026-08-authority-boundary-adr.md)).
+([authority-boundary ADR](../plans/2026-08-authority-boundary-adr.md)).
 
 ## In-scope failure modes
 

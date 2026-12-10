@@ -25,7 +25,7 @@ There are no live deployments requiring compatibility.
 | Canonical-to-native export and incident rehearsal | Application integration and operators, under Track 6 | Before relying on that application's recovery procedure in production. |
 | Ingress latency, indexing headroom, and recovery capacity | Sequencer/application maintainers and deployment operators | Before claiming support for the target deployment workload; measure historical serving alongside ordinary traffic. |
 
-The [validation record](../review/2026-09-16-track3-validation.md) records the
+The [validation record](../../../docs/review/2026-09-16-track3-validation.md) records the
 wallet's nonempty cold bootstrap, concurrent replay/live delivery, recovery and
 rebootstrap, canonical-machine gates, and local latency measurements. Those
 results do not establish private-engine conformance or target-deployment capacity.
@@ -34,7 +34,7 @@ The reference C host has process coverage in the `c_host_` rollups E2E scenarios
 generated genesis, source-independent `EngineApp` snapshot restore, concurrent
 backlog/live replay, clean restart, stale recovery, and a fresh-era rebuild.
 Ordinary execution and recovery compare against the canonical machine. The
-[C binding guide](../../bindings/c-app-engine/README.md#reference-wallet) owns
+[C binding guide](../../c-app-engine/README.md#reference-wallet) owns
 the commands and scope. This closes the reference-host follow-up; the private
 engine and canonical-to-native exporter still require their own evidence.
 

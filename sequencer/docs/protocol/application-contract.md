@@ -121,7 +121,7 @@ rejects.
 
 The rule keeps every account's nonce in state forever. A batch-scoped
 alternative makes replay state prunable and lets the fee move to the batch; it
-is a [deferred design](../../../docs/plans/2026-10-batch-scoped-replay-protection.md).
+is a [deferred design](../plans/2026-10-batch-scoped-replay-protection.md).
 
 ### 3. The safe-block clock — `last_executed_safe_block`
 
