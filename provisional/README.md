@@ -82,6 +82,10 @@ and an address if one moved.
    message, on two lines that begin `devnet` and `sepolia`, as the earlier
    commits that moved them do. No living document holds the hashes, since
    a release computes them (`scripts/generate-release-manifest.sh`).
+   Build the Sepolia image again as well
+   (`just canonical-build-machine-image-sepolia`). A recipe that loads an
+   image builds it only when none is there, so `just test-watchdog-e2e`
+   fails on a Sepolia image from before the move and does not say why.
 6. Check the result and run the gates. `git grep -i provisional` finds
    the word in two places, neither about this directory:
    `sequencer/sequencer/src/l1/fee_oracle/uniswap.rs` and
