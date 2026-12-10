@@ -1,8 +1,8 @@
 # Sequencer and sling node
 
-Two products for Cartesi app-specific rollups, the crates both build on, and an
-example application. They are one Cargo workspace and are released together,
-from one commit.
+Two products for Cartesi app-specific rollups, the sequencer with its watchdog
+and the sling node, the crates both build on, and an example application. They
+are one Cargo workspace and are released together, from one commit.
 
 **Security-critical infrastructure.** Handle every change with the care financial systems demand.
 
