@@ -37,14 +37,10 @@ container image: `ghcr.io/cartesi/sequencer-watchdog:@TAG@` and
 ### The sling node
 
 The sling node is a validator for Cartesi Rollups applications settled by
-`DaveConsensus`, with or without a sequencer. It is a program, shipped two
-ways from one build:
-
-- a container image, `ghcr.io/cartesi/sling-node:@TAG@` and
-  `docker.io/cartesi/sling-node:@TAG@`;
-- `cartesi-sling-node-@TAG@-linux-<arch>.tar.gz`, the same binary. It is built
-  on Ubuntu 24.04 with the Cartesi Machine emulator linked in, and loads
-  libslirp, libgomp and libstdc++ from the system.
+`DaveConsensus`, with or without a sequencer. It is a program, shipped as
+`cartesi-sling-node-@TAG@-linux-<arch>.tar.gz`. The binary is built on Ubuntu
+24.04 with the Cartesi Machine emulator linked in, and loads libslirp,
+libgomp and libstdc++ from the system.
 
 ## The example, for testers
 

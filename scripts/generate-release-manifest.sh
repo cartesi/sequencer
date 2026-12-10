@@ -76,9 +76,7 @@ artifacts_json="$(cat <<EOF
   {"name":"ghcr.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"ghcr"},
   {"name":"docker.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"dockerhub"},
   {"name":"cartesi-sling-node-${tag}-linux-amd64.tar.gz","kind":"sling_node","arch":"amd64"},
-  {"name":"cartesi-sling-node-${tag}-linux-arm64.tar.gz","kind":"sling_node","arch":"arm64"},
-  {"name":"ghcr.io/cartesi/sling-node:${tag}","kind":"sling_node_image","format":"oci","arch":"multi","registry":"ghcr"},
-  {"name":"docker.io/cartesi/sling-node:${tag}","kind":"sling_node_image","format":"oci","arch":"multi","registry":"dockerhub"}
+  {"name":"cartesi-sling-node-${tag}-linux-arm64.tar.gz","kind":"sling_node","arch":"arm64"}
 ]
 EOF
 )"

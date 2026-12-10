@@ -56,11 +56,9 @@ the development shell exports it. The archive is linked
 statically; when it references libslirp, as the release package's does, the
 machine that builds and the one that runs both need libslirp installed.
 
-A release of this repository ships the node two ways from one build: a
-container image, `ghcr.io/cartesi/sling-node:<tag>` and
-`docker.io/cartesi/sling-node:<tag>`, and
-`cartesi-sling-node-<tag>-linux-<arch>.tar.gz`, the same binary. It is built
-on Ubuntu 24.04 with the emulator linked in, and loads libslirp, libgomp and
+A release of this repository ships the node as
+`cartesi-sling-node-<tag>-linux-<arch>.tar.gz`. The binary is built on
+Ubuntu 24.04 with the emulator linked in, and loads libslirp, libgomp and
 libstdc++ from the system.
 
 ## Run

@@ -9,10 +9,8 @@ is released from this repository, under this repository's tags.
 
 ### The move to this repository
 
-- The node is released from cartesi/sequencer. A release ships it as a
-  container image, `ghcr.io/cartesi/sling-node:<tag>` and
-  `docker.io/cartesi/sling-node:<tag>`, and as
-  `cartesi-sling-node-<tag>-linux-<arch>.tar.gz`, the same binary. The
+- The node is released from cartesi/sequencer. A release ships it as
+  `cartesi-sling-node-<tag>-linux-<arch>.tar.gz`. The
   archive's name gains `-linux-` and carries the tag as it is, with its
   `v`, where cartesi/dave's carried the version without it. The archive now
   holds a directory of its own name with the binary, a `RELEASE.json` and a
@@ -25,7 +23,7 @@ is released from this repository, under this repository's tags.
   (`libslirp0`, `libgomp1` and `libstdc++6` on Ubuntu). The binary
   cartesi/dave released was built in a Debian 13 container against an
   emulator built from source, so check the three libraries where the
-  archive's binary runs. The container image carries them.
+  binary runs.
 - The node's contract bindings come from the `cartesi-rollups-contracts`
   crate, pinned to one exact rollups-contracts release, 3.0.0-beta.2, the
   release it is built and tested against. It calls nothing that an
