@@ -323,3 +323,26 @@ jobs:
 
       - name: Build and smoke-test watchdog image
         run: bash sequencer/watchdog/docker-smoke.sh
+
+  # The one check the main branch requires, by this job's id. It needs every
+  # other job of this workflow and passes only if each of them succeeded, so
+  # `needs` has to name them all: scripts/verify-action-pins.sh fails if a job
+  # is missing from it. It runs always, because a job whose dependency failed
+  # is skipped, and GitHub counts a skipped required check as passed.
+  # No job of this workflow has a path condition, for the same reason: a list
+  # of paths that misses a file skips the tests of what changed and shows
+  # green. The jobs run side by side, so running them all costs no waiting.
+  required:
+    if: ${{ always() }}
+    needs: [rust, openapi, cargo-deny, sling, rollups-e2e, watchdog-docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Every other job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "${NEEDS}"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "${NEEDS}" > /dev/null
