@@ -27,8 +27,14 @@ is released from this repository, under this repository's tags.
   emulator built from source, so check the three libraries where the
   archive's binary runs. The container image carries them.
 - The node's contract bindings come from the `cartesi-rollups-contracts`
-  crate, pinned to one exact rollups-contracts release, 3.0.0-beta.2: the
-  node is for applications deployed from that release.
+  crate, pinned to one exact rollups-contracts release, 3.0.0-beta.2, the
+  release it is built and tested against. It calls nothing that an
+  application deployed from v3.0.0-beta.1 lacks: the functions, events and
+  errors it uses are declared the same in both releases (3.0.0-beta.2 adds
+  a version getter and a getter on the application factory, and the node
+  calls neither), and both are for emulator 0.23.0. This comes from
+  comparing the two releases' sources and bindings; the node was not run
+  against a v3.0.0-beta.1 deployment.
 - The node builds from this repository's one `Cargo.lock`, so the
   libraries under it moved with it: alloy, its JSON-RPC client, from 2.4.1
   to 2.8.0; the AWS KMS SDK from 1.90 to 1.134; rusqlite from 0.31 to 0.43,
