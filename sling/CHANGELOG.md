@@ -3,7 +3,8 @@
 What changes for someone who runs the node or builds on it. The node was
 released from cartesi/dave up to v3.0.0-beta.1; that repository's
 `CHANGELOG.md` holds its history until then. From its next release the node
-is released from this repository, under this repository's tags.
+is released from this repository, under this repository's tags, which
+continue the 3.0.0 line.
 
 ## Unreleased
 
@@ -47,8 +48,11 @@ is released from this repository, under this repository's tags.
   The node now names 2026-11-17, so a later update of the SDK does not
   move these defaults by itself. The node's own bound on one signing call,
   20 seconds over all its attempts, is unchanged.
-- The node's version is this repository's. It names no release by itself:
-  the startup line names the release tag, as before.
+- The node's version is this repository's. This repository's releases are
+  on the 3.0.0 line from the next one on, so the node's versions continue
+  from cartesi/dave's v3.0.0-beta.1. The version is the release's tag: the
+  startup line names it, as before, and the version in `Cargo.toml` names
+  no release.
 - Data directories from v3.0.0-beta.1 stay valid: the store's format and the
   commitment rules did not change in the move.
 
