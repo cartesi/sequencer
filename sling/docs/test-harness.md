@@ -455,6 +455,33 @@ Diagnosis disciplines the incidents taught:
 
 ## Known blind spots, by layer
 
+- The inside of a commitment is held by the engine's tests on real
+  machines (`just sling test-engine-machine`) and by nothing else. The
+  harness's chain opens one step of a dispute and the end-to-end test's
+  emulator gives one state per epoch, so a commitment that is wrong
+  between an epoch's start and its end passes both: every path of the node
+  sees the same wrong value. The tests that see it are
+  `leaf_commitments_match_the_reference_cli`,
+  `bulk_and_stepped_leaf_runs_agree`,
+  `dispute_source_matches_a_scratch_tree` and
+  `a_tall_build_resumes_after_its_stored_spans`
+  (`sling/node/tests/engine_machine.rs`).
+- The runner's fold of a window's root has one guard,
+  `runner_settles_the_reference_root`, in the same file. No test on a
+  chain stands in for it. Under the three-level table the root samples
+  every 2^24 machine cycles and `echo` answers an input in about 5 million,
+  so each input's window is one hash repeated, and a defect in how the
+  distinct runs of a window are folded cannot show. Under the production
+  table a window has distinct runs (a sample every 2^18 cycles), but the
+  test there has no dispute, so nothing opens the root it claims.
+- The harness's restarts keep the process. `Node::restart`
+  (`sling/node/src/harness/mod.rs`) drops the workers and starts them
+  again over the same data directory, inside the test's process. What a
+  process holds outside its workers survives that, so a value a fresh
+  process would read back wrong passes every `restart_after_*` test. The
+  end-to-end test's two stops are the only restarts of a real process, at
+  the two moments it chose, and what it would show of such a value is the
+  node's own WARN line.
 - The Rust tournament reader's focused suite covers the recursively owned
   `Dispute`, log-ordered local transitions, dynamic child discovery with
   the event's descriptor, strict event decoding, finalized Solid plus
