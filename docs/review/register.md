@@ -427,8 +427,44 @@ and the ones marked cartesi/dave stayed there.
   opponent that shares no code with the node and can be aimed at a
   transition, a second implementation of the commitment (the end-to-end
   test compares each epoch's final state with the emulator's command line,
-  not the tree), and disputed epochs in a row. (`test-harness.md`, Known
-  coverage gaps)
+  not the tree), and disputed epochs in a row, for which see the next
+  entry. (`test-harness.md`, Known coverage gaps)
+- A dispute in an epoch that does not start on the template. Every dispute
+  against a chain here is in epoch 0, or in epoch 1 after an epoch 0 that
+  took no input (`rolled_over_inputs` and `Sealed::over` in the harness,
+  `sling/e2e/tests/dispute.rs`), and every dispute source a test builds
+  without a chain is on epoch 0. On a live chain every dispute after the
+  first epoch with inputs starts from another state, and the node must
+  take its dispute base from that epoch's start boundary: a boundary read
+  for the wrong epoch, or the template in its place, would pass every
+  test here and lose the dispute. cartesi/dave's Lua scenarios disputed
+  such an epoch. A harness test would settle epoch 1 over one input, roll
+  epoch 2 over two and win at a window of the second; its oracle is the
+  deployed step, which accepts the node's proof, and the sealed
+  transition. (`test-harness.md`, Known coverage gaps)
+- The node's leaf proofs under the production table checked by Solidity.
+  `commitment_proofs_open_to_their_roots`
+  (`sling/node/tests/engine_machine.rs`) opens the node's proofs under
+  both tables with the node's own `MerkleProof::verify_root`, the same
+  implementation that built them. In cartesi/dave those proofs were
+  pinned to a fixture that PRT's `Commitment` library opened in a Foundry
+  test, and that test was carried nowhere. A chain checks the node's
+  proofs only where a test runs one: every harness dispute under the
+  three-level table, and the root join of the end-to-end test on the
+  production table. Nothing outside the node checks a leaf proof at the
+  production table's leaf height, 38, with position bits above 2^32. A
+  harness dispute to a leaf on the production devnet state, or one call
+  of a deployed tournament's proof check with that proof, would.
+- The order of `ITournament.BondDisposition`. The node reads a bond's
+  disposition as a number and holds the four names as constants in
+  declaration order (`sling/node/src/epoch_manager/recovery.rs`); the
+  binding carries the enum as a bare `uint8`, so the names cannot come
+  from it. In cartesi/dave a test compared the constants with the
+  interface's source, which is not here. They match the interface today.
+  If a PRT release reordered the enum, the node would misread a
+  recoverable bond, and the harness's bond tests would fail without
+  naming the cause. Wanted: the names from the contracts crate, if
+  rollups-contracts exports them, or a check where the Solidity is.
 - A dispute on the two-level tournament table of a production deployment.
   The end-to-end crate settles two undisputed epochs on the release's
   devnet state that carries it; its dispute runs on the three-level test

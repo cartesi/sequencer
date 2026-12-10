@@ -386,7 +386,12 @@ does:
   epoch. The end-to-end test compares each epoch's final state with the
   emulator's command line; the commitment itself, the tree, is compared
   with nothing outside the node on a chain.
-- Disputed epochs in a row. Every test here disputes one epoch.
+- A dispute in an epoch that does not start on the template. cartesi/dave's
+  scenarios disputed epochs in a row, the later ones from the state the
+  earlier left. Every dispute here is in epoch 0, or in epoch 1 after an
+  epoch 0 that took no input, so each disputed epoch starts on the
+  template and nothing tests that the node takes its dispute base from an
+  epoch's own start.
 - A dispute against a chain that crosses a snapshot boundary at a small
   snapshot gap. The end-to-end test runs at a gap of 2 with one input in
   the disputed epoch, and the harness at the default gap. Without a chain,
