@@ -6,7 +6,7 @@ authors = [
   "Gabriel Coutinho de Paula <gcdepaula@protonmail.com>",
   "Stephen Chen <stephenx747@gmail.com>",
 ]
-description = "A Cartesi validator reference implementation"
+description = "The sling node: a PRT validator for Cartesi Rollups applications"
 edition = { workspace = true }
 homepage = { workspace = true }
 license = { workspace = true }
