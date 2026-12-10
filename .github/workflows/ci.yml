@@ -74,12 +74,17 @@ jobs:
           sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
           sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
 
-      # The bindings' tests and the node's tests load these two images.
+      - name: Install just
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      # The bindings' tests and the node's tests load these two images. The
+      # devnet states are left out: no test of this job loads one.
       - name: Build the stock test programs
         run: |
-          machine/test-programs/script/download-deps.sh download
-          machine/test-programs/script/build-yield.sh
-          machine/test-programs/script/build-echo.sh
+          just programs download-deps
+          just programs build-programs
 
       # rust-toolchain.toml is the only Rust pin; it lists rustfmt and clippy.
       - name: Install Rust toolchain
