@@ -94,7 +94,7 @@ no-winner tournament's retained balance do not prevent local completion.
 
 ## Node data flow
 
-Three worker threads share one SQLite database (see
+Three workers share one SQLite database (see
 [`node-architecture.md`](node-architecture.md) for the concurrency model):
 
 ```
