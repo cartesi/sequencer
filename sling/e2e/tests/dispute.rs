@@ -12,10 +12,11 @@
 //!
 //! It judges less than it seems to. The chain checks one step of the
 //! node's computation, the first of the disputed epoch, which delivers a
-//! maximum-size input. The emulator's command line checks one hash per
-//! epoch, the state the node claimed at its end. The rest of each
-//! commitment only has to agree with itself; the engine's own tests hold
-//! that (sling/docs/test-harness.md).
+//! maximum-size input. The emulator's command line checks two hashes per
+//! epoch: the state the node claimed at its end, and the commitment it
+//! posted to the root, which is built from the states sampled at the
+//! root's stride. What the machine does between two samples is in neither;
+//! the engine's own tests hold that (sling/docs/test-harness.md).
 //!
 //! A second test, at the end of this file, starts the node on PRT's
 //! production table and settles two epochs there with no dispute.
@@ -314,19 +315,29 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         "epoch 3 starts at the state the node claimed for epoch 2"
     );
 
-    // The states the node claimed, against a computation that is not the
-    // node's: the emulator's command line, run from the template over the
-    // inputs as the InputBox emitted them. One hash per epoch. Epoch 2's
+    // What the node posted to each root, against a computation that is not
+    // the node's: the emulator's command line, run epoch by epoch from the
+    // template over the inputs as the InputBox emitted them. Two hashes
+    // per epoch: the state at its end, and the commitment, which is the
+    // epoch's computation hash sampled at the root's stride. Epoch 2's
     // inputs are the ones the node took in around its stop and its kill.
-    let inputs = chain.inputs().await?;
-    for (epoch, claimed) in [(1, ours.finalStateHash), (2, joined2[0].finalStateHash)] {
-        let through = sealed[epoch].inputIndexUpperBound.to::<usize>();
-        let scratch = dir.path().join(format!("emulator-{epoch}"));
-        let computed = chain.emulator_state_after(&scratch, &inputs[..through])?;
+    let mut start = chain.template.clone();
+    for (epoch, seal) in sealed.iter().take(3).enumerate() {
+        let posted = chain.commitments_joined(seal.tournament).await?;
+        let posted = posted
+            .iter()
+            .find(|event| event.submitter == node_address)
+            .with_context(|| format!("the node did not join the root of epoch {epoch}"))?;
+        let computed = chain.emulator_epoch(dir.path(), &start, seal).await?;
         assert_eq!(
-            claimed, computed,
-            "the state the node claimed for epoch {epoch}, against the emulator's after {through} inputs"
+            posted.finalStateHash, computed.state,
+            "the state the node claimed for epoch {epoch}, against the emulator's"
         );
+        assert_eq!(
+            posted.commitment, computed.commitment,
+            "the commitment the node posted to the root of epoch {epoch}, against the emulator's"
+        );
+        start = computed.machine;
     }
 
     // The consensus steps, by their events: the node, the only sentry,
@@ -378,8 +389,9 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
 /// The node on PRT's production table, the one a live deployment runs: the
 /// built binary starts on the release's devnet state that carries it and
 /// settles two epochs nobody disputes, the second with a maximum-size
-/// input. A table the node's validator refused would fail the start; a
-/// commitment the deployed tournament refused would fail the join.
+/// input and a small one. A table the node's validator refused would fail
+/// the start; a commitment the deployed tournament refused would fail the
+/// join.
 ///
 /// No dispute runs here: the table's clocks, even a devnet's, are sized
 /// for commitments that take hours, and its second level is never built.
@@ -389,6 +401,7 @@ async fn the_node_settles_two_epochs_on_the_production_table() -> Result<()> {
     let started = Instant::now();
     let mut chain = Chain::spawn(Table::Production, STAGING).await?;
     chain.add_input(vec![0xab; MAX_PAYLOAD]).await?;
+    chain.add_input(vec![0xcd]).await?;
     let root0 = chain.sealed_epochs().await?[0].tournament;
     let row = chain
         .tournament(root0)
@@ -410,24 +423,46 @@ async fn the_node_settles_two_epochs_on_the_production_table() -> Result<()> {
     settle_undisputed(&mut chain, &mut node, root1, 3).await?;
 
     let sealed = chain.sealed_epochs().await?;
-    let inputs = chain.inputs().await?;
-    assert_eq!(inputs.len(), 1);
-    let after_input = chain.emulator_state_after(&dir.path().join("emulator"), &inputs)?;
-    for (epoch, root, state) in [(0, root0, chain.template_hash), (1, root1, after_input)] {
+    assert_eq!(chain.inputs().await?.len(), 2);
+    assert_eq!(
+        sealed[1].inputIndexUpperBound - sealed[1].inputIndexLowerBound,
+        U256::from(2),
+        "both inputs are epoch 1's"
+    );
+    // The state and the commitment the node posted to each root, against
+    // the emulator's command line, as in the test above. At this table's
+    // root stride the command line samples every 2^18 cycles, so each
+    // input's window holds states from inside its run: the commitment of
+    // epoch 1 is built from distinct runs in its first window and in its
+    // second.
+    let mut start = chain.template.clone();
+    for (epoch, root) in [root0, root1].into_iter().enumerate() {
         let joined = chain.commitments_joined(root).await?;
         assert_eq!(joined.len(), 1, "epoch {epoch} has one claim");
         assert_eq!(joined[0].submitter, node_address, "and it is the node's");
+        let computed = chain
+            .emulator_epoch(dir.path(), &start, &sealed[epoch])
+            .await?;
         assert_eq!(
-            joined[0].finalStateHash, state,
+            joined[0].finalStateHash, computed.state,
             "the state the node claimed for epoch {epoch}, against the emulator's"
         );
         assert_eq!(
+            joined[0].commitment, computed.commitment,
+            "the commitment the node posted to the root of epoch {epoch}, against the emulator's"
+        );
+        assert_eq!(
             sealed[epoch + 1].initialMachineStateHash,
-            state,
+            computed.state,
             "epoch {} starts at the state the node claimed for epoch {epoch}",
             epoch + 1
         );
+        start = computed.machine;
     }
+    assert_eq!(
+        sealed[1].initialMachineStateHash, chain.template_hash,
+        "epoch 0 holds no input, so epoch 1 starts at the template"
+    );
 
     let status = node.stop(libc::SIGTERM, Duration::from_secs(10))?;
     assert_eq!(status.code(), Some(0));

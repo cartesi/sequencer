@@ -98,7 +98,8 @@ see [`docs/test-harness.md`](docs/test-harness.md#against-unreleased-contracts).
   brought (`docs/test-harness.md`, Known coverage gaps).
 - The end-to-end tests (`e2e/`) judge the built node from outside: by the
   chain, the exit status, the log, and the emulator's command line, which
-  computes the state each claim is compared with. One wins a dispute on
+  computes the state and the root commitment the node's are compared with,
+  epoch by epoch. One wins a dispute on
   PRT's three-level test table; the other settles two undisputed epochs on
   PRT's production table. Their crate links no code
   of the node, of the machine bindings or of the sequencer, and

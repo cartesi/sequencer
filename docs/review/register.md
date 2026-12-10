@@ -425,10 +425,11 @@ and the ones marked cartesi/dave stayed there.
   disputes in an epoch with inputs took over part of what they held. The
   rest has no test here: kills of the process at moments nobody chose, an
   opponent that shares no code with the node and can be aimed at a
-  transition, a second implementation of the commitment (the end-to-end
-  test compares each epoch's final state with the emulator's command line,
-  not the tree), and disputed epochs in a row, for which see the next
-  entry. (`test-harness.md`, Known coverage gaps)
+  transition, a second implementation of the commitment at every level of
+  a dispute (the end-to-end test compares each epoch's final state and
+  root commitment with the emulator's command line, and nothing under the
+  root), and disputed epochs in a row, for which see the next entry.
+  (`test-harness.md`, Known coverage gaps)
 - A dispute in an epoch that does not start on the template. Every dispute
   against a chain here is in epoch 0, or in epoch 1 after an epoch 0 that
   took no input (`rolled_over_inputs` and `Sealed::over` in the harness,

@@ -52,6 +52,12 @@ const TEMPLATE: &str = "machine/test-programs/echo/machine-image";
 /// payload padded to a word.
 pub const MAX_PAYLOAD: usize = ((1 << 16) - 4 - 9 * 32) / 32 * 32;
 
+/// A tournament's stride counts steps of the machine a dispute runs on:
+/// 2^20 of them make one cycle of the Cartesi Machine (the emulator's
+/// `CM_ROLLUP_LOG2_MAX_UARCH_CYCLES_PER_MCYCLE`). The emulator's command
+/// line samples in cycles, so its period is the stride less this.
+const LOG2_UARCH_SPAN: u64 = 20;
+
 /// The node's Anvil key.
 pub const NODE: usize = 0;
 /// The opponent's.
@@ -79,6 +85,18 @@ pub struct Mined {
     pub calldata_bytes: usize,
     pub gas_used: u64,
     pub success: bool,
+}
+
+/// One epoch as the emulator's command line computes it.
+#[derive(Debug, Clone)]
+pub struct EmulatorEpoch {
+    /// The epoch's computation hash sampled at its root tournament's
+    /// stride: the commitment an honest validator joins the root with.
+    pub commitment: FixedBytes<32>,
+    /// The machine state at the epoch's end.
+    pub state: FixedBytes<32>,
+    /// That machine, stored: the next epoch starts on it.
+    pub machine: PathBuf,
 }
 
 pub struct Chain {
@@ -317,15 +335,42 @@ impl Chain {
         Ok(inputs)
     }
 
-    /// The machine state after `inputs`, from the template, as the
-    /// emulator's command line computes it in a scratch directory of its
-    /// own under `scratch`. It reverts a rejected input, as the node must.
-    pub fn emulator_state_after(&self, scratch: &Path, inputs: &[Bytes]) -> Result<FixedBytes<32>> {
-        std::fs::create_dir_all(scratch)?;
+    /// One sealed epoch as the emulator's command line computes it, in a
+    /// scratch directory of its own under `scratch`: from the machine
+    /// stored at `start`, which is the template for epoch 0 and the
+    /// machine the epoch before ended on for every other, over the epoch's
+    /// inputs as the InputBox emitted them, sampled at the stride its root
+    /// tournament declares. It reverts a rejected input, as the node must.
+    /// The bounds, the inputs and the stride are read from the chain.
+    pub async fn emulator_epoch(
+        &self,
+        scratch: &Path,
+        start: &Path,
+        sealed: &DaveConsensus::EpochSealed,
+    ) -> Result<EmulatorEpoch> {
+        let lower = sealed.inputIndexLowerBound.to::<usize>();
+        let upper = sealed.inputIndexUpperBound.to::<usize>();
+        let all = self.inputs().await?;
+        let inputs = all
+            .get(lower..upper)
+            .with_context(|| format!("inputs {lower}..{upper} of {}", all.len()))?;
+        let row = self
+            .tournament(sealed.tournament)
+            .tournamentDescriptor()
+            .call()
+            .await?;
+        let period = row
+            .log2Stride
+            .checked_sub(LOG2_UARCH_SPAN)
+            .with_context(|| format!("a root stride of 2^{}", row.log2Stride))?;
+
+        let scratch = scratch.join(format!("emulator-{}", sealed.epochNumber));
+        std::fs::create_dir_all(&scratch)?;
         for (index, input) in inputs.iter().enumerate() {
             std::fs::write(scratch.join(format!("input-{index}.bin")), input)?;
         }
-        // Outputs, reports and proofs are off: only the state is asked for.
+        // Outputs, reports and proofs are off: only the state and the
+        // computation hash are asked for.
         let advance = format!(
             "input:{},input_file_index_begin:0,input_file_index_end:{},output:,rejected_output:,\
              output_proof:,report:,outputs_merkle_root:,outputs_merkle_root_proof:,\
@@ -338,19 +383,34 @@ impl Chain {
         let load = format!(
             "--load={},clone:{},sharing:all",
             scratch.join("machine").display(),
-            self.template.display()
+            start.display()
         );
+        let commitment = scratch.join("commitment.bin");
+        let machine = scratch.join("end");
         let arguments = [
             "--final-hash",
             "--revert-mode=stored",
             &load,
+            &format!(
+                "--mcycle-computation-hash=filename:{},log2_mcycle_period:{period}",
+                commitment.display()
+            ),
             &format!("--cmio-advance-state={advance}"),
+            &format!("--store={}", machine.display()),
         ];
-        last_hash_printed(
+        let state = last_hash_printed(
             Command::new(emulator_cli())
-                .current_dir(scratch)
+                .current_dir(&scratch)
                 .args(arguments),
-        )
+        )?;
+        let commitment = std::fs::read(&commitment)
+            .with_context(|| format!("{} was not written", commitment.display()))?;
+        Ok(EmulatorEpoch {
+            commitment: FixedBytes::try_from(commitment.as_slice())
+                .context("the computation hash is not 32 bytes")?,
+            state,
+            machine,
+        })
     }
 
     /// Transactions of `key` that mined with this selector.

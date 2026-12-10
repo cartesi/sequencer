@@ -124,8 +124,9 @@ below. Data directories from v3.0.0-beta.1 stay valid.
   are not in this repository. One end-to-end test stands where they did
   (`sling/e2e/`, `just sling test-e2e`): it starts the built node against
   Anvil, settles an epoch and wins a dispute while the node is stopped once
-  and killed once, compares the state claimed for each epoch with the
-  emulator's command line, and links no code of the node. A release runs
+  and killed once, compares the state claimed and the commitment posted
+  for each epoch with the emulator's command line, and links no code of
+  the node. A release runs
   it on the packaged binary of each architecture. The harness gains five
   disputes in an epoch with inputs. `sling/docs/test-harness.md` lists what
   the Lua scenarios covered and no test here does.

@@ -111,13 +111,17 @@ tournament, none by timeout; the leaf match sealed at position zero; a
 proof larger than the input; the root won by the node's commitment; epoch 2
 starting at the state the node claimed and holding the five inputs; epoch 3
 starting at the state the node claimed for epoch 2; and, for the three
-epochs, the node's sentry claim and that state staged. From the emulator:
-the state the node claimed for epoch 0 is the template's, and the states it
-claimed for epochs 1 and 2 are the ones `cartesi-machine` reaches from the
-template over the inputs as the InputBox emitted them (`src/chain.rs`,
-`emulator_state_after`). That is one hash per epoch from a computation
-the node did not make, and epoch 2's inputs are the ones the node took in
-around its stop and its kill. From the
+epochs, the node's sentry claim and that state staged. From the emulator,
+for each of the three epochs: the state the node claimed at the epoch's end
+and the commitment it posted to the epoch's root tournament are the ones
+`cartesi-machine` computes (`src/chain.rs`, `emulator_epoch`). The command
+line starts each epoch on the machine it stored at the end of the one
+before, the template for epoch 0, takes the epoch's inputs as the InputBox
+emitted them, and samples the machine at the root's stride, which the test
+reads from the root tournament. It reads the chain and never the node's
+data directory, so both hashes come from a computation the node did not
+make, and epoch 2's inputs are the ones the node took in around its stop
+and its kill. From the
 process: exit status 0 on each SIGTERM. From the log: no WARN or ERROR
 line but one. On Linux the node warns at every start that its data
 directory is not on XFS, which a temporary directory is not; that line is
@@ -152,14 +156,29 @@ the binary taken back out of the archive it is about to publish: there the
 released file is a file a test ran, and on arm64 it is the only run of a
 machine by that build. Besides what `just sling setup` prepares and Anvil, the
 test needs the `cartesi-machine` command line, which hashes the template
-for the deployment and computes the states the claims are compared with
-(`CARTESI_MACHINE_CLI` names another), and the recipe's check of the
-crate's dependencies needs `jq`.
+for the deployment and computes the states and the commitments the node's
+are compared with (`CARTESI_MACHINE_CLI` names another), and the recipe's
+check of the crate's dependencies needs `jq`.
+
+What the comparison of commitments adds, and what it does not. A root
+commitment is the tree over the machine's state at every sample of the
+root's stride, through the whole epoch. Equal roots mean the node and the
+emulator agree on the state after every input, not only after the last; on
+which leaf holds which sample; on the padding once the machine yields and
+after the last input; and on the fold of all of it into one hash. They
+also agree on the states sampled while the machine works on an input, where
+its run is longer than a stride. On this table a stride is 2^24 machine
+cycles: `echo` answers a small input in about 2.2 million, so a small
+input's window is one hash repeated, and answers the maximum-size input in
+about 34 million, so two samples fall inside that run. What the machine
+does between two samples is in no root, and neither are the levels under
+the root, which the node builds only in a dispute: the engine's tests hold
+those (Known blind spots, by layer).
 
 What it does not judge. The chain checks one step of the node's
-computation and the emulator one state per epoch; the rest of each
-commitment, the tree between an epoch's start and its end, only has to
-agree with itself. The dispute runs on the three-level test table, not on
+computation and the emulator the root of each epoch; the levels under the
+root only have to agree with themselves and with that one step. The
+dispute runs on the three-level test table, not on
 the two-level one of a production deployment, which gets the second test
 and no dispute. The stops come at two chosen moments, not at random ones,
 and none comes at startup or while the runner works through a batch of
@@ -184,11 +203,19 @@ release's other devnet state, which carries the table PRT deploys to a live
 network: two levels, strides 2^38 and 2^0, heights 54 and 38. It reads the
 root's stride, height and allowance from the chain and requires PRT's
 values. The node then settles the empty epoch 0 and an epoch 1 that holds
-one maximum-size input, nobody disputing. Each claimed state is compared
-with the emulator's, the node stops with status 0, and its log holds no
-line an operator would have to read. This holds that the node's validator
-accepts the table as deployed, and that the deployed tournament accepts a
-commitment the node built at the root's stride. The clocks are the ones
+a maximum-size input and a small one, nobody disputing. Each claimed state
+and each posted commitment is compared with the emulator's, as in the
+first test; the node stops with status 0, and its log holds no line an
+operator would have to read. This holds that the node's validator accepts
+the table as deployed, that the deployed tournament accepts a commitment
+the node built at the root's stride, and that the commitment is the
+emulator's. Here a stride is 2^18 machine cycles, so about 130 samples
+fall inside the run of the maximum-size input and about 8 inside the
+small one's, each a different state: the comparison of epoch 1 is the one
+place where a chain test holds how the runner folds the distinct runs of a
+window, in an epoch's first window and in a later one. A runner made to
+write a wrong hash for the first run of such a window passed this test
+before it compared commitments, and fails it now. The clocks are the ones
 PRT gives a devnet, not a live network's: a root stays open 8,400 blocks,
 which the test mines in one call. Nothing is disputed, so the table's
 second level is never built against a chain. The test takes about 11 s and
@@ -399,9 +426,10 @@ does:
   The end-to-end test's opponent shares no code but only ever loses at the
   epoch's first transition, and sends no proof; the harness's adversary,
   which can be aimed, is the node's Hero over a corrupted source.
-- A second implementation's commitment compared with the node's every
-  epoch. The end-to-end test compares each epoch's final state with the
-  emulator's command line; the commitment itself, the tree, is compared
+- A second implementation's commitment compared with the node's at every
+  level of a dispute. The end-to-end test compares each epoch's final
+  state and root commitment with the emulator's command line; the
+  commitments the node posts under the root, in a dispute, are compared
   with nothing outside the node on a chain.
 - A dispute in an epoch that does not start on the template. cartesi/dave's
   scenarios disputed epochs in a row, the later ones from the state the
@@ -480,25 +508,27 @@ Diagnosis disciplines the incidents taught:
 
 ## Known blind spots, by layer
 
-- The inside of a commitment is held by the engine's tests on real
-  machines (`just sling test-engine-machine`) and by nothing else. The
-  harness's chain opens one step of a dispute and the end-to-end test's
-  emulator gives one state per epoch, so a commitment that is wrong
-  between an epoch's start and its end passes both: every path of the node
-  sees the same wrong value. The tests that see it are
+- The inside of a commitment under the root's stride is held by the
+  engine's tests on real machines (`just sling test-engine-machine`) and
+  by nothing else. The harness's chain opens one step of a dispute, and
+  the end-to-end test's emulator gives each epoch's root, which is built
+  from the states at the root's stride. So a commitment of a lower level
+  that is wrong between two of those states passes both: every path of
+  the node sees the same wrong value. The tests that see it are
   `leaf_commitments_match_the_reference_cli`,
   `bulk_and_stepped_leaf_runs_agree`,
   `dispute_source_matches_a_scratch_tree` and
   `a_tall_build_resumes_after_its_stored_spans`
   (`sling/node/tests/engine_machine.rs`).
-- The runner's fold of a window's root has one guard,
-  `runner_settles_the_reference_root`, in the same file. No test on a
-  chain stands in for it. Under the three-level table the root samples
-  every 2^24 machine cycles and `echo` answers an input in about 5 million,
-  so each input's window is one hash repeated, and a defect in how the
-  distinct runs of a window are folded cannot show. Under the production
-  table a window has distinct runs (a sample every 2^18 cycles), but the
-  test there has no dispute, so nothing opens the root it claims.
+- The runner's fold of a window's root has two guards:
+  `runner_settles_the_reference_root`, in the same file, and the
+  end-to-end crate's comparison of each posted root with the emulator's,
+  which holds it for the binary that ships. The second is thin on the
+  three-level table, where the root samples every 2^24 machine cycles: of
+  that test's six inputs only the maximum-size one runs longer than a
+  stride, for two samples, and every other window is one hash repeated.
+  On the production table (a sample every 2^18 cycles) the two inputs'
+  windows have about 130 and 8 distinct runs.
 - The harness's restarts keep the process. `Node::restart`
   (`sling/node/src/harness/mod.rs`) drops the workers and starts them
   again over the same data directory, inside the test's process. What a
