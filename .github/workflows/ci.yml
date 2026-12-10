@@ -196,7 +196,12 @@ jobs:
   sling:
     runs-on: ubuntu-24.04
     needs: rust
-    timeout-minutes: 60
+    # A run that starts with no cache compiles the node twice (debug for
+    # the tests, release for the end-to-end test) and then runs every
+    # recipe below: an estimated 35 to 50 minutes on this runner, an hour
+    # at worst. The limit is twice that, so that it stops a job that hangs
+    # and not one that is slow.
+    timeout-minutes: 120
 
     steps:
       - name: Checkout
