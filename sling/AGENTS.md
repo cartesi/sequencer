@@ -43,6 +43,13 @@ just liveness-critical.
   cover operation and what the node requires of a JSON-RPC provider.
 - Unresolved work is in the repository's one backlog,
   [`docs/review/register.md`](../docs/review/register.md).
+- The node's history before it moved here is in cartesi/dave. This
+  repository has the commits of the files that existed at the move, through
+  their renames, each with a `Replayed-from:` trailer that names its
+  source. A commit that also changed other files is here as its part under
+  the node's paths, code that was deleted before the move is not here, and
+  no commit before the move builds here: search and bisect that range in
+  cartesi/dave.
 
 What the node plays against is defined elsewhere, and the node's documents cite
 it instead of restating it. The PRT contracts (the game, the commitment's
