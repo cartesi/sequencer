@@ -66,19 +66,31 @@ outside the repository.
 
 Dropped whole: every commit whose subject begins `provisional:` or
 `docs(provisional):`. They touch only this directory, with two exceptions
-that go with them: the first adds this directory's two lines to
-`.gitattributes`, and one sets the two hashes in the root `justfile` that
-step 3 sets again.
+that go with them: the first creates `.gitattributes`, which main does not
+have, for this directory's two lines, and one sets the two hashes in the
+root `justfile` that step 3 sets again.
 
-Folded into the bump commit: `build: the tests load the three-level devnet
-state`. The bump commit pinned the state under the plain name, which held
-the three-level table until the middle of this branch and holds the
-production table in the release; the commits between the two, which
-carry the node's disputes from its join to the workspace on, would load a
-state those disputes cannot run on. So the bump commit names the
-three-level asset and pins its hash from the start. Where the folded
-commit edits a file or a line that a later commit writes
-(`sling/e2e/src/chain.rs` is created later), that commit takes the edit.
+Folded: `build: the tests load the three-level devnet state`. The bump
+commit pinned the state under the plain name, which held the three-level
+table until the middle of this branch and holds the production table in
+the release; the commits between the two, which carry the node's disputes
+from its join to the workspace on, would load a state those disputes
+cannot run on. So the bump commit names the three-level asset and pins its
+hash from the start. The folded commit goes, with its message, and each of
+its edits goes to the commit that first writes the line it changes:
+
+- the bump commit: the root `justfile`,
+  `sequencer/tests/harness/src/paths.rs` and that file's line in
+  `scripts/verify-toolchain-pins.sh`;
+- `test(sling): drop the five checks against Solidity sources`: the
+  comment in `sling/node/src/args.rs`;
+- `build: the sling node joins the workspace`:
+  `sling/node/src/blockchain_reader/test_utils.rs` and its line in the
+  pins check;
+- `test(sling): an end-to-end test of the built node, in a crate that links
+  none of it`: `sling/e2e/src/chain.rs` and its line in the pins check;
+- `docs(sling): how to try the node against contracts no release carries`:
+  step 1 of "Against unreleased contracts" in `sling/docs/test-harness.md`.
 
 Changed where they stand, two commits that stay:
 
@@ -96,8 +108,9 @@ The steps:
 1. In the bump commit, remove the patch entry and the `exclude` line from
    the root `Cargo.toml` and the patch entry from the consumer manifest in
    `sequencer/c-application-smoke.sh`, each with the comment above it. Run
-   `cargo update -p cartesi-rollups-contracts`, so `Cargo.lock` names the
-   registry and its checksum.
+   `cargo update -p cartesi-rollups-contracts`, which reads the registry's
+   index over the network, so `Cargo.lock` names the registry and its
+   checksum.
 2. In the same commit, take the addresses from the released
    `deployments/31337`: the ERC-20 portal constant in
    `examples/wallet/app-core/src/application/wallet.rs`, the empty wallet
@@ -113,28 +126,91 @@ The steps:
    since `sling/docs/test-harness.md`, "Against unreleased contracts",
    uses it. The later commit that makes the recipe replace a stale
    archive reads the same variable and needs no change.
-4. The portal constant is built into the example's machine image. If the
-   portal's address moved, both template hashes move at the bump commit,
-   and with it at the two later commits that move them again (overflow
-   checks, dependencies to latest). The messages of those two state their
-   hashes, and the bump commit's does not yet: measure at each of the
-   three (`just canonical-print-build-hashes`) and state the hashes in
-   its message. No living document holds them, since a release computes
-   them (`scripts/generate-release-manifest.sh`).
-   `docs/review/2026-11-30-guest-image.md` holds the ones main had before
-   this branch, and asks the next change that moves them to record its own
-   and retire that record. This branch is that change whether or not the
-   portal moved: the last of the three commits retires the record.
-5. Run the gates at the new head: `bash scripts/verify-toolchain-pins.sh`,
-   `just setup`, `just verify`, `just sling test-harness`,
-   `just sling test-e2e` and `just test-rollups-e2e`. A change in a binding
-   or in an address fails one of them.
+4. The template hashes. The portal constant is built into the example's
+   machine image, so both hashes move at the bump commit, and again at the
+   two later commits that move them (overflow checks, dependencies to
+   latest). The messages of those two state their hashes, on two lines
+   that begin `devnet` and `sepolia`; the bump commit's states none.
+   Whether or not the portal's address moved, measure at the bump commit
+   (`just canonical-print-build-hashes`) and add its two lines to its
+   message. If the address moved, measure at the two later commits as
+   well and correct their lines; if it did not, they stand. No living
+   document holds the hashes, since a release computes them
+   (`scripts/generate-release-manifest.sh`).
+5. The dated record. `docs/review/2026-11-30-guest-image.md` holds the
+   hashes main had before this branch, and asks the next change that moves
+   them to record its own and retire that record. This branch is that
+   change whether or not the portal moved. `build: dependencies to their
+   latest releases`, the last of the three commits, deletes the record and
+   says so in its message. One sentence links to the record, in
+   `docs/review/2026-10-13-whole-repo-review.md`; the same commit makes it
+   name the release manifest's script. A later commit, `docs: corrections
+   from a review of the documents after the contracts rebuild`, edited a
+   link inside the record: it loses that edit, and the sentence about it
+   in its message.
+6. Messages that the steps above leave saying what is no longer so:
+   - the bump commit: its last paragraph, which begins "Provisional:",
+     goes. In its place, one sentence says that the release carries the
+     three-level table under the `-three-level` name and that this commit
+     pins it.
+   - `docs(sling): how to try the node against contracts no release
+     carries` names this directory twice, as what the branch does.
+   - `test(sling): the built node settles two epochs on the production
+     table` says the plain name held the three-level state until this
+     branch moved the tests, which after the fold no commit shows; it is
+     true of a checkout made before the release.
+   - `build: make anvil-dump replace a stale archive and its unpacked
+     state` names "the provisional archives".
+
+   When they are reworded, this prints nothing, with the last replayed
+   commit for `<replay>`:
+   `git log --format=%B <replay>..HEAD | grep -n -i provisional`.
+7. Check the result and run the gates at the new head. No commit holds
+   this directory: `git log --format=%h main..HEAD -- provisional` prints
+   nothing. Every commit is signed. Then
+   `bash scripts/verify-toolchain-pins.sh`, `just setup`, `just verify`,
+   `just sling test-harness`, `just sling test-e2e` and
+   `just test-rollups-e2e`. A change in a binding or in an address fails
+   one of them.
+
+The rebase stops on a conflict in five places, each on lines of this
+arrangement, and each is resolved to the commit's own change without those
+lines:
+
+- at the two later commits that take the fold's lines in
+  `scripts/verify-toolchain-pins.sh`: every line stays, each with the
+  `-three-level` name;
+- at `build: overflow checks in release builds, for the whole workspace`,
+  in the root `Cargo.toml`: the patch entry was the context under the
+  lines that commit adds;
+- at `test(sling): the built node settles two epochs on the production
+  table`, in the root `justfile`: that commit's block, with step 3's
+  values;
+- at the commit of step 5 that edited the record: the record stays
+  deleted.
 
 The same rebuild does one thing that touches nothing here, in the message
-of the first commit, which lays the repository out by product. The message
-gains the two template hashes that commit moved to. And its sentence "A
-crate's directory now has its package's name" is narrowed to the crates
-that commit renamed a directory for: three directories it left do not
-carry their package's name (`sequencer/tests/e2e` holds `rollups-e2e`,
-`sequencer/tests/harness` holds `rollups-harness`,
-`sequencer/watchdog/test-guest` holds `watchdog-test-guest`).
+of the first commit, which lays the repository out by product. It is done
+last, since it gives every later commit a new id and nothing else. The
+message gains the two template hashes that commit moved to, at its end, on
+the two lines of step 4. And one sentence of it claims a rule that three
+directories do not keep. "A crate's directory now has its package's name
+(sdk/rust-client is sequencer/sequencer-rust-client, bindings/c-app-engine
+is sequencer/c-app-engine, and so on)." becomes: "A crate that leaves sdk/
+or bindings/ sits in a directory with its package's name (sdk/rust-client
+is sequencer/sequencer-rust-client, bindings/c-app-engine is
+sequencer/c-app-engine). Three directories carry another name than their
+package's, as before: sequencer/tests/e2e holds rollups-e2e,
+sequencer/tests/harness holds rollups-harness and
+sequencer/watchdog/test-guest holds watchdog-test-guest."
+
+All of this but the measurements and the gates was rehearsed on
+2026-12-10. The replay, run from the parent of the deleting commit in
+cartesi/dave's branch as it stood that day, gave the same 791 commits.
+The rest was done on a copy of the branch, with the crate and the archives
+of this directory standing in for the release. The list of the fold's
+commits, steps 5 and 6 and the list of conflicts are what that rehearsal
+had to work out; they were not written before it. Its result: the 8
+`provisional:` commits dropped, 1 folded, 71 of the branch's own commits
+left, no commit holding this directory, every commit signed, and the
+later commit that changed the fetch recipe carried over with no edit.
