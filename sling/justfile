@@ -42,14 +42,16 @@ doctor:
     @just devnet-states-ready
     @echo "doctor: the emulator's library, the stock programs and both devnet states are there"
 
-# With every other test that spawns Anvil. One test at a time: a child
-# spawned from one thread inherits, until its exec, the open files of
-# machines the other threads hold, and with them their locks
+# Every ignored test of the node's library but the KMS one, which has its
+# own recipe: the harness and every other test that spawns Anvil. An ignored
+# test added to any module runs here without a line changing. One test at a
+# time: a child spawned from one thread inherits, until its exec, the open
+# files of machines the other threads hold, and with them their locks
 # (sling/docs/test-harness.md).
 # the node's workers against a deterministic Anvil over the devnet state
 test-harness: doctor
     cargo test --locked -p cartesi-sling-node --lib -- --ignored --test-threads 1 \
-      harness:: blockchain_reader:: provider:: args::
+      --skip kms::
 
 # Many machines are open at once, hence the raised limit on open files.
 # the engine against real machines on the stock programs
