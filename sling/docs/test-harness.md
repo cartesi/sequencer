@@ -406,6 +406,14 @@ Other gaps:
   is a compile-time constant on every side; sealing at it, the last-slot
   opening and the last stride are pinned in Foundry and the engine toy).
 - Provider misbehavior: RPC errors, long-range log splits, throttling.
+- A node that is right and slow. No test fails because an answer came
+  late. In the harness the test mines the blocks and runs each pass of
+  the workers itself, so the chain's clock waits for the node. The end-to-end
+  test mines four blocks a second against a response that is free for 25
+  blocks, about six seconds, with the node polling every second. That
+  the node answers in time under a live network's clocks is an
+  assumption of these tests: `just sling measure-node-vs-emulator` times
+  the node's work, and nothing here fails on the result.
 - Multiple honest nodes defending the same epoch concurrently.
 - A dispute under PRT's production table. The release's second devnet state
   carries the table as PRT deploys it, with a devnet's clocks, and the
