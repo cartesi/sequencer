@@ -16,7 +16,7 @@ the harness's disputes in an epoch with inputs took over part of what they
 covered; the rest is listed under
 [Known coverage gaps](#known-coverage-gaps).
 
-Plain `cargo test` (the root `just test`) leaves ignored the node's tests
+`cargo test --workspace` (the root `just test`) leaves ignored the node's tests
 that need a chain, run real machines for minutes, need the network, or need
 Docker. Each ignored test names the recipe of `sling/justfile` that runs it,
 and they need what `just sling setup` prepares: the stock test programs and

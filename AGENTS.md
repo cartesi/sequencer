@@ -279,9 +279,11 @@ fixture trait, divergence markers); cross-crate signing helpers live in
 
 Some `sequencer` tests use Anvil (Foundry). They run by default and fail with a
 clear message if `anvil` is not on PATH. Use the configured Nix/direnv environment
-or install Foundry. `canonical-test` additionally needs the Cartesi Machine
-library named by `LIBCARTESI_PATH`/`INCLUDECARTESI_PATH` (the devshell exports
-both) and libslirp.
+or install Foundry. The machine bindings, the sling node and `canonical-test`
+link the Cartesi Machine library named by `LIBCARTESI_PATH`/`INCLUDECARTESI_PATH`
+(the devshell exports both) and libslirp, so a build or a test of the whole
+workspace needs both. The node's default tests also load the stock test
+programs, which `just sling setup` prepares.
 
 An ignored test names, in its `#[ignore]` reason, the recipe that runs it, and
 CI runs every such recipe. The one exception is `just sling test-live-rpc`,
@@ -305,12 +307,16 @@ it, with the riscv64 target and `rust-src`, before each build
 `git submodule update --init` after a clone (`just setup` runs it).
 
 ```bash
-direnv exec . cargo check
+direnv exec . cargo check --workspace        # `just check`
 direnv exec . cargo test --workspace --exclude canonical-test
 direnv exec . cargo test -p sequencer --lib  # includes Anvil-backed tests
 direnv exec . cargo fmt --all
-direnv exec . cargo clippy --all-targets --all-features -- -D warnings
+direnv exec . cargo clippy --workspace --all-targets --all-features -- -D warnings
 ```
+
+Without `--workspace`, Cargo at the root builds only the default members, the
+sequencer and the wallet example's binary: a bare `cargo check`, `cargo test`
+or `cargo clippy` compiles nothing of the sling node or the machine bindings.
 
 The shared command harness is in [`sequencer/sequencer/src/harness.rs`](sequencer/sequencer/src/harness.rs).
 See [Running the sequencer](sequencer/docs/running.md) for the two-phase `setup` / `run` workflow.
@@ -322,7 +328,7 @@ See [Running the sequencer](sequencer/docs/running.md) for the two-phase `setup`
 - Keep inclusion-vs-rejection semantics explicit for transaction handling.
 - Preserve API error shape and status code mapping unless intentionally changing the API contract.
 - Add or update tests when logic changes.
-- Run at least `cargo check` before finishing.
+- Run at least `cargo check --workspace` before finishing.
 - Read the relevant recovery guide and both current TLA+ models before touching
   recovery code, and the threat model before touching trust-boundary code.
 - Check [`sequencer/docs/invariants.md`](sequencer/docs/invariants.md) before changing anything it lists as load-bearing (storage changes cross writer boundaries even when the SQL looks local), the owning design for its assumptions, and [`docs/review/register.md`](docs/review/register.md) for unresolved work in the code you're about to touch. Verify review claims against current code.
@@ -359,7 +365,7 @@ Keep schema bootstrap (initial open rows and invariants) explicit and determinis
 
 Before finishing a change, ensure:
 
-1. Code compiles (`cargo check`).
+1. Code compiles (`cargo check --workspace`; a bare `cargo check` skips the sling node).
 2. Changed behavior is covered by tests, or explain why tests are pending.
 3. Formatting and lints are clean, or list any unresolved warnings explicitly.
 4. PR summary includes **what changed**, **why it changed**, and **risk / compatibility notes**.

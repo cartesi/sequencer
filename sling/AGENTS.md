@@ -59,7 +59,7 @@ and build none: `LIBCARTESI_PATH` names the directory that holds `libcartesi.a`
 (the development shell and CI export it).
 
 ```bash
-cargo test --locked -p cartesi-sling-node   # the default tests
+cargo test --locked -p cartesi-sling-node   # the default tests; they load the stock programs
 just sling                                  # lists the recipes below
 just sling test-harness                     # the workers against Anvil
 just sling test-engine-machine              # the engine on real machines
