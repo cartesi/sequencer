@@ -186,11 +186,8 @@ jobs:
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - name: Stock test programs and the devnet state
-        run: |
-          just programs download-deps
-          just programs build-programs
-          just setup-devnet-deps
+      - name: Stock test programs and the devnet states
+        run: just sling setup
 
       - name: The packaged node, end to end
         env:
