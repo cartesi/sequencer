@@ -25,10 +25,11 @@ constants follow.
   clocks are the ones PRT gives a devnet, not a live network's. One test
   of the node's end-to-end crate starts on it.
 
-`just setup-devnet-deps` takes both archives from here instead of
-downloading them. The archives keep their names when they are built anew,
-so a checkout that holds an earlier build fails the recipe's hash check:
-delete the two archives under `sequencer/tests/.deps` and run it again.
+`just sling setup` (and the root `just setup`) takes both archives from
+here instead of downloading them. The archives keep their names when they
+are built anew; the recipe then replaces the earlier ones under
+`sequencer/tests/.deps` and what was unpacked from them, and until it has
+run, `just sling doctor` and the node's test recipes stop and say so.
 
 Until the release, a crate outside this workspace that depends on the
 sequencer's crates needs the same `[patch.crates-io]` entry: a patch applies
@@ -45,6 +46,23 @@ below) did not move when the states were last built anew; PRT's all did.
 
 The branch is rebuilt by a rebase, so that no commit of main holds the
 generated crate or the archives. Nothing is added on top.
+
+First, the replayed history. The commits under this branch's own were
+replayed from cartesi/dave's main of 2026-12-10, and each names its source
+in a `Replayed-from:` trailer. cartesi/dave's own pull request deletes the
+node there, and until it lands a change to the node can still merge on
+cartesi/dave's main, where this branch would not have it and no gate here
+would fail. So the rebuild begins by running the replay again, with the
+same list of paths, from the parent of the commit that deletes the node on
+cartesi/dave's main (`chore: delete the rollups node`): no earlier commit
+of that pull request touches a replayed path. The replay is deterministic.
+If nothing touched a replayed path in between, it gives the same commits
+and this step changes nothing. If something did, it arrives as a replayed
+commit, this branch's own commits are put back on the new replay, and a
+file both changed is resolved by hand, in the commit of this branch that
+changed it. The replay's script, its list of paths and the script that
+puts the own commits back are kept with the notes of this pull request,
+outside the repository.
 
 Dropped whole: every commit whose subject begins `provisional:` or
 `docs(provisional):`. They touch only this directory, with two exceptions
@@ -93,7 +111,8 @@ The steps:
    later commit, set `production_anvil_dump_sha256` to the hash of the
    released plain-named asset. The variable `root_anvil_dump_dir` stays,
    since `sling/docs/test-harness.md`, "Against unreleased contracts",
-   uses it.
+   uses it. The later commit that makes the recipe replace a stale
+   archive reads the same variable and needs no change.
 4. The portal constant is built into the example's machine image. If the
    portal's address moved, both template hashes move at the bump commit,
    and with it at the two later commits that move them again (overflow
@@ -107,10 +126,15 @@ The steps:
    and retire that record. This branch is that change whether or not the
    portal moved: the last of the three commits retires the record.
 5. Run the gates at the new head: `bash scripts/verify-toolchain-pins.sh`,
-   `just verify`, `just sling test-harness`, `just sling test-e2e` and
-   `just test-rollups-e2e`. A change in a binding or in an address fails
-   one of them.
+   `just setup`, `just verify`, `just sling test-harness`,
+   `just sling test-e2e` and `just test-rollups-e2e`. A change in a binding
+   or in an address fails one of them.
 
-The same rebuild does one thing that touches nothing here: the message of
-the first commit, which lays the repository out by product, gains the two
-template hashes it moved to.
+The same rebuild does one thing that touches nothing here, in the message
+of the first commit, which lays the repository out by product. The message
+gains the two template hashes that commit moved to. And its sentence "A
+crate's directory now has its package's name" is narrowed to the crates
+that commit renamed a directory for: three directories it left do not
+carry their package's name (`sequencer/tests/e2e` holds `rollups-e2e`,
+`sequencer/tests/harness` holds `rollups-harness`,
+`sequencer/watchdog/test-guest` holds `watchdog-test-guest`).
