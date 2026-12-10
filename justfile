@@ -81,13 +81,28 @@ ensure-sepolia-machine-image:
 
 # One Anvil dump of the rollups-contracts release under sequencer/tests/.deps:
 # fetched (from the repository if a copy is there), SHA256-verified, unpacked.
-# An archive fetched anew replaces what was unpacked under its name before.
+# The recipe leaves nothing for a person to delete. An archive already there
+# that is not the pinned one is fetched again, and the state is unpacked
+# again unless it came from the pinned archive: `.archive-sha256` beside
+# `state.json` holds the hash of the archive it was unpacked from.
 [private]
 anvil-dump name sha256:
-    @mkdir -p {{anvil_dump_deps}}
-    @if [[ ! -f {{anvil_dump_deps}}/{{name}}.tar.gz ]]; then rm -rf {{anvil_dump_deps}}/{{name}}; if [[ -f {{root_anvil_dump_dir}}/{{name}}.tar.gz ]]; then cp {{root_anvil_dump_dir}}/{{name}}.tar.gz {{anvil_dump_deps}}/; else wget {{anvil_dump_url}}/{{name}}.tar.gz -O {{anvil_dump_deps}}/{{name}}.tar.gz; fi; fi
-    @echo "{{sha256}}  {{anvil_dump_deps}}/{{name}}.tar.gz" | shasum -a 256 -c - >/dev/null || { echo "SHA256 mismatch for {{anvil_dump_deps}}/{{name}}.tar.gz — delete it and re-run 'just setup'"; exit 1; }
-    @if [[ ! -f {{anvil_dump_deps}}/{{name}}/state.json ]]; then rm -rf {{anvil_dump_deps}}/{{name}}; mkdir -p {{anvil_dump_deps}}/{{name}}; tar -xzf {{anvil_dump_deps}}/{{name}}.tar.gz -C {{anvil_dump_deps}}/{{name}}; fi
+    #!/usr/bin/env bash
+    set -euo pipefail
+    archive="{{anvil_dump_deps}}/{{name}}.tar.gz"
+    state="{{anvil_dump_deps}}/{{name}}"
+    source="{{anvil_dump_url}}/{{name}}.tar.gz"
+    if [[ -f "{{root_anvil_dump_dir}}/{{name}}.tar.gz" ]]; then
+        source="{{root_anvil_dump_dir}}/{{name}}.tar.gz"
+    fi
+    machine/test-programs/script/fetch.sh "$source" "{{sha256}}" "$archive"
+    if [[ "$(cat "$state/.archive-sha256" 2>/dev/null)" != "{{sha256}}" ]]; then
+        rm -rf "$state" "$state.unpacking"
+        mkdir -p "$state.unpacking"
+        tar -xzf "$archive" -C "$state.unpacking"
+        echo "{{sha256}}" > "$state.unpacking/.archive-sha256"
+        mv "$state.unpacking" "$state"
+    fi
 
 # Rollups-contracts anvil dumps (SHA256-verified) + sequencer/tests/contracts fixtures.
 setup-devnet-deps: (anvil-dump anvil_dump_name anvil_dump_sha256) (anvil-dump production_anvil_dump_name production_anvil_dump_sha256)

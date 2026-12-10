@@ -251,9 +251,9 @@ From a clone, before any tag:
 3. In the root `justfile`, point `root_anvil_dump_dir` at the directory
    that holds the two archives and pin their SHA-256 (`anvil_dump_sha256`
    for the three-level one, `production_anvil_dump_sha256` for the other).
-   Delete any archive of the same name from `sequencer/tests/.deps`: the
-   recipe keeps one it finds there and then fails its hash check. `just
-   setup-devnet-deps` then unpacks the new ones where the tests look.
+   `just setup-devnet-deps` then replaces the archives and the unpacked
+   states of the same names under `sequencer/tests/.deps`, where the tests
+   look.
 4. Run `cargo test -p cartesi-sling-node`, `just sling test-harness` and
    `just sling test-e2e`. The node's tests read every address from
    `deployments/31337`; the sequencer's tests and the example hold some as

@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # Download URL to DEST unless DEST already has the pinned SHA-256. DEST is
-# replaced only by a verified download, so it is never half-written.
+# replaced only by a verified download, so it is never half-written, and a
+# DEST with another hash is replaced, not kept. URL may instead be the path
+# of a local file, which is copied under the same check.
 set -euo pipefail
 
 if (($# != 3)) || [[ ! "$2" =~ ^[0-9a-f]{64}$ ]]; then
-    printf 'usage: fetch.sh URL SHA256 DEST\n' >&2
+    printf 'usage: fetch.sh URL|FILE SHA256 DEST\n' >&2
     exit 2
 fi
 readonly url=$1 sha=$2 dest=$3
@@ -25,7 +27,11 @@ fi
 mkdir -p -- "$(dirname -- "$dest")"
 temporary="$(mktemp "$(dirname -- "$dest")/.$(basename -- "$dest").fetch.XXXXXX")"
 trap 'rm -f -- "$temporary"' EXIT
-curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$temporary" "$url"
+if [[ -f "$url" ]]; then
+    cp -- "$url" "$temporary"
+else
+    curl -fsSL --retry 5 --retry-delay 5 --retry-all-errors -o "$temporary" "$url"
+fi
 if ! matches "$temporary"; then
     printf 'error: %s does not match SHA-256 %s\n' "$url" "$sha" >&2
     exit 1
