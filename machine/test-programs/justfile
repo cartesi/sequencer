@@ -33,11 +33,6 @@ build-echo: (clean "echo")
 # required lightweight fixtures
 build-programs: build-yield build-echo
 
-# build echo and yield unless their images are already there
-ensure-programs:
-  @test -d yield/machine-image || just build-yield
-  @test -d echo/machine-image || just build-echo
-
 # acquire both pinned release inputs without discarding valid cached copies
 [script]
 download-deps:
