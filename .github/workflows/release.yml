@@ -3,14 +3,32 @@
 # machine images (the toy wallet, shipped for testers and named `example-...`).
 # The image goes to ghcr.io + docker.io (requires DOCKERHUB_USERNAME /
 # DOCKERHUB_TOKEN org or repo secrets, same as cartesi/cli).
-# Release builds start cold: no step restores a cache that other refs wrote.
-# Each architecture's build runs the node's end-to-end test on the binary
-# taken back out of its archive, and uploads nothing if it fails.
+#
+# Two things are checked before anything is published, and they are not the
+# same thing. CI checks the code: the `ci` job calls ci.yml on the tagged
+# commit, the jobs a pull request has to pass, and neither the image nor the
+# release is published unless every one of them succeeded. Each
+# architecture's build checks the artifact: it runs the node's end-to-end
+# test on the binary taken back out of its archive, and uploads nothing if
+# it fails.
+# The builds of what is released start cold: no step of theirs restores a
+# cache that other refs wrote. The called CI jobs use their caches, as they
+# do on main.
+#
 # Before tagging, run `bash scripts/verify-toolchain-pins.sh --upstream`, fix
 # what it flags, then run `bash scripts/verify-action-pins.sh --upstream` and
 # bump, or knowingly keep, each pin it flags. An action only this workflow uses gets
-# no CI run, so a bumped one first runs at the tag; if it fails, fix it on main
-# and dispatch this workflow for the same tag. If sequencer/sequencer/src/storage/migrations/
+# no CI run, so a bumped one first runs at the tag. If the run fails there
+# for a reason that is the workflow's, fix it on main and dispatch this
+# workflow for the same tag: a dispatch takes the workflow from main and the
+# code from the tag. A failure of the tagged code is not fixed that way: CI
+# runs on the tag's commit, so the fix needs a tag on a new commit.
+# The dispatch works only until the release is published. A published
+# release is final: its assets cannot be replaced and its tag cannot move
+# (GitHub's immutable releases, which this repository turns on), so the
+# first job stops a run for such a tag, and what has to change ships under a
+# new tag.
+# If sequencer/sequencer/src/storage/migrations/
 # changed since the previous tag, say so in the release notes: operators upgrade
 # across a schema change by rebuilding (sequencer/docs/running.md#upgrades).
 
@@ -23,7 +41,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing release tag to rebuild (e.g. v0.1.0-alpha.1)"
+        description: "A tag whose release is not published yet (e.g. v3.0.0)"
         required: true
         type: string
       prerelease:
@@ -48,8 +66,47 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  # A published release is final (the header says why), so a run for its tag
+  # stops here, before anything is built or pushed. GitHub answers this
+  # lookup for a published release only: a tag with no release passes, and so
+  # does one with a draft, which the last job completes.
+  unpublished:
+    name: The tag has no published release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Ask GitHub for the tag's release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          GH_TELEMETRY: "false"
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if found="$(gh api "repos/${GH_REPO}/releases/tags/${TAG}" --jq .html_url 2>&1)"; then
+            echo "::error::${TAG} is published (${found}). A published release is not rebuilt: what has to change ships under a new tag."
+            exit 1
+          fi
+          # Anything but "no such release" is a failure to ask, not an answer.
+          if ! grep -q 'HTTP 404' <<< "${found}"; then
+            echo "::error::could not ask GitHub about ${TAG}: ${found}"
+            exit 1
+          fi
+
+  # The code, checked as a pull request's is: every job of ci.yml, on the
+  # commit the builds below check out.
+  ci:
+    name: CI
+    needs: unpublished
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.sha }}
+
   build-binaries:
     name: Build wallet-sequencer and the sling node (${{ matrix.arch }})
+    needs: unpublished
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -219,6 +276,7 @@ jobs:
 
   build-canonical-machine-image:
     name: Build canonical machine images
+    needs: unpublished
     runs-on: ubuntu-24.04
     steps:
       # A push builds the pushed commit; a dispatch builds the named tag, fully
@@ -274,8 +332,15 @@ jobs:
             dist/example-canonical-machine-image-*.tar.gz
             dist/canonical-template-hashes.txt
 
+  # A pushed image cannot be taken back by a release that then fails, so
+  # this job waits for everything else that can stop the release: the tests
+  # and the two builds.
   build-watchdog-image:
     name: Build and push watchdog image
+    needs:
+      - ci
+      - build-binaries
+      - build-canonical-machine-image
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -355,6 +420,7 @@ jobs:
     name: Publish GitHub Release
     runs-on: ubuntu-24.04
     needs:
+      - ci
       - build-binaries
       - build-canonical-machine-image
       - build-watchdog-image
@@ -401,8 +467,10 @@ jobs:
           sha256sum *.tar.gz *.json > SHA256SUMS
 
       # gh ships with the runner image, so no third-party code holds contents:write.
-      # A tag push creates the release. A dispatch rebuild finds it, published or
-      # draft, replaces its same-name assets, and publishes it if it was a draft.
+      # A run that finds no release creates it. A run that finds a draft, left
+      # by an earlier run or made by hand, replaces its same-name assets and
+      # publishes it. A published release does not get here: the workflow's
+      # first job stops a run for its tag.
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -419,8 +487,8 @@ jobs:
           # A view that fails for another reason also falls through to create, whose
           # check refuses to duplicate a published release.
           if gh release view --json url -- "${TAG}" > /dev/null; then
-            # A rebuild leaves the release's text alone: someone may have added
-            # notes to it since.
+            # The draft's text is left alone: someone may have written notes
+            # in it.
             gh release upload --clobber -- "${TAG}" "${assets[@]}"
             gh release edit --prerelease="${PRERELEASE}" --draft=false -- "${TAG}"
           else

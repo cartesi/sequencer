@@ -1,17 +1,30 @@
 name: CI
 
-# Pull requests, plus pushes to main and release tags; a branch is checked
-# through its PR, so it does not also run on push.
+# Pull requests and pushes to main; a branch is checked through its PR, so it
+# does not also run on push. A release tag does not start this workflow by
+# itself: the release workflow calls it on the tagged commit, and publishes
+# nothing unless it passed (release.yml).
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_call:
+    inputs:
+      # What every job checks out. A release names its tag's commit, because
+      # on a dispatch the event's commit is the branch the workflow came from
+      # and not the tag. Empty, as on a pull request and on a push, is the
+      # event's commit.
+      ref:
+        type: string
+        default: ""
 
 # A new push to a PR cancels that PR's older run. Every other run is its own
-# group, so runs on main and tags are never cancelled or queued.
+# group, so runs on main are never cancelled or queued. The group's name is
+# written out and not read from `github.workflow`: called by a release, this
+# workflow sees the release's name there, and a group that a called workflow
+# shares with its caller cancels the caller.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -31,6 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
           # libcmt is built from the machine-guest-tools submodule.
           submodules: true
@@ -130,6 +144,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Load toolchain pins
@@ -154,6 +169,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Load toolchain pins
@@ -186,6 +202,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
           # The root `just setup` initializes submodules. This job runs the
           # node's part of it, and a checkout without credentials could not
@@ -262,6 +279,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
           # libcmt is built from the machine-guest-tools submodule.
           submodules: true
@@ -313,6 +331,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Load toolchain pins
