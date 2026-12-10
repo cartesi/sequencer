@@ -14,7 +14,7 @@ clean PROGRAM:
   esac
   rm -rf -- "$program/machine-image"
 
-# yield
+# build yield, whose loop yields accepted and rejected in turn
 build-yield: (clean "yield")
   ./script/build-yield.sh
 
@@ -26,14 +26,14 @@ build-yield: (clean "yield")
 build-stress: (clean "stress")
   ./script/build-stress.sh
 
-# echo
+# build echo, which answers each input with a voucher, a notice and a report
 build-echo: (clean "echo")
   ./script/build-echo.sh
 
-# required lightweight fixtures
+# build yield and echo, the two programs the tests load
 build-programs: build-yield build-echo
 
-# acquire both pinned release inputs without discarding valid cached copies
+# fetch the pinned kernel and rootfs every program boots; a copy at its pin is kept
 [script]
 download-deps:
   ./script/download-deps.sh download

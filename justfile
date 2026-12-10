@@ -4,10 +4,16 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 # `just bench <r>`, `just programs <r>`, `just sling <r>` (also
 # `just <mod> --list`). The curated recipes below are top-level shortcuts for
 # the common cross-cutting operations.
+
+# the watchdog: its tests, its native Lua modules, its doctor
 mod watchdog 'sequencer/watchdog/justfile'
+# the wallet example's guest: its dependencies, machine images and tests
 mod canonical 'examples/wallet/canonical-app/justfile'
+# the sequencer's benchmarks
 mod bench 'sequencer/tests/benchmarks/justfile'
+# the stock test programs the node's tests load
 mod programs 'machine/test-programs/justfile'
+# the sling node: setup, doctor, the ignored tests and the measurements
 mod sling 'sling/justfile'
 
 # ── Devnet dependency pins ───────────────────────────────────────────
