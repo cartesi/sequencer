@@ -159,6 +159,8 @@ jobs:
             echo "Ubuntu 24.04 and loads libslirp, GNU OpenMP (libgomp) and the C++ runtime"
             echo "(libstdc++) from the system."
             echo
+            echo "Its contract bindings are those of rollups-contracts ${ROLLUPS_CONTRACTS_VERSION}."
+            echo
             echo "Running, configuration, exit statuses, and upgrades:"
             echo "https://github.com/cartesi/sequencer/blob/${TAG}/sling/README.md"
           } > "package/${node}/RUNNING.md"
