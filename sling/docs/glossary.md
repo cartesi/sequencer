@@ -92,6 +92,12 @@ NatSpec it names; the entries below use those terms as plain words.
   from the pre-input clone, and only the disputed input's boundary is stored
   and registered, since every later action of that dispute stays inside
   that input.
+- garbage collection (code: `hero/gc_planner.rs`, `gc` in identifiers):
+  the node's name for what cartesi/dave's glossary calls elimination,
+  removing timed-out matches and expired or no-winner child tournaments,
+  which anyone may do, so that a dispute's progress does not depend on
+  their claimers. The node plans at most one such call on a tick where it
+  has no response of its own to send (epoch-lifecycle.md).
 - tail adversary (code: `Tail`, test-only): the anvil harness's adversary,
   the production Hero over a source whose every leaf from one meta-cycle on
   is a fixed wrong value, never stored and unprovable, so it loses by STEP
