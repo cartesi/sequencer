@@ -428,21 +428,10 @@ and the ones marked cartesi/dave stayed there.
   transition, a second implementation of the commitment at every level of
   a dispute (the end-to-end test compares each epoch's final state and
   root commitment with the emulator's command line, and nothing under the
-  root), and disputed epochs in a row, for which see the next entry.
+  root), and disputed epochs in a row by the built node (the harness
+  disputes two in a row with the node's workers; the end-to-end test
+  disputes one, which starts on the template).
   (`test-harness.md`, Known coverage gaps)
-- A dispute in an epoch that does not start on the template. Every dispute
-  against a chain here is in epoch 0, or in epoch 1 after an epoch 0 that
-  took no input (`rolled_over_inputs` and `Sealed::over` in the harness,
-  `sling/e2e/tests/dispute.rs`), and every dispute source a test builds
-  without a chain is on epoch 0. On a live chain every dispute after the
-  first epoch with inputs starts from another state, and the node must
-  take its dispute base from that epoch's start boundary: a boundary read
-  for the wrong epoch, or the template in its place, would pass every
-  test here and lose the dispute. cartesi/dave's Lua scenarios disputed
-  such an epoch. A harness test would settle epoch 1 over one input, roll
-  epoch 2 over two and win at a window of the second; its oracle is the
-  deployed step, which accepts the node's proof, and the sealed
-  transition. (`test-harness.md`, Known coverage gaps)
 - The node's leaf proofs under the production table checked by Solidity.
   `commitment_proofs_open_to_their_roots`
   (`sling/node/tests/engine_machine.rs`) opens the node's proofs under

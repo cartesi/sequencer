@@ -51,7 +51,8 @@ elsewhere.
   adversaries, restarts and timeouts, with the test owning the clock. The
   adversary is the tail adversary (glossary). Most of its disputes run on
   an empty epoch, where every build is one idle span; five run in an epoch
-  with inputs and leave the node's commitment where the machine works
+  with inputs and leave the node's commitment where the machine works, and
+  two more run in epochs that start where another left the machine
   (the scenario inventory). The chain is anvil
   loaded with the devnet state of the rollups-contracts release
   (`state.json`, which `just sling setup` unpacks under
@@ -338,7 +339,21 @@ on an input, at the closing slot of that big cycle, at the delivery of a
 maximum-size first input, at the delivery of the second input, and, on the
 `yield` program, at the closing slot that reverts a rejected input. Each
 requires the leaf match to be sealed at exactly that transition and won by
-the node's proof. The start from the last settled
+the node's proof. One more test disputes two epochs in a row
+(`the_node_wins_in_epochs_that_do_not_start_on_the_template`). Epoch 1
+settles over an input, so epoch 2 does not start on the template, and the
+node wins there at the delivery of the second input, positioning from the
+epoch's own start. Epoch 3 starts where that dispute left the machine; the
+runner, at a snapshot gap of 2, stores a machine after its second input,
+and the node wins at the delivery of the fourth, positioning from that
+stored machine. What a dispute reads from the store is keyed by epoch: the
+epoch's start, the machines stored inside it, the inputs it feeds, and the
+nodes it caches. In every other dispute here one epoch alone holds inputs
+and one dispute alone runs on a store, so a read that dropped the epoch
+would still get the right answer. Tried: with a dispute's read of an
+input made to ignore the epoch, the harness's six other disputes won by a
+proof pass and this test fails. The start from
+the last settled
 state runs there too (`harness/settled_start.rs`): a node seeded from
 another node's snapshot of a sealed epoch's start settles that epoch and
 never takes an earlier one, an unsettled state seeds nothing, and a restart
@@ -431,19 +446,13 @@ does:
   state and root commitment with the emulator's command line; the
   commitments the node posts under the root, in a dispute, are compared
   with nothing outside the node on a chain.
-- A dispute in an epoch that does not start on the template. cartesi/dave's
-  scenarios disputed epochs in a row, the later ones from the state the
-  earlier left. Every dispute here is in epoch 0, or in epoch 1 after an
-  epoch 0 that took no input, so each disputed epoch starts on the
-  template and nothing tests that the node takes its dispute base from an
-  epoch's own start.
-- A dispute against a chain that crosses a snapshot boundary at a small
-  snapshot gap. The end-to-end test runs at a gap of 2 with one input in
-  the disputed epoch, and the harness at the default gap. Without a chain,
-  the real-machine tests run the runner at gaps of 2 to 4 and position
-  across their snapshots (`sling/node/tests/engine_machine.rs`,
-  `positioning_resumes_from_the_nearest_gap_snapshot` and
-  `a_torn_dispute_boundary_stops_the_node`).
+- Disputed epochs in a row with the built node. cartesi/dave's scenarios
+  disputed epochs in a row, the later ones from the state the earlier
+  left, at a small snapshot gap. The harness does that with the node's
+  workers (`the_node_wins_in_epochs_that_do_not_start_on_the_template`,
+  at a gap of 2). The end-to-end test, the one run of the binary that
+  ships, disputes one epoch, which starts on the template and holds one
+  input.
 
 Other gaps:
 

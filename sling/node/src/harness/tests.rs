@@ -6,7 +6,7 @@
 //! disputes against adversaries.
 
 use super::*;
-use crate::engine::{Hashing, MachineStf, Stf, Structure};
+use crate::engine::{Hashing, InputBoundary, MachineStf, Stf, Structure};
 use crate::{merkle::Digest, provider::gas_limit_for};
 use alloy::{
     network::TransactionBuilder,
@@ -797,6 +797,12 @@ fn big_cycles_of_the_first_input(world: &World, inputs: &[Vec<u8>]) -> Result<u6
 /// epoch 1 and disputes down to the leaf. The node wins the leaf match
 /// with its proof of that transition, and settles the epoch.
 async fn wins_at(world: &mut World, node: &mut Node, transition: U256) -> Result<()> {
+    wins_in(world, node, 1, transition).await
+}
+
+/// The same in `epoch`, which the node has rolled.
+async fn wins_in(world: &mut World, node: &mut Node, epoch: usize, transition: U256) -> Result<()> {
+    let leaves_won = world.honest_calls(WIN_LEAF).len();
     let diverging = Tail {
         from: transition,
         ..idle_tail()
@@ -806,14 +812,14 @@ async fn wins_at(world: &mut World, node: &mut Node, transition: U256) -> Result
         world,
         &mut [&mut adversary],
         DISPUTE_ROUNDS,
-        |_, storage| completed(storage, 1),
+        |_, storage| completed(storage, epoch as u64),
     )
     .await?;
-    assert_eq!(world.honest_calls(WIN_LEAF).len(), 1);
+    assert_eq!(world.honest_calls(WIN_LEAF).len(), leaves_won + 1);
     let sealed = world.sealed_epochs().await?;
-    assert_eq!(sealed.len(), 3, "settling epoch 1 seals epoch 2");
+    assert_eq!(sealed.len(), epoch + 2, "settling the epoch seals the next");
     assert_eq!(
-        world.sealed_transition(sealed[1].tournament).await?,
+        world.sealed_transition(sealed[epoch].tournament).await?,
         transition,
         "the leaf match was sealed at the transition the adversary left at"
     );
@@ -882,6 +888,92 @@ async fn the_node_wins_at_the_closing_slot_that_reverts_a_rejected_input() -> Re
         world.sealed_epochs().await?[2].initialMachineStateHash,
         FixedBytes::from(world.book.initial_hash),
         "epoch 2 starts where epoch 1 did: the rejected input left no trace"
+    );
+    Ok(())
+}
+
+/// Disputes in two epochs in a row, each starting where the one before
+/// left the machine. Every dispute above is in an epoch that starts on the
+/// template: epoch 0, or epoch 1 after an epoch 0 without inputs. Here
+/// epoch 1 settles over an input, so epoch 2 starts on another state. The
+/// adversary leaves at the delivery of epoch 2's second input, and the
+/// node positions from that epoch's own start. Epoch 3 starts where that
+/// dispute left the machine and holds four inputs. The runner, at a
+/// snapshot gap of 2, stored a machine after the second; the adversary
+/// leaves at the delivery of the fourth, so the node positions from that
+/// stored machine and crosses the third input to get there.
+///
+/// What a dispute reads from the store is keyed by epoch: the start, the
+/// machines stored inside it, the inputs it feeds, the nodes it caches.
+/// Where one epoch alone holds inputs and one dispute alone runs on a
+/// store, a read that drops the epoch gets the right answer anyway. Here
+/// it gets another epoch's, and the node's commitment under the root no
+/// longer agrees with its root.
+#[tokio::test]
+#[ignore = "needs the devnet bundle and the echo image; run `just sling test-harness`"]
+async fn the_node_wins_in_epochs_that_do_not_start_on_the_template() -> Result<()> {
+    let mut world = World::spawn(&[HONEST], 1000).await?;
+    world.snapshot_gap = 2;
+    world.add_input(vec![1]).await?;
+    let mut node = world.honest_node().await?;
+    settle(&mut node, &mut world, 0).await?;
+
+    // Epoch 1 is sealed over the first input, so these two are epoch 2's.
+    world.add_input(vec![2]).await?;
+    world.add_input(vec![3]).await?;
+    settle(&mut node, &mut world, 1).await?;
+    node.roll(&mut world, 2).await?;
+    // Epoch 2 is sealed too, so these four are epoch 3's.
+    for payload in 4..8 {
+        world.add_input(vec![payload]).await?;
+    }
+    let mut storage = Storage::new(node.state_dir.path())?;
+    assert_eq!(
+        storage.nearest_boundary_at_or_before(2, 1)?.0,
+        InputBoundary(0),
+        "the nearest stored machine before epoch 2's second input is the epoch's start"
+    );
+    wins_in(
+        &mut world,
+        &mut node,
+        2,
+        Structure::PRODUCTION.window_start(1),
+    )
+    .await?;
+
+    node.roll(&mut world, 3).await?;
+    assert_eq!(
+        storage.nearest_boundary_at_or_before(3, 3)?.0,
+        InputBoundary(2),
+        "the runner stored a machine after epoch 3's second input"
+    );
+    wins_in(
+        &mut world,
+        &mut node,
+        3,
+        Structure::PRODUCTION.window_start(3),
+    )
+    .await?;
+
+    let sealed = world.sealed_epochs().await?;
+    let starts: Vec<_> = sealed
+        .iter()
+        .map(|epoch| epoch.initialMachineStateHash)
+        .collect();
+    assert_eq!(starts[0], FixedBytes::from(world.book.initial_hash));
+    assert_eq!(starts[1], starts[0], "epoch 0 held no input");
+    for epoch in 2..=4 {
+        assert!(
+            !starts[..epoch].contains(&starts[epoch]),
+            "epoch {epoch} starts on a state no earlier epoch started on"
+        );
+    }
+    assert_eq!(
+        (1..=3)
+            .map(|epoch| sealed[epoch].inputIndexUpperBound - sealed[epoch].inputIndexLowerBound)
+            .collect::<Vec<_>>(),
+        [U256::from(1), U256::from(2), U256::from(4)],
+        "epochs 1, 2 and 3 hold one, two and four inputs"
     );
     Ok(())
 }

@@ -132,8 +132,10 @@ below. Data directories from v3.0.0-beta.1 stay valid.
   for each epoch with the emulator's command line, and links no code of
   the node. A release runs
   it on the packaged binary of each architecture. The harness gains five
-  disputes in an epoch with inputs. `sling/docs/test-harness.md` lists what
-  the Lua scenarios covered and no test here does.
+  disputes in an epoch with inputs, and one test that disputes two epochs
+  in a row, each starting where the one before left the machine.
+  `sling/docs/test-harness.md` lists what the Lua scenarios covered and no
+  test here does.
 - The five tests that compared the node's constants and witnesses with
   Solidity sources are gone, since no contract source is here. The node's
   witnesses are replayed on the deployed step contract instead

@@ -76,6 +76,9 @@ pub(crate) struct World {
     /// Receipts are checked through this block.
     checked: u64,
     pub mined: Vec<Mined>,
+    /// How many inputs apart the runner of a node started here stores a
+    /// machine: the node's default, unless a test sets another first.
+    pub snapshot_gap: u64,
 }
 
 impl World {
@@ -138,6 +141,7 @@ impl World {
             template,
             checked,
             mined: vec![],
+            snapshot_gap: DEFAULT_SNAPSHOT_GAP_INPUTS,
         };
 
         // Finality is two blocks behind latest (--slots-in-an-epoch 1);
@@ -615,7 +619,7 @@ impl Node {
             BlockchainReader::new(Storage::new(state_dir.path())?, world.book, Duration::ZERO);
         let runner = MachineRunner::new(
             Storage::new(state_dir.path())?,
-            DEFAULT_SNAPSHOT_GAP_INPUTS,
+            world.snapshot_gap,
             Duration::ZERO,
         )?;
         let manager = EpochManager::new(
