@@ -34,6 +34,15 @@ is released from this repository, under this repository's tags.
   to 2.8.0; the AWS KMS SDK from 1.90 to 1.134; rusqlite from 0.31 to 0.43,
   and the SQLite it bundles from 3.45 to 3.54. If a provider, AWS KMS or
   the store behaves differently from v3.0.0-beta.1, look there first.
+- The AWS SDK picks the KMS client's defaults by a dated behavior version.
+  The node asked for the latest, which the update above moved from
+  2025-08-07 to 2026-11-17. As the SDK documents them, the versions in
+  between enable retries by default, set a 3.1 second connect timeout,
+  shorten the base backoff between retries from 1 second to 50
+  milliseconds, and bound the wait for a response's headers at 5 minutes.
+  The node now names 2026-11-17, so a later update of the SDK does not
+  move these defaults by itself. The node's own bound on one signing call,
+  20 seconds over all its attempts, is unchanged.
 - The node's version is this repository's. It names no release by itself:
   the startup line names the release tag, as before.
 - Data directories from v3.0.0-beta.1 stay valid: the store's format and the

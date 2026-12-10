@@ -18,7 +18,7 @@ cartesi-machine = { workspace = true }
 cartesi-rollups-contracts = { workspace = true }
 
 # the kms signer (src/kms.rs)
-aws-config = { version = "1.6", default-features = false, features = [
+aws-config = { version = "1.13.4", default-features = false, features = [
     "rustls",
     "rt-tokio",
 ] }

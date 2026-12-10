@@ -22,8 +22,14 @@ pub(crate) async fn kms_signer(
 /// The SDK resolves the region and endpoint as for any AWS client (the
 /// environment, the profile, instance metadata, FIPS, the region's
 /// partition); `region` and `endpoint_url` override it.
+///
+/// The SDK picks the client's defaults (retries, their backoff, timeouts)
+/// by a dated behavior version. It is named by its date, not as `latest()`,
+/// so an update of the SDK cannot move those defaults without a line
+/// changing here: the SDK deprecates a version when it adds one, and the
+/// lint gate then fails until someone reads what the new one changes.
 async fn client(region: Option<&str>, endpoint_url: Option<&str>) -> anyhow::Result<Client> {
-    let mut config = aws_config::defaults(BehaviorVersion::latest());
+    let mut config = aws_config::defaults(BehaviorVersion::v2026_11_17());
     // LocalStack accepts fake credentials but still requires signed
     // requests. Production builds retain the default AWS credential chain.
     #[cfg(test)]
