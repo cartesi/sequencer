@@ -637,7 +637,6 @@ interface IDaveConsensus {
     function stageTournamentResult(uint256 epochNumber, MachineValidityProof memory proof) external;
     function submitSentryClaim(uint256 epochNumber, Machine.Hash postEpochMachineStateHash) external;
     function supportsInterface(bytes4 interfaceId) external view returns (bool);
-    function version() external view returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata);
     function wasInputFinalized(address appContract, uint256 inputIndex, uint256 blockNumber) external view returns (bool);
 }
 ```
@@ -1148,39 +1147,6 @@ interface IDaveConsensus {
         "name": "",
         "type": "bool",
         "internalType": "bool"
-      }
-    ],
-    "stateMutability": "view"
-  },
-  {
-    "type": "function",
-    "name": "version",
-    "inputs": [],
-    "outputs": [
-      {
-        "name": "major",
-        "type": "uint64",
-        "internalType": "uint64"
-      },
-      {
-        "name": "minor",
-        "type": "uint64",
-        "internalType": "uint64"
-      },
-      {
-        "name": "patch",
-        "type": "uint64",
-        "internalType": "uint64"
-      },
-      {
-        "name": "preRelease",
-        "type": "string",
-        "internalType": "string"
-      },
-      {
-        "name": "buildMetadata",
-        "type": "string",
-        "internalType": "string"
       }
     ],
     "stateMutability": "view"
@@ -8945,202 +8911,6 @@ function supportsInterface(bytes4 interfaceId) external view returns (bool);
     };
     #[derive(serde::Serialize, serde::Deserialize)]
     #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    /**Function with signature `version()` and selector `0x54fd4d50`.
-```solidity
-function version() external view returns (uint64 major, uint64 minor, uint64 patch, string memory preRelease, string memory buildMetadata);
-```*/
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct versionCall;
-    #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    ///Container type for the return parameters of the [`version()`](versionCall) function.
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct versionReturn {
-        #[allow(missing_docs)]
-        pub major: u64,
-        #[allow(missing_docs)]
-        pub minor: u64,
-        #[allow(missing_docs)]
-        pub patch: u64,
-        #[allow(missing_docs)]
-        pub preRelease: alloy::sol_types::private::String,
-        #[allow(missing_docs)]
-        pub buildMetadata: alloy::sol_types::private::String,
-    }
-    #[allow(
-        non_camel_case_types,
-        non_snake_case,
-        clippy::pub_underscore_fields,
-        clippy::style
-    )]
-    const _: () = {
-        use alloy::sol_types as alloy_sol_types;
-        {
-            #[doc(hidden)]
-            #[allow(dead_code)]
-            type UnderlyingSolTuple<'a> = ();
-            #[doc(hidden)]
-            type UnderlyingRustTuple<'a> = ();
-            #[cfg(test)]
-            #[allow(dead_code, unreachable_patterns)]
-            fn _type_assertion(
-                _t: alloy_sol_types::private::AssertTypeEq<UnderlyingRustTuple>,
-            ) {
-                match _t {
-                    alloy_sol_types::private::AssertTypeEq::<
-                        <UnderlyingSolTuple as alloy_sol_types::SolType>::RustType,
-                    >(_) => {}
-                }
-            }
-            #[automatically_derived]
-            #[doc(hidden)]
-            impl ::core::convert::From<versionCall> for UnderlyingRustTuple<'_> {
-                fn from(value: versionCall) -> Self {
-                    ()
-                }
-            }
-            #[automatically_derived]
-            #[doc(hidden)]
-            impl ::core::convert::From<UnderlyingRustTuple<'_>> for versionCall {
-                fn from(tuple: UnderlyingRustTuple<'_>) -> Self {
-                    Self
-                }
-            }
-        }
-        {
-            #[doc(hidden)]
-            #[allow(dead_code)]
-            type UnderlyingSolTuple<'a> = (
-                alloy::sol_types::sol_data::Uint<64>,
-                alloy::sol_types::sol_data::Uint<64>,
-                alloy::sol_types::sol_data::Uint<64>,
-                alloy::sol_types::sol_data::String,
-                alloy::sol_types::sol_data::String,
-            );
-            #[doc(hidden)]
-            type UnderlyingRustTuple<'a> = (
-                u64,
-                u64,
-                u64,
-                alloy::sol_types::private::String,
-                alloy::sol_types::private::String,
-            );
-            #[cfg(test)]
-            #[allow(dead_code, unreachable_patterns)]
-            fn _type_assertion(
-                _t: alloy_sol_types::private::AssertTypeEq<UnderlyingRustTuple>,
-            ) {
-                match _t {
-                    alloy_sol_types::private::AssertTypeEq::<
-                        <UnderlyingSolTuple as alloy_sol_types::SolType>::RustType,
-                    >(_) => {}
-                }
-            }
-            #[automatically_derived]
-            #[doc(hidden)]
-            impl ::core::convert::From<versionReturn> for UnderlyingRustTuple<'_> {
-                fn from(value: versionReturn) -> Self {
-                    (
-                        value.major,
-                        value.minor,
-                        value.patch,
-                        value.preRelease,
-                        value.buildMetadata,
-                    )
-                }
-            }
-            #[automatically_derived]
-            #[doc(hidden)]
-            impl ::core::convert::From<UnderlyingRustTuple<'_>> for versionReturn {
-                fn from(tuple: UnderlyingRustTuple<'_>) -> Self {
-                    Self {
-                        major: tuple.0,
-                        minor: tuple.1,
-                        patch: tuple.2,
-                        preRelease: tuple.3,
-                        buildMetadata: tuple.4,
-                    }
-                }
-            }
-        }
-        impl versionReturn {
-            fn _tokenize(
-                &self,
-            ) -> <versionCall as alloy_sol_types::SolCall>::ReturnToken<'_> {
-                (
-                    <alloy::sol_types::sol_data::Uint<
-                        64,
-                    > as alloy_sol_types::SolType>::tokenize(&self.major),
-                    <alloy::sol_types::sol_data::Uint<
-                        64,
-                    > as alloy_sol_types::SolType>::tokenize(&self.minor),
-                    <alloy::sol_types::sol_data::Uint<
-                        64,
-                    > as alloy_sol_types::SolType>::tokenize(&self.patch),
-                    <alloy::sol_types::sol_data::String as alloy_sol_types::SolType>::tokenize(
-                        &self.preRelease,
-                    ),
-                    <alloy::sol_types::sol_data::String as alloy_sol_types::SolType>::tokenize(
-                        &self.buildMetadata,
-                    ),
-                )
-            }
-        }
-        #[automatically_derived]
-        impl alloy_sol_types::SolCall for versionCall {
-            type Parameters<'a> = ();
-            type Token<'a> = <Self::Parameters<
-                'a,
-            > as alloy_sol_types::SolType>::Token<'a>;
-            type Return = versionReturn;
-            type ReturnTuple<'a> = (
-                alloy::sol_types::sol_data::Uint<64>,
-                alloy::sol_types::sol_data::Uint<64>,
-                alloy::sol_types::sol_data::Uint<64>,
-                alloy::sol_types::sol_data::String,
-                alloy::sol_types::sol_data::String,
-            );
-            type ReturnToken<'a> = <Self::ReturnTuple<
-                'a,
-            > as alloy_sol_types::SolType>::Token<'a>;
-            const SIGNATURE: &'static str = "version()";
-            const SELECTOR: [u8; 4] = [84u8, 253u8, 77u8, 80u8];
-            #[inline]
-            fn new<'a>(
-                tuple: <Self::Parameters<'a> as alloy_sol_types::SolType>::RustType,
-            ) -> Self {
-                tuple.into()
-            }
-            #[inline]
-            fn tokenize(&self) -> Self::Token<'_> {
-                ()
-            }
-            #[inline]
-            fn tokenize_returns(ret: &Self::Return) -> Self::ReturnToken<'_> {
-                versionReturn::_tokenize(ret)
-            }
-            #[inline]
-            fn abi_decode_returns(data: &[u8]) -> alloy_sol_types::Result<Self::Return> {
-                <Self::ReturnTuple<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence(data)
-                    .map(Into::into)
-            }
-            #[inline]
-            fn abi_decode_returns_validate(
-                data: &[u8],
-            ) -> alloy_sol_types::Result<Self::Return> {
-                <Self::ReturnTuple<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Into::into)
-            }
-        }
-    };
-    #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
     /**Function with signature `wasInputFinalized(address,uint256,uint256)` and selector `0x2b73ad31`.
 ```solidity
 function wasInputFinalized(address appContract, uint256 inputIndex, uint256 blockNumber) external view returns (bool);
@@ -9371,8 +9141,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
         #[allow(missing_docs)]
         supportsInterface(supportsInterfaceCall),
         #[allow(missing_docs)]
-        version(versionCall),
-        #[allow(missing_docs)]
         wasInputFinalized(wasInputFinalizedCall),
     }
     impl IDaveConsensusCalls {
@@ -9390,7 +9158,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             [43u8, 115u8, 173u8, 49u8],
             [71u8, 211u8, 9u8, 247u8],
             [80u8, 200u8, 55u8, 141u8],
-            [84u8, 253u8, 77u8, 80u8],
             [89u8, 43u8, 150u8, 196u8],
             [90u8, 201u8, 207u8, 191u8],
             [92u8, 38u8, 148u8, 253u8],
@@ -9417,7 +9184,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             ::core::stringify!(wasInputFinalized),
             ::core::stringify!(getSentryClaimCount),
             ::core::stringify!(getSentryById),
-            ::core::stringify!(version),
             ::core::stringify!(acceptStagedTournamentResult),
             ::core::stringify!(getLastFinalizedMachineMerkleRoot),
             ::core::stringify!(canStageTournamentResult),
@@ -9444,7 +9210,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             <wasInputFinalizedCall as alloy_sol_types::SolCall>::SIGNATURE,
             <getSentryClaimCountCall as alloy_sol_types::SolCall>::SIGNATURE,
             <getSentryByIdCall as alloy_sol_types::SolCall>::SIGNATURE,
-            <versionCall as alloy_sol_types::SolCall>::SIGNATURE,
             <acceptStagedTournamentResultCall as alloy_sol_types::SolCall>::SIGNATURE,
             <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::SIGNATURE,
             <canStageTournamentResultCall as alloy_sol_types::SolCall>::SIGNATURE,
@@ -9487,7 +9252,7 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
     impl alloy_sol_types::SolInterface for IDaveConsensusCalls {
         const NAME: &'static str = "IDaveConsensusCalls";
         const MIN_DATA_LENGTH: usize = 0usize;
-        const COUNT: usize = 24usize;
+        const COUNT: usize = 23usize;
         #[inline]
         fn selector(&self) -> [u8; 4] {
             match self {
@@ -9557,7 +9322,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 Self::supportsInterface(_) => {
                     <supportsInterfaceCall as alloy_sol_types::SolCall>::SELECTOR
                 }
-                Self::version(_) => <versionCall as alloy_sol_types::SolCall>::SELECTOR,
                 Self::wasInputFinalized(_) => {
                     <wasInputFinalizedCall as alloy_sol_types::SolCall>::SELECTOR
                 }
@@ -9656,15 +9420,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                             .map(IDaveConsensusCalls::getSentryById)
                     }
                     getSentryById
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IDaveConsensusCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
-                            .map(IDaveConsensusCalls::version)
-                    }
-                    version
                 },
                 {
                     fn acceptStagedTournamentResult(
@@ -9938,17 +9693,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                             .map(IDaveConsensusCalls::getSentryById)
                     }
                     getSentryById
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IDaveConsensusCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IDaveConsensusCalls::version)
-                    }
-                    version
                 },
                 {
                     fn acceptStagedTournamentResult(
@@ -10250,9 +9994,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                         inner,
                     )
                 }
-                Self::version(inner) => {
-                    <versionCall as alloy_sol_types::SolCall>::abi_encoded_size(inner)
-                }
                 Self::wasInputFinalized(inner) => {
                     <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_encoded_size(
                         inner,
@@ -10394,9 +10135,6 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                         inner,
                         out,
                     )
-                }
-                Self::version(inner) => {
-                    <versionCall as alloy_sol_types::SolCall>::abi_encode_raw(inner, out)
                 }
                 Self::wasInputFinalized(inner) => {
                     <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_encode_raw(
@@ -12220,10 +11958,6 @@ the bytecode concatenated with the constructor's ABI-encoded arguments.*/
                     interfaceId,
                 },
             )
-        }
-        ///Creates a new call builder for the [`version`] function.
-        pub fn version(&self) -> alloy_contract::SolCallBuilder<&P, versionCall, N> {
-            self.call_builder(&versionCall)
         }
         ///Creates a new call builder for the [`wasInputFinalized`] function.
         pub fn wasInputFinalized(

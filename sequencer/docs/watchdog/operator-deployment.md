@@ -339,7 +339,7 @@ beside the old release; do not wipe it while its evidence may be needed.
 | Item | Value |
 |---|---|
 | Chain id | `11155111` |
-| InputBox | `0x0905603Fe16FAF152f52C259b19cEe90Cb4e32B8`: rollups-contracts v3.0.0-beta.2, the version `toolchain-pins.env` pins, deploys it at the same address on every chain, the devnet included |
+| InputBox | `0x78471271d3f9bf39515c77D301A5A7FAbB0e13D1`: rollups-contracts v3.0.0-beta.2, the version `toolchain-pins.env` pins, deploys it at the same address on every chain, the devnet included |
 | Canonical image | `example-canonical-machine-image-sepolia-vX.tar.gz`, or `just canonical-build-machine-image-sepolia`. Its guest runs `WalletConfig::sepolia()`, the configuration of the release `wallet-sequencer` binary |
 | State source | `inspect` |
 | Application | Per deployment |

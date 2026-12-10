@@ -38,10 +38,13 @@ only in the workspace that writes it. `sequencer/c-application-smoke.sh`
 builds such a consumer and carries the entry for that reason.
 
 Every address in the two devnet states is provisional. An address follows
-its contract's bytecode, the metadata hash included, so it moves if any
-source the contract is compiled from changes before the release, and
-stays if none does. The three addresses this repository holds (step 4
-below) did not move when the states were last built anew; PRT's all did.
+its contract's bytecode, the metadata hash included, and that hash covers
+the compiler's settings as well as the sources. So an address moves if a
+source the contract is compiled from changes before the release, or if a
+setting does. The last build moved every address of rollups-contracts
+that way, when the directory of one of its dependencies was renamed: the
+three this repository holds (step 4 below) moved with the rest, and PRT's
+factory did not.
 
 ## The commit that removes it
 
