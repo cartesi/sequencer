@@ -442,19 +442,35 @@ and the ones marked cartesi/dave stayed there.
   proofs only where a test runs one: every harness dispute under the
   three-level table, and the root join of the end-to-end test on the
   production table. Nothing outside the node checks a leaf proof at the
-  production table's leaf height, 38, with position bits above 2^32. A
-  harness dispute to a leaf on the production devnet state, or one call
-  of a deployed tournament's proof check with that proof, would.
+  production table's leaf height, 38, with position bits above 2^32. The
+  deployed contracts open a commitment proof only inside a join, at the
+  last leaf, and inside a seal, at the divergence; no function of theirs
+  opens one by itself. The check is therefore a dispute: a harness test
+  on the production devnet state, on the empty epoch, with the adversary
+  aimed at a leaf of the second level above 2^32. Tried once and not
+  kept: with the harness pointed at that state,
+  the node sealed the leaf match at leaf 2^33 + 5 of the root's second
+  leaf, won it, and settled after the test mined past that table's
+  clocks, in 7 s. What it takes is the devnet state as a parameter of the
+  harness (`blockchain_reader/test_utils.rs`, `harness/mod.rs`) and the
+  one test.
 - The order of `ITournament.BondDisposition`. The node reads a bond's
   disposition as a number and holds the four names as constants in
   declaration order (`sling/node/src/epoch_manager/recovery.rs`); the
   binding carries the enum as a bare `uint8`, so the names cannot come
   from it. In cartesi/dave a test compared the constants with the
   interface's source, which is not here. They match the interface today.
-  If a PRT release reordered the enum, the node would misread a
-  recoverable bond, and the harness's bond tests would fail without
-  naming the cause. Wanted: the names from the contracts crate, if
-  rollups-contracts exports them, or a check where the Solidity is.
+  If a PRT release reordered the enum, the harness's bond tests would
+  fail without naming the cause, with one exception. Tried, by swapping
+  the node's constants two at a time: each swap that moves
+  `TOURNAMENT_RUNNING` or `RECOVERABLE` fails three harness tests, and the
+  swap of `NO_WINNER` and `RECOVERED` passes them all. The node treats
+  those two alike but in one place: under that swap it would send
+  `tryRecoveringBond` again for a bond already recovered, until the
+  recovery is final, and the contract answers such a call without effect.
+  Wanted: one assertion in a harness test that the disposition a
+  recovered root reports is the node's `RECOVERED`; or the names from the
+  contracts crate, if rollups-contracts exports them.
 - A dispute on the two-level tournament table of a production deployment.
   The end-to-end crate settles two undisputed epochs on the release's
   devnet state that carries it; its dispute runs on the three-level test
