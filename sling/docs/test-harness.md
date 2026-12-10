@@ -69,6 +69,9 @@ elsewhere.
   ([The end-to-end test](#the-end-to-end-test)). `tests/stop_signal.rs`
   checks that SIGTERM and SIGINT resolve the node's stop-signal listener.
 
+No layer holds everything. What each one misses, and what only one of them
+holds, is under [Known blind spots, by layer](#known-blind-spots-by-layer).
+
 ## The end-to-end test
 
 `sling/e2e/` holds two tests (`tests/dispute.rs`, `just sling test-e2e`):
