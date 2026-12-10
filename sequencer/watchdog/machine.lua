@@ -42,7 +42,8 @@ function machine.new(cartesi)
 
     --- Where a machine at rest stands, from register reads only, in the
     --- step's order (sling's `MachineStf::terminal_fixed` and
-    --- `manual_yield_reason`, dave@v3.0.0-beta.1): a pending yield, classified by
+    --- `manual_yield_reason`, sling/node/src/engine/machine_stf.rs): a pending
+    --- yield, classified by
     --- tohost's device, command and reason, then a halt, then an exhausted
     --- budget. The emulator's break reason ranks a halt first; only a preset
     --- image sets both flags. `accepted` alone can take another request.

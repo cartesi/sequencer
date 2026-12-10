@@ -6,8 +6,9 @@ from it. This page records the CM behavior those components depend on,
 especially behavior that is easy to assume wrongly. Everything here holds for
 the pinned version (`CARTESI_MACHINE_VERSION` in
 [`toolchain-pins.env`](../toolchain-pins.env), currently v0.23.0) and was
-checked against the emulator source at that tag. Re-check it, and the Dave pin
-under [rollup host semantics](#rollup-host-semantics), on every bump of either.
+checked against the emulator source at that tag. Re-check it on every bump of
+the emulator, and re-check the [rollup host semantics](#rollup-host-semantics)
+whenever the sling node's `MachineStf` changes too.
 
 ## Versions are all-or-nothing
 
@@ -89,10 +90,11 @@ on-chain hash.
 
 The Solidity step defines the per-input transition: Dave treats it as the
 authority, and the release CLI as no independent reference (cartesi/dave,
-`docs/computation-hash.md`). The watchdog follows two pinned implementations of
-it: the sling node's `MachineStf` (`feed`, `run_big`, `restore_rejected`,
-`terminal_fixed`, `manual_yield_reason`) at dave@v3.0.0-beta.1, the node's
-repository before it moved to [`sling/`](../sling/README.md), and the v0.23.0
+`docs/computation-hash.md`). The watchdog follows two implementations of it:
+the sling node's `MachineStf` (`feed`, `run_big`, `restore_rejected`,
+`terminal_fixed`, `manual_yield_reason`, in
+[`sling/node/src/engine/machine_stf.rs`](../sling/node/src/engine/machine_stf.rs)),
+which is in this repository, and the pinned v0.23.0
 CLI's epoch driver without a hash builder (`run_advance_state_epoch` and
 `run_advance_state_input`, running `run_to_stop` with the null builder), which
 is the test oracle. They differ only at the corners stated below, at the rule
@@ -110,11 +112,11 @@ A pending manual yield decides the outcome, as the step reads it: an
 `RX_ACCEPTED` yield takes the next input and an `RX_REJECTED` one reverts, even
 on the budget's last cycle or on a machine preset halted. A halt or an
 exhausted budget is a fixed point only with no yield pending (sling's
-`MachineStf::terminal_fixed` at dave@v3.0.0-beta.1).
+`MachineStf::terminal_fixed`).
 
 A host classifies a pending yield as the step does: `iflags.Y`, then tohost's
 device, command and reason, never its data field (sling's
-`MachineStf::manual_yield_reason` at dave@v3.0.0-beta.1). A guest that
+`MachineStf::manual_yield_reason`). A guest that
 bypasses libcmt can declare any data length, and `receive_cmio_request` clamps
 it to the 2 MiB TX buffer, on automatic yields too. The CLI reads every yield
 through it: it reverts a rejection and ends the epoch at an exception whatever

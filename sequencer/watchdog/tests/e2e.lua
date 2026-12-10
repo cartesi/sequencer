@@ -144,7 +144,7 @@ end)
 -- ── Bare-metal seams ──────────────────────────────────────────────────────
 
 --- The seam guest of sling's `MachineStf` tests (`seam_guest`,
---- dave@v3.0.0-beta.1): it clears fromhost, yields the tohost word in x19,
+--- sling/node/src/engine/machine_stf.rs): it clears fromhost, yields the tohost word in x19,
 --- then yields x20 each time it resumes. With imcyclemax = 3 the x19 yield
 --- lands on the budget's last cycle.
 local SEAM_PROGRAM = string.pack("<I4I4I4I4I4",
