@@ -622,13 +622,6 @@ read or run.
   KMS over HTTPS, which no test here makes: the KMS test's LocalStack is
   plain HTTP. The same run reports RUSTSEC-2026-0387 on crypto-bigint 0.5,
   which main already has through elliptic-curve 0.13 (the k256 0.13 line).
-- Ground the watchdog on the node that is here. `docs/cartesi-machine.md`
-  (Rollup host semantics) and the watchdog's sources pin its rules to the
-  node's `MachineStf` as it was at cartesi/dave's tag v3.0.0-beta.1. The node
-  in `sling/` is a later revision of that code. Recheck each named function
-  against `sling/node/src/engine/machine_stf.rs`, then name the path in place
-  of the tag: from then on one pull request can change the node and the
-  watchdog together.
 - The sequencer's rules out of the root `AGENTS.md` into a
   `sequencer/AGENTS.md`, beside `sling/AGENTS.md`, so that work on the node
   does not load the sequencer's invariants.
