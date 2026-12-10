@@ -20,7 +20,7 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 
 const PROGRAM: &str = "../../machine/test-programs/echo/";
 /// The devnet state of the rollups-contracts release with PRT's three-level
-/// test table, where `just setup` unpacks it for every test in the
+/// test table, where `just sling setup` unpacks it for every test in the
 /// repository that needs a chain. The version equals
 /// ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked by
 /// scripts/verify-toolchain-pins.sh).
@@ -35,7 +35,7 @@ pub fn program_path() -> PathBuf {
 fn devnet(relative: &str) -> PathBuf {
     let path = PathBuf::from(DEVNET).join(relative);
     path.canonicalize()
-        .unwrap_or_else(|error| panic!("{}: {error}; run `just setup` first", path.display()))
+        .unwrap_or_else(|error| panic!("{}: {error}; run `just sling setup` first", path.display()))
 }
 
 pub fn anvil_state_path() -> PathBuf {

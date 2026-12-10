@@ -104,15 +104,29 @@ anvil-dump name sha256:
         mv "$state.unpacking" "$state"
     fi
 
-# Rollups-contracts anvil dumps (SHA256-verified) + sequencer/tests/contracts fixtures.
-setup-devnet-deps: (anvil-dump anvil_dump_name anvil_dump_sha256) (anvil-dump production_anvil_dump_name production_anvil_dump_sha256)
+# Fails unless the state unpacked under that name came from the pinned archive.
+[private]
+anvil-dump-ready name sha256:
+    @[[ "$(cat "{{anvil_dump_deps}}/{{name}}/.archive-sha256" 2>/dev/null)" == "{{sha256}}" ]] || { \
+        echo "doctor: the devnet state {{name}} is missing or is not the pinned one; run 'just sling setup'"; exit 1; }
+
+# Both devnet states of the rollups-contracts release, where the tests load them.
+devnet-states: (anvil-dump anvil_dump_name anvil_dump_sha256) (anvil-dump production_anvil_dump_name production_anvil_dump_sha256)
+
+# What `just sling doctor` asks about them.
+[private]
+devnet-states-ready: (anvil-dump-ready anvil_dump_name anvil_dump_sha256) (anvil-dump-ready production_anvil_dump_name production_anvil_dump_sha256)
+
+# Both devnet states + the sequencer/tests/contracts fixtures.
+setup-devnet-deps: devnet-states
     forge build --root sequencer/tests/contracts
 
+# `just sling setup` is the part the node's tests need.
+# everything the tests of the whole repository need
 setup:
     git submodule update --init
     just canonical download-deps
-    just programs download-deps
-    just programs build-programs
+    just sling setup
     just setup-devnet-deps
     just watchdog-lua-deps
 

@@ -70,8 +70,10 @@ just sling test-kms                         # needs Docker
 just sling test-e2e                         # the built node as a process
 ```
 
-The recipes need what `just setup` prepares: the stock programs in
-`machine/test-programs/` and the devnet state. Every ignored test names the
+The recipes need what `just sling setup` prepares: the stock programs in
+`machine/test-programs/` and both devnet states. `just sling doctor` says
+what is missing, the emulator's library included, and the recipes that load
+a program or a state run it first. Every ignored test names the
 recipe that runs it, and CI's `sling` job runs the `just sling` recipes above;
 `just sling test-live-rpc` runs against third-party providers and stays out of
 CI. To run them against a PRT or a `DaveConsensus` that no release carries,
@@ -93,7 +95,7 @@ see [`docs/test-harness.md`](docs/test-harness.md#against-unreleased-contracts).
   PRT's three-level test table; the other settles two undisputed epochs on
   PRT's production table. Their crate links no code
   of the node, of the machine bindings or of the sequencer, and
-  `just sling test-e2e` checks that. Besides what `just setup` prepares
+  `just sling test-e2e` checks that. Besides what `just sling setup` prepares
   they need the `cartesi-machine` command line, and the recipe needs `jq`.
   A release runs them on the packaged binary of each architecture before
   it publishes.

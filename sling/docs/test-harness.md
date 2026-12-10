@@ -19,10 +19,13 @@ covered; the rest is listed under
 Plain `cargo test` (the root `just test`) leaves ignored the node's tests
 that need a chain, run real machines for minutes, need the network, or need
 Docker. Each ignored test names the recipe of `sling/justfile` that runs it,
-and they need what `just setup` prepares: the stock test programs and the
-devnet state. CI's `sling` job (`.github/workflows/ci.yml`) prepares both
-(`just programs download-deps`, `just programs build-programs`, `just
-setup-devnet-deps`) and runs every test recipe but `test-live-rpc`: `just
+and they need what `just sling setup` prepares: the stock test programs and
+both devnet states. `just sling doctor` checks that those are there and are
+the pinned ones, and that `LIBCARTESI_PATH` names the emulator's library;
+the recipes that load a program or a state run it first, so a checkout that
+is behind its pins after a pull stops there and names the fix. CI's `sling`
+job (`.github/workflows/ci.yml`) runs `just sling setup` and then every
+test recipe but `test-live-rpc`: `just
 sling test-computation-hash-corpus-cli`, `just sling
 test-reference-cli-goldens`, `just sling test-kms`, `just sling
 test-engine-machine`, `just sling test-computation-hash-corpus-node` and
@@ -51,7 +54,7 @@ elsewhere.
   with inputs and leave the node's commitment where the machine works
   (the scenario inventory). The chain is anvil
   loaded with the devnet state of the rollups-contracts release
-  (`state.json`, which `just setup-devnet-deps` unpacks under
+  (`state.json`, which `just sling setup` unpacks under
   `sequencer/tests/.deps/`, the same state the sequencer's tests use); each
   test deploys one application on it through the release's
   `DaveAppFactory` (`src/blockchain_reader/test_utils.rs`).
@@ -144,7 +147,7 @@ CI runs the test on the release build, since the claim is about what
 ships, and the release workflow runs it once more on each architecture, on
 the binary taken back out of the archive it is about to publish: there the
 released file is a file a test ran, and on arm64 it is the only run of a
-machine by that build. Besides what `just setup` prepares and Anvil, the
+machine by that build. Besides what `just sling setup` prepares and Anvil, the
 test needs the `cartesi-machine` command line, which hashes the template
 for the deployment and computes the states the claims are compared with
 (`CARTESI_MACHINE_CLI` names another), and the recipe's check of the
@@ -251,7 +254,7 @@ From a clone, before any tag:
 3. In the root `justfile`, point `root_anvil_dump_dir` at the directory
    that holds the two archives and pin their SHA-256 (`anvil_dump_sha256`
    for the three-level one, `production_anvil_dump_sha256` for the other).
-   `just setup-devnet-deps` then replaces the archives and the unpacked
+   `just sling setup` then replaces the archives and the unpacked
    states of the same names under `sequencer/tests/.deps`, where the tests
    look.
 4. Run `cargo test -p cartesi-sling-node`, `just sling test-harness` and

@@ -182,8 +182,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          # `just setup` initializes submodules; a checkout without
-          # credentials cannot, so they come with the checkout.
+          # The root `just setup` initializes submodules. This job runs the
+          # node's part of it, and a checkout without credentials could not
+          # initialize them later, so they come with the checkout.
           submodules: true
 
       - name: Load toolchain pins
@@ -218,11 +219,10 @@ jobs:
         with:
           tool: just@${{ env.JUST_VERSION }}
 
-      - name: Stock test programs and the devnet state
-        run: |
-          just programs download-deps
-          just programs build-programs
-          just setup-devnet-deps
+      # The recipe a developer runs. The test recipes that load what it
+      # prepares check it first (`just sling doctor`).
+      - name: Stock test programs and the devnet states
+        run: just sling setup
 
       - name: Computation-hash corpus through the released command line
         run: just sling test-computation-hash-corpus-cli

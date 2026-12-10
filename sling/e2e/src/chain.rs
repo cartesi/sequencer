@@ -33,7 +33,7 @@ use std::{
 use crate::node::workspace_root;
 
 /// The devnet state of the rollups-contracts release with PRT's three-level
-/// test table, where `just setup` unpacks it for every test in the
+/// test table, where `just sling setup` unpacks it for every test in the
 /// repository that needs a chain. The version equals
 /// ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked by
 /// scripts/verify-toolchain-pins.sh).
@@ -107,7 +107,7 @@ impl Chain {
         let state = devnet.join("state.json");
         ensure!(
             state.is_file(),
-            "{} is not there; run `just setup` first",
+            "{} is not there; run `just sling setup` first",
             state.display()
         );
         let template = workspace_root().join(TEMPLATE);
@@ -569,7 +569,7 @@ fn address_of(devnet: &Path, contract: &str) -> Result<Address> {
 fn stored_machine_hash(image: &Path) -> Result<FixedBytes<32>> {
     ensure!(
         image.is_dir(),
-        "{} is not there; run `just setup` first",
+        "{} is not there; run `just sling setup` first",
         image.display()
     );
     let load = format!("--load={}", image.display());

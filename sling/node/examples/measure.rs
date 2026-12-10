@@ -26,7 +26,7 @@ use cartesi_sling_node::storage::{Input as StorageInput, InputId, Seed, Storage,
 
 #[derive(Parser)]
 struct Args {
-    /// Machine template image: echo (built by `just setup`) for the
+    /// Machine template image: echo (built by `just sling setup`) for the
     /// baseline, whose runner rows rely on echo's rejection rule; stress
     /// (`just programs build-stress`) for --constants and --node-vs-emulator.
     #[arg(long, default_value = "machine/test-programs/echo/machine-image")]
