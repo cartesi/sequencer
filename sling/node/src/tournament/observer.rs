@@ -13,11 +13,14 @@ use anyhow::{Context, Result as AnyResult};
 use cartesi_rollups_contracts::i_tournament::{
     self,
     ITournament::{
-        BisectingMatchView as AbiBisectingMatchView,
+        BisectingMatchView as AbiBisectingMatchView, CommitmentSide as AbiCommitmentSide,
+        MatchTimeoutOutcome as AbiMatchTimeoutOutcome,
         ReadyToSealMatchView as AbiReadyToSealMatchView, SealedMatchView as AbiSealedMatchView,
-        TournamentDescriptor as AbiTournamentDescriptor,
+        TournamentDescriptor as AbiTournamentDescriptor, TournamentKind as AbiTournamentKind,
+        TournamentStanding as AbiTournamentStanding,
         TournamentStandingView as AbiTournamentStandingView,
     },
+    Match::Phase as AbiPhase,
 };
 use futures::{StreamExt, TryStreamExt, stream};
 use thiserror::Error;
@@ -57,16 +60,16 @@ struct TimeoutRead {
 
 #[derive(Clone, Debug, Error, PartialEq, Eq)]
 pub enum ObserverError {
-    #[error("unknown match phase discriminant {0}")]
-    UnknownMatchPhase(u8),
-    #[error("unknown timeout outcome discriminant {0}")]
-    UnknownTimeoutOutcome(u8),
-    #[error("unknown tournament kind discriminant {0}")]
-    UnknownTournamentKind(u8),
-    #[error("unknown tournament standing discriminant {0}")]
-    UnknownTournamentStanding(u8),
-    #[error("unknown commitment side discriminant {0}")]
-    UnknownCommitmentSide(u8),
+    #[error("unknown match phase")]
+    UnknownMatchPhase,
+    #[error("unknown timeout outcome")]
+    UnknownTimeoutOutcome,
+    #[error("unknown tournament kind")]
+    UnknownTournamentKind,
+    #[error("unknown tournament standing")]
+    UnknownTournamentStanding,
+    #[error("unknown commitment side")]
+    UnknownCommitmentSide,
     #[error(
         "{projection} projection phase {projection_phase:?} disagrees with expected phase {expected_phase:?}"
     )]
@@ -357,12 +360,12 @@ fn decode_standing(
     }
 
     let standing = match wire.standing {
-        0 => TournamentStanding::MatchesActive {
+        AbiTournamentStanding::MATCHES_ACTIVE => TournamentStanding::MatchesActive {
             accepts_joins: wire.acceptsJoins,
             candidate: wire.hasCandidate.then(|| wire.candidate.into()),
         },
-        1 => TournamentStanding::AwaitingClosure,
-        2 => {
+        AbiTournamentStanding::AWAITING_CLOSURE => TournamentStanding::AwaitingClosure,
+        AbiTournamentStanding::ROOT_WINNER => {
             if !descriptor.is_root() {
                 return Err(ObserverError::StandingKindMismatch);
             }
@@ -371,13 +374,13 @@ fn decode_standing(
                 wire.finalState.into(),
             ))
         }
-        3 => {
+        AbiTournamentStanding::ROOT_FAILED => {
             if !descriptor.is_root() {
                 return Err(ObserverError::StandingKindMismatch);
             }
             TournamentStanding::RootFailed
         }
-        4 => {
+        AbiTournamentStanding::INNER_WINNER => {
             if descriptor.is_root() {
                 return Err(ObserverError::StandingKindMismatch);
             }
@@ -395,7 +398,7 @@ fn decode_standing(
                 require_candidate(&wire)?,
             ))
         }
-        5 => {
+        AbiTournamentStanding::INNER_ELIMINABLE_NO_WINNER => {
             if descriptor.is_root() {
                 return Err(ObserverError::StandingKindMismatch);
             }
@@ -403,7 +406,7 @@ fn decode_standing(
                 reason: InnerEliminationReason::NoCandidate,
             }
         }
-        6 => {
+        AbiTournamentStanding::INNER_ELIMINABLE_WINNER_EXPIRED => {
             if descriptor.is_root() {
                 return Err(ObserverError::StandingKindMismatch);
             }
@@ -413,21 +416,21 @@ fn decode_standing(
                 },
             }
         }
-        other => return Err(ObserverError::UnknownTournamentStanding(other)),
+        _ => return Err(ObserverError::UnknownTournamentStanding),
     };
 
     Ok(standing)
 }
 
 /// The deferred charge is not decoded: winning by timeout sends no charge.
-fn decode_timeout(phase: u8, outcome: u8) -> ObserverResult<TimeoutRead> {
+fn decode_timeout(phase: AbiPhase, outcome: AbiMatchTimeoutOutcome) -> ObserverResult<TimeoutRead> {
     let phase = decode_match_phase(phase)?;
     let disposition = match outcome {
-        0 => TimeoutDisposition::None,
-        1 => TimeoutDisposition::OneWins,
-        2 => TimeoutDisposition::TwoWins,
-        3 => TimeoutDisposition::EliminateBoth,
-        other => return Err(ObserverError::UnknownTimeoutOutcome(other)),
+        AbiMatchTimeoutOutcome::NONE => TimeoutDisposition::None,
+        AbiMatchTimeoutOutcome::ONE_WINS => TimeoutDisposition::OneWins,
+        AbiMatchTimeoutOutcome::TWO_WINS => TimeoutDisposition::TwoWins,
+        AbiMatchTimeoutOutcome::ELIMINATE_BOTH => TimeoutDisposition::EliminateBoth,
+        _ => return Err(ObserverError::UnknownTimeoutOutcome),
     };
     Ok(TimeoutRead { phase, disposition })
 }
@@ -492,7 +495,7 @@ fn validate_child_geometry(
 }
 
 fn decode_bisecting(
-    actual_phase: u8,
+    actual_phase: AbiPhase,
     wire: AbiBisectingMatchView,
 ) -> ObserverResult<LiveMatchState> {
     let projection_phase = decode_match_phase(actual_phase)?;
@@ -514,7 +517,7 @@ fn decode_bisecting(
 }
 
 fn decode_ready(
-    actual_phase: u8,
+    actual_phase: AbiPhase,
     wire: AbiReadyToSealMatchView,
     kind: TournamentKind,
 ) -> ObserverResult<LiveMatchState> {
@@ -541,7 +544,7 @@ fn decode_ready(
 }
 
 fn decode_sealed(
-    actual_phase: u8,
+    actual_phase: AbiPhase,
     wire: AbiSealedMatchView,
     kind: TournamentKind,
     match_id_hash: Digest,
@@ -567,29 +570,29 @@ fn decode_sealed(
     }
 }
 
-fn decode_match_phase(value: u8) -> ObserverResult<MatchPhase> {
+fn decode_match_phase(value: AbiPhase) -> ObserverResult<MatchPhase> {
     match value {
-        0 => Ok(MatchPhase::Absent),
-        1 => Ok(MatchPhase::Bisecting),
-        2 => Ok(MatchPhase::ReadyToSeal),
-        3 => Ok(MatchPhase::Sealed),
-        other => Err(ObserverError::UnknownMatchPhase(other)),
+        AbiPhase::UNINITIALIZED => Ok(MatchPhase::Absent),
+        AbiPhase::BISECTING => Ok(MatchPhase::Bisecting),
+        AbiPhase::READY_TO_SEAL => Ok(MatchPhase::ReadyToSeal),
+        AbiPhase::SEALED => Ok(MatchPhase::Sealed),
+        _ => Err(ObserverError::UnknownMatchPhase),
     }
 }
 
-fn decode_tournament_kind(value: u8) -> ObserverResult<TournamentKind> {
+fn decode_tournament_kind(value: AbiTournamentKind) -> ObserverResult<TournamentKind> {
     match value {
-        0 => Ok(TournamentKind::Leaf),
-        1 => Ok(TournamentKind::NonLeaf),
-        other => Err(ObserverError::UnknownTournamentKind(other)),
+        AbiTournamentKind::LEAF => Ok(TournamentKind::Leaf),
+        AbiTournamentKind::NON_LEAF => Ok(TournamentKind::NonLeaf),
+        _ => Err(ObserverError::UnknownTournamentKind),
     }
 }
 
-fn decode_side(value: u8) -> ObserverResult<MatchSide> {
+fn decode_side(value: AbiCommitmentSide) -> ObserverResult<MatchSide> {
     match value {
-        0 => Ok(MatchSide::One),
-        1 => Ok(MatchSide::Two),
-        other => Err(ObserverError::UnknownCommitmentSide(other)),
+        AbiCommitmentSide::ONE => Ok(MatchSide::One),
+        AbiCommitmentSide::TWO => Ok(MatchSide::Two),
+        _ => Err(ObserverError::UnknownCommitmentSide),
     }
 }
 
@@ -598,14 +601,14 @@ fn require_candidate(wire: &AbiTournamentStandingView) -> ObserverResult<Digest>
         Ok(wire.candidate.into())
     } else {
         Err(ObserverError::StandingCandidateShape {
-            standing: wire.standing,
+            standing: wire.standing.into(),
         })
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use alloy::primitives::B256;
+    use alloy::{primitives::B256, sol_types::SolType};
 
     use super::*;
     use crate::{
@@ -639,6 +642,13 @@ mod tests {
             .unwrap()
     }
 
+    /// A byte as the binding decodes it from the wire. A byte past the
+    /// enum's last variant becomes the one variant the binding keeps for
+    /// all of them.
+    fn wire<E: SolType<RustType = E>>(byte: u8) -> E {
+        E::abi_decode(&U256::from(byte).to_be_bytes::<32>()).unwrap()
+    }
+
     fn descriptor_wire(level: u64, kind: u8) -> AbiTournamentDescriptor {
         AbiTournamentDescriptor {
             initialHash: hash(9),
@@ -646,7 +656,7 @@ mod tests {
             log2Stride: 3,
             height: 4,
             level,
-            kind,
+            kind: wire(kind),
             startInstant: 100,
             allowance: 20,
         }
@@ -658,7 +668,7 @@ mod tests {
         candidate: Option<Digest>,
     ) -> AbiTournamentStandingView {
         AbiTournamentStandingView {
-            standing,
+            standing: wire(standing),
             acceptsJoins: accepts_joins,
             hasCandidate: candidate.is_some(),
             candidate: candidate.map_or(B256::ZERO, Into::into),
@@ -696,7 +706,7 @@ mod tests {
             segmentStartPosition: U256::ZERO,
             segmentStartCycle: U256::ZERO,
             currentHeight: 2,
-            responder: 0,
+            responder: wire(0),
         }
     }
 
@@ -707,7 +717,7 @@ mod tests {
             waitingRight: hash(5),
             segmentStartPosition: U256::ZERO,
             segmentStartCycle: U256::ZERO,
-            responder: 1,
+            responder: wire(1),
         }
     }
 
@@ -734,7 +744,7 @@ mod tests {
         let at = address(1);
         assert_eq!(
             decode_descriptor(at, descriptor_wire(0, 2)),
-            Err(ObserverError::UnknownTournamentKind(2))
+            Err(ObserverError::UnknownTournamentKind)
         );
         assert_eq!(
             decode_descriptor(at, descriptor_wire(7, 1))
@@ -772,7 +782,7 @@ mod tests {
 
         assert_eq!(
             decode_standing(root, None, standing_wire(7, false, Some(digest(1)))),
-            Err(ObserverError::UnknownTournamentStanding(7))
+            Err(ObserverError::UnknownTournamentStanding)
         );
 
         assert_eq!(
@@ -986,15 +996,15 @@ mod tests {
     #[test]
     fn timeout_decode_rejects_unknown_discriminants() {
         assert_eq!(
-            decode_timeout(4, 0),
-            Err(ObserverError::UnknownMatchPhase(4))
+            decode_timeout(wire(4), wire(0)),
+            Err(ObserverError::UnknownMatchPhase)
         );
         assert_eq!(
-            decode_timeout(1, 4),
-            Err(ObserverError::UnknownTimeoutOutcome(4))
+            decode_timeout(wire(1), wire(4)),
+            Err(ObserverError::UnknownTimeoutOutcome)
         );
         assert_eq!(
-            decode_timeout(1, 2).unwrap().disposition,
+            decode_timeout(wire(1), wire(2)).unwrap().disposition,
             TimeoutDisposition::TwoWins
         );
     }
@@ -1038,7 +1048,7 @@ mod tests {
     #[test]
     fn projections_decode_only_their_own_phase() {
         for actual_phase in 0..=3 {
-            let result = decode_bisecting(actual_phase, bisecting_wire());
+            let result = decode_bisecting(wire(actual_phase), bisecting_wire());
             if actual_phase == 1 {
                 assert!(matches!(result, Ok(LiveMatchState::Bisecting(_))));
             } else {
@@ -1052,7 +1062,7 @@ mod tests {
                 ));
             }
 
-            let result = decode_ready(actual_phase, ready_wire(), TournamentKind::Leaf);
+            let result = decode_ready(wire(actual_phase), ready_wire(), TournamentKind::Leaf);
             if actual_phase == 2 {
                 assert!(matches!(result, Ok(LiveMatchState::ReadyToSealLeaf(_))));
             } else {
@@ -1066,8 +1076,12 @@ mod tests {
                 ));
             }
 
-            let result =
-                decode_sealed(actual_phase, sealed_wire(), TournamentKind::Leaf, digest(8));
+            let result = decode_sealed(
+                wire(actual_phase),
+                sealed_wire(),
+                TournamentKind::Leaf,
+                digest(8),
+            );
             if actual_phase == 3 {
                 assert!(matches!(result, Ok(LiveMatchState::SealedLeaf(_))));
             } else {
@@ -1084,28 +1098,28 @@ mod tests {
 
         assert_eq!(
             decode_bisecting(
-                1,
+                wire(1),
                 AbiBisectingMatchView {
-                    responder: 2,
+                    responder: wire(2),
                     ..bisecting_wire()
                 }
             ),
-            Err(ObserverError::UnknownCommitmentSide(2))
+            Err(ObserverError::UnknownCommitmentSide)
         );
     }
 
     #[test]
     fn a_sealed_match_decodes_only_in_a_leaf_tournament() {
         assert!(matches!(
-            decode_ready(2, ready_wire(), TournamentKind::NonLeaf),
+            decode_ready(wire(2), ready_wire(), TournamentKind::NonLeaf),
             Ok(LiveMatchState::ReadyToDelegate(_))
         ));
         assert!(matches!(
-            decode_sealed(3, sealed_wire(), TournamentKind::Leaf, digest(8)),
+            decode_sealed(wire(3), sealed_wire(), TournamentKind::Leaf, digest(8)),
             Ok(LiveMatchState::SealedLeaf(_))
         ));
         assert_eq!(
-            decode_sealed(3, sealed_wire(), TournamentKind::NonLeaf, digest(8)),
+            decode_sealed(wire(3), sealed_wire(), TournamentKind::NonLeaf, digest(8)),
             Err(ObserverError::MatchChildTopology {
                 match_id_hash: digest(8),
             })

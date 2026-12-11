@@ -222,10 +222,10 @@ error CounterOutsideEpoch(uint256 counter);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -303,10 +303,10 @@ error InputBytesWithoutInput(uint64 inputLength);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -400,10 +400,10 @@ error InvalidAccessLogProofLength(uint256 consumed, uint256 provided);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -539,16 +539,29 @@ function CM_MARCHID() external view returns (uint64);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: CM_MARCHIDReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -688,16 +701,29 @@ function UARCH_PRISTINE_STATE_HASH() external view returns (bytes32);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: UARCH_PRISTINE_STATE_HASHReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -877,23 +903,36 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: transitionStateReturn = r.into();
                         r.newMachineState
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`ICartesiStateTransition`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum ICartesiStateTransitionCalls {
         #[allow(missing_docs)]
         CM_MARCHID(CM_MARCHIDCall),
@@ -980,15 +1019,31 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls>] = &[
                 {
                     fn transitionState(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls> {
-                        <transitionStateCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <transitionStateCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ICartesiStateTransitionCalls::transitionState)
                     }
@@ -997,9 +1052,11 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                 {
                     fn UARCH_PRISTINE_STATE_HASH(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls> {
-                        <UARCH_PRISTINE_STATE_HASHCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <UARCH_PRISTINE_STATE_HASHCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ICartesiStateTransitionCalls::UARCH_PRISTINE_STATE_HASH)
                     }
@@ -1008,9 +1065,11 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                 {
                     fn CM_MARCHID(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls> {
-                        <CM_MARCHIDCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <CM_MARCHIDCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ICartesiStateTransitionCalls::CM_MARCHID)
                     }
@@ -1025,7 +1084,7 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1033,52 +1092,11 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls>] = &[
-                {
-                    fn transitionState(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls> {
-                        <transitionStateCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ICartesiStateTransitionCalls::transitionState)
-                    }
-                    transitionState
-                },
-                {
-                    fn UARCH_PRISTINE_STATE_HASH(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls> {
-                        <UARCH_PRISTINE_STATE_HASHCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ICartesiStateTransitionCalls::UARCH_PRISTINE_STATE_HASH)
-                    }
-                    UARCH_PRISTINE_STATE_HASH
-                },
-                {
-                    fn CM_MARCHID(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ICartesiStateTransitionCalls> {
-                        <CM_MARCHIDCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ICartesiStateTransitionCalls::CM_MARCHID)
-                    }
-                    CM_MARCHID
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1212,15 +1230,31 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors>] = &[
                 {
                     fn CounterOutsideEpoch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors> {
-                        <CounterOutsideEpoch as alloy_sol_types::SolError>::abi_decode_raw(
+                        <CounterOutsideEpoch as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ICartesiStateTransitionErrors::CounterOutsideEpoch)
                     }
@@ -1229,9 +1263,11 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                 {
                     fn InputBytesWithoutInput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors> {
-                        <InputBytesWithoutInput as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InputBytesWithoutInput as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ICartesiStateTransitionErrors::InputBytesWithoutInput)
                     }
@@ -1240,9 +1276,11 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                 {
                     fn InvalidAccessLogProofLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors> {
-                        <InvalidAccessLogProofLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidAccessLogProofLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 ICartesiStateTransitionErrors::InvalidAccessLogProofLength,
@@ -1259,7 +1297,7 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1267,54 +1305,11 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors>] = &[
-                {
-                    fn CounterOutsideEpoch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors> {
-                        <CounterOutsideEpoch as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ICartesiStateTransitionErrors::CounterOutsideEpoch)
-                    }
-                    CounterOutsideEpoch
-                },
-                {
-                    fn InputBytesWithoutInput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors> {
-                        <InputBytesWithoutInput as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ICartesiStateTransitionErrors::InputBytesWithoutInput)
-                    }
-                    InputBytesWithoutInput
-                },
-                {
-                    fn InvalidAccessLogProofLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ICartesiStateTransitionErrors> {
-                        <InvalidAccessLogProofLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                ICartesiStateTransitionErrors::InvalidAccessLogProofLength,
-                            )
-                    }
-                    InvalidAccessLogProofLength
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1358,6 +1353,48 @@ function transitionState(bytes32 machineState, uint256 counter, bytes memory pro
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl ICartesiStateTransitionErrors {
+        /**Creates a [`CounterOutsideEpoch`] error.
+
+```solidity
+error CounterOutsideEpoch(uint256)
+```*/
+        #[inline]
+        pub fn counter_outside_epoch(
+            counter: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::CounterOutsideEpoch(CounterOutsideEpoch {
+                counter: counter,
+            })
+        }
+        /**Creates a [`InputBytesWithoutInput`] error.
+
+```solidity
+error InputBytesWithoutInput(uint64)
+```*/
+        #[inline]
+        pub fn input_bytes_without_input(input_length: u64) -> Self {
+            Self::InputBytesWithoutInput(InputBytesWithoutInput {
+                inputLength: input_length,
+            })
+        }
+        /**Creates a [`InvalidAccessLogProofLength`] error.
+
+```solidity
+error InvalidAccessLogProofLength(uint256,uint256)
+```*/
+        #[inline]
+        pub fn invalid_access_log_proof_length(
+            consumed: alloy::sol_types::private::primitives::aliases::U256,
+            provided: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::InvalidAccessLogProofLength(InvalidAccessLogProofLength {
+                consumed: consumed,
+                provided: provided,
+            })
         }
     }
     use alloy::contract as alloy_contract;

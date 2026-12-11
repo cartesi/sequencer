@@ -62,14 +62,6 @@ const HOLD: Duration = Duration::from_millis(2500);
 /// Small inputs are added to the open epoch after these many advances.
 const INPUTS_AFTER: [usize; 5] = [6, 9, 10, 20, 30];
 
-/// `ITournament.MatchDeletionReason`.
-const BY_STEP: u8 = 0;
-const BY_CHILD_TOURNAMENT: u8 = 2;
-/// `ITournament.WinnerCommitment`.
-const ONE: u8 = 1;
-/// `ITournament.TournamentKind`.
-const LEAF: u8 = 0;
-
 /// The root's row of PRT's production table as PRT deploys it to a devnet:
 /// the stride's logarithm, the height, and the blocks a root stays open.
 const PRODUCTION_ROOT: (u64, u64, u64) = (38, 54, 8400);
@@ -213,7 +205,7 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
             .call()
             .await?;
         assert_eq!(descriptor.level, level as u64, "one tournament per level");
-        if descriptor.kind == LEAF {
+        if descriptor.kind == ITournament::TournamentKind::LEAF {
             leaf_level = Some(level);
         }
     }
@@ -244,9 +236,9 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         let deleted = chain.matches_deleted(address).await?;
         assert_eq!(deleted.len(), 1, "one match at level {level}");
         let expected = if level + 1 == tournaments.len() {
-            BY_STEP
+            ITournament::MatchDeletionReason::STEP
         } else {
-            BY_CHILD_TOURNAMENT
+            ITournament::MatchDeletionReason::CHILD_TOURNAMENT
         };
         assert_eq!(
             deleted[0].reason, expected,
@@ -286,7 +278,7 @@ async fn the_node_settles_an_epoch_and_wins_a_dispute() -> Result<()> {
         .context("the node did not join the root")?;
     let created = &chain.matches_created(root).await?[0];
     let deleted = &chain.matches_deleted(root).await?[0];
-    let winner = if deleted.winnerCommitment == ONE {
+    let winner = if deleted.winnerCommitment == ITournament::WinnerCommitment::ONE {
         created.one
     } else {
         created.two

@@ -19,9 +19,10 @@ use cartesi_rollups_contracts::dave_consensus::DaveConsensus::{
     acceptStagedTournamentResultCall, stageTournamentResultCall, submitSentryClaimCall,
 };
 use cartesi_rollups_contracts::i_tournament::ITournament::{
-    MatchCreated, advanceMatchCall, eliminateInnerTournamentCall, eliminateMatchByTimeoutCall,
-    joinTournamentCall, sealInnerMatchAndCreateInnerTournamentCall, tryRecoveringBondCall,
-    winInnerTournamentCall, winLeafMatchCall, winMatchByTimeoutCall,
+    MatchCreated, MatchDeletionReason, MatchTimeoutOutcome, WinnerCommitment, advanceMatchCall,
+    eliminateInnerTournamentCall, eliminateMatchByTimeoutCall, joinTournamentCall,
+    sealInnerMatchAndCreateInnerTournamentCall, tryRecoveringBondCall, winInnerTournamentCall,
+    winLeafMatchCall, winMatchByTimeoutCall,
 };
 
 /// The largest payload whose EvmAdvance-encoded input fits the InputBox's
@@ -44,15 +45,13 @@ const WIN_INNER: FixedBytes<4> = FixedBytes(winInnerTournamentCall::SELECTOR);
 const ELIMINATE_MATCH: FixedBytes<4> = FixedBytes(eliminateMatchByTimeoutCall::SELECTOR);
 const ELIMINATE_INNER: FixedBytes<4> = FixedBytes(eliminateInnerTournamentCall::SELECTOR);
 
-// ITournament's MatchDeletionReason, WinnerCommitment and
-// MatchTimeoutOutcome, as event and view bytes.
-const TIMEOUT: u8 = 1;
-const CHILD_TOURNAMENT: u8 = 2;
-const NO_WINNER: u8 = 0;
-const TWO_WON: u8 = 2;
-const OUTCOME_NONE: u8 = 0;
-const TWO_WINS: u8 = 2;
-const ELIMINATE_BOTH: u8 = 3;
+const TIMEOUT: MatchDeletionReason = MatchDeletionReason::TIMEOUT;
+const CHILD_TOURNAMENT: MatchDeletionReason = MatchDeletionReason::CHILD_TOURNAMENT;
+const NO_WINNER: WinnerCommitment = WinnerCommitment::NONE;
+const TWO_WON: WinnerCommitment = WinnerCommitment::TWO;
+const OUTCOME_NONE: MatchTimeoutOutcome = MatchTimeoutOutcome::NONE;
+const TWO_WINS: MatchTimeoutOutcome = MatchTimeoutOutcome::TWO_WINS;
+const ELIMINATE_BOTH: MatchTimeoutOutcome = MatchTimeoutOutcome::ELIMINATE_BOTH;
 
 /// A bound on the rounds of a whole dispute: about 92 bisections, the
 /// joins and seals between levels, and the root's allowance.
@@ -515,8 +514,8 @@ async fn assert_deleted(
     world: &World,
     tournament: Address,
     created: &MatchCreated,
-    reason: u8,
-    winner: u8,
+    reason: MatchDeletionReason,
+    winner: WinnerCommitment,
 ) -> Result<()> {
     let deletions: Vec<_> = world
         .matches_deleted(tournament)
@@ -1292,8 +1291,10 @@ async fn three_sybils_lose_and_the_node_recovers_its_bond_first() -> Result<()> 
         .await?
         .into_iter()
         .filter(|deleted| {
-            let won = (deleted.one == silent_commitment && deleted.winnerCommitment == 1)
-                || (deleted.two == silent_commitment && deleted.winnerCommitment == 2);
+            let won = (deleted.one == silent_commitment
+                && deleted.winnerCommitment == WinnerCommitment::ONE)
+                || (deleted.two == silent_commitment
+                    && deleted.winnerCommitment == WinnerCommitment::TWO);
             (deleted.one == silent_commitment || deleted.two == silent_commitment)
                 && deleted.reason == TIMEOUT
                 && !won

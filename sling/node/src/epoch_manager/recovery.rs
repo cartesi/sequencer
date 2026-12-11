@@ -35,13 +35,10 @@ use crate::chain::{Chain, ChainHead};
 use crate::provider::LaneRequest;
 use crate::storage::Epoch;
 use crate::tournament::observer::POINT_READ_CONCURRENCY;
-use cartesi_rollups_contracts::i_tournament;
-
-/// ITournament.BondDisposition, by declaration order.
-const TOURNAMENT_RUNNING: u8 = 0;
-const NO_WINNER: u8 = 1;
-const RECOVERABLE: u8 = 2;
-const RECOVERED: u8 = 3;
+use cartesi_rollups_contracts::i_tournament::{
+    self,
+    ITournament::BondDisposition::{NO_WINNER, RECOVERABLE, RECOVERED, TOURNAMENT_RUNNING},
+};
 
 pub struct RecoveryTick {
     pub wave: Vec<LaneRequest>,
@@ -148,11 +145,11 @@ pub async fn plan_recovery(
             }
             RECOVERABLE | RECOVERED | NO_WINNER => {}
             TOURNAMENT_RUNNING => open.push(tournament),
-            other => {
+            _ => {
                 // Refunds gate the next epoch, so this holds the node out of
                 // every later dispute until an operator acts.
                 log::error!(
-                    "unknown bond disposition {other} for tournament {tournament}; \
+                    "unknown bond disposition for tournament {tournament}; \
                      keeping epoch incomplete, so the next epoch waits for an operator"
                 );
                 open.push(tournament);
@@ -205,9 +202,10 @@ mod tests {
         primitives::{B256, Bytes, Log as PrimitiveLog, TxKind, U256},
         providers::{Provider, ProviderBuilder},
         rpc::types::{Block, Log},
-        sol_types::{SolCall, SolEvent},
+        sol_types::{SolCall, SolEvent, SolType},
         transports::mock::Asserter,
     };
+    use cartesi_rollups_contracts::i_tournament::ITournament::BondDisposition;
 
     fn address(byte: u8) -> Address {
         Address::repeat_byte(byte)
@@ -248,7 +246,7 @@ mod tests {
         asserter.push_success(&Bytes::from(C::abi_encode_returns(response)));
     }
 
-    fn push_bond(asserter: &Asserter, disposition: u8, claimer: Address) {
+    fn push_bond(asserter: &Asserter, disposition: BondDisposition, claimer: Address) {
         push_call_response::<i_tournament::ITournament::bondRecoveryCall>(
             asserter,
             &i_tournament::ITournament::bondRecoveryReturn {
@@ -273,7 +271,7 @@ mod tests {
                 log2Stride: 0,
                 height: 1,
                 level: 1,
-                kind: 0,
+                kind: i_tournament::ITournament::TournamentKind::LEAF,
                 startInstant: 0,
                 allowance: 1,
             },
@@ -449,7 +447,10 @@ mod tests {
         let (chain, asserter) = mocked_chain();
         let epoch = epoch(9, address(2), 5);
 
-        for disposition in [TOURNAMENT_RUNNING, 9] {
+        // A byte past the enum's last variant, as the binding decodes it.
+        let unknown =
+            <BondDisposition as SolType>::abi_decode(&U256::from(9).to_be_bytes::<32>()).unwrap();
+        for disposition in [TOURNAMENT_RUNNING, unknown] {
             asserter.push_success(&Vec::<Log>::new());
             push_bond(&asserter, disposition, Address::ZERO);
             let tick = plan_recovery(&chain, &mut None, &epoch, address(1), head(30, 0x30))

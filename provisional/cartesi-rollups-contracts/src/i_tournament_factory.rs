@@ -3,7 +3,7 @@
 
 ```solidity
 library ITournament {
-    type TournamentKind is uint8;
+    enum TournamentKind { LEAF, NON_LEAF }
     struct TournamentDescriptor { Machine.Hash initialHash; uint256 baseCycle; uint64 log2Stride; uint64 height; uint64 level; TournamentKind kind; Time.Instant startInstant; Time.Duration allowance; }
 }
 ```*/
@@ -18,96 +18,102 @@ pub mod ITournament {
     use super::*;
     use alloy::sol_types as alloy_sol_types;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct TournamentKind(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum TournamentKind { LEAF, NON_LEAF }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum TournamentKind {
+        LEAF,
+        NON_LEAF,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<TournamentKind> for u8 {
+        impl ::core::convert::From<TournamentKind> for u8 {
+            #[inline]
+            fn from(v: TournamentKind) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for TournamentKind {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::LEAF),
+                    1u8 => ::core::result::Result::Ok(Self::NON_LEAF),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "TournamentKind",
+                            value,
+                            max: 1u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for TournamentKind {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<TournamentKind> for TournamentKind {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl TournamentKind {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for TournamentKind {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<TournamentKind> for u8 {
-            fn from(value: TournamentKind) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for TournamentKind {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = TournamentKind;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -116,46 +122,66 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for TournamentKind {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for TournamentKind {
+            const COUNT: usize = 2usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct TournamentDescriptor { Machine.Hash initialHash; uint256 baseCycle; uint64 log2Stride; uint64 height; uint64 level; TournamentKind kind; Time.Instant startInstant; Time.Duration allowance; }
 ```*/
@@ -694,7 +720,7 @@ pub mod Machine {
         }
         impl Hash {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Hash);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(
@@ -975,7 +1001,7 @@ pub mod Time {
         }
         impl Duration {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Duration);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(value: u64) -> Self {
@@ -1112,7 +1138,7 @@ pub mod Time {
         }
         impl Instant {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Instant);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(value: u64) -> Self {
@@ -1328,7 +1354,7 @@ See the [wrapper's documentation](`TimeInstance`) for more details.*/
 Generated by the following Solidity interface...
 ```solidity
 library ITournament {
-    type TournamentKind is uint8;
+    enum TournamentKind { LEAF, NON_LEAF }
     struct TournamentDescriptor {
         Machine.Hash initialHash;
         uint256 baseCycle;
@@ -1484,7 +1510,7 @@ pub mod ITournamentFactory {
         b"",
     );
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**Event with signature `TournamentCreated(address,(bytes32,uint256,uint64,uint64,uint64,uint8,uint64,uint64),uint256)` and selector `0xb47d95f2cb8257143b2b67c1fc53e82db57c652e730c1fd41b2681642c29ecef`.
 ```solidity
 event TournamentCreated(address tournament, ITournament.TournamentDescriptor descriptor, uint256 bondValue);
@@ -1759,23 +1785,36 @@ function instantiate(Machine.Hash initialState, address provider) external retur
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: instantiateReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`ITournamentFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum ITournamentFactoryCalls {
         #[allow(missing_docs)]
         instantiate(instantiateCall),
@@ -1844,15 +1883,31 @@ function instantiate(Machine.Hash initialState, address provider) external retur
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<ITournamentFactoryCalls>] = &[
                 {
                     fn instantiate(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentFactoryCalls> {
-                        <instantiateCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <instantiateCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentFactoryCalls::instantiate)
                     }
@@ -1867,7 +1922,7 @@ function instantiate(Machine.Hash initialState, address provider) external retur
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1875,30 +1930,11 @@ function instantiate(Machine.Hash initialState, address provider) external retur
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<ITournamentFactoryCalls>] = &[
-                {
-                    fn instantiate(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentFactoryCalls> {
-                        <instantiateCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentFactoryCalls::instantiate)
-                    }
-                    instantiate
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1925,7 +1961,7 @@ function instantiate(Machine.Hash initialState, address provider) external retur
     ///Container for all the [`ITournamentFactory`](self) events.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum ITournamentFactoryEvents {
         #[allow(missing_docs)]
         TournamentCreated(TournamentCreated),
@@ -1981,17 +2017,41 @@ function instantiate(Machine.Hash initialState, address provider) external retur
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(
                     <TournamentCreated as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <TournamentCreated as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <TournamentCreated as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::TournamentCreated)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -2020,6 +2080,26 @@ function instantiate(Machine.Hash initialState, address provider) external retur
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl ITournamentFactoryEvents {
+        /**Creates a [`TournamentCreated`] event.
+
+```solidity
+event TournamentCreated(address,(bytes32,uint256,uint64,uint64,uint64,uint8,uint64,uint64),uint256)
+```*/
+        #[inline]
+        pub fn tournament_created(
+            tournament: alloy::sol_types::private::Address,
+            descriptor: <ITournament::TournamentDescriptor as alloy::sol_types::SolType>::RustType,
+            bond_value: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::TournamentCreated(TournamentCreated {
+                tournament: tournament,
+                descriptor: descriptor,
+                bondValue: bond_value,
+            })
         }
     }
     use alloy::contract as alloy_contract;

@@ -1059,16 +1059,29 @@ function balanceOf(address account, uint256 id) external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: balanceOfReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1246,16 +1259,29 @@ function balanceOfBatch(address[] memory accounts, uint256[] memory ids) externa
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: balanceOfBatchReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1419,16 +1445,29 @@ function isApprovedForAll(address account, address operator) external view retur
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: isApprovedForAllReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1624,13 +1663,26 @@ function safeBatchTransferFrom(address from, address to, uint256[] memory ids, u
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1816,13 +1868,26 @@ function safeTransferFrom(address from, address to, uint256 id, uint256 value, b
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1978,13 +2043,26 @@ function setApprovalForAll(address operator, bool approved) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2131,16 +2209,29 @@ function supportsInterface(bytes4 interfaceId) external view returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: supportsInterfaceReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2285,23 +2376,36 @@ function uri(uint256 id) external view returns (string memory);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: uriReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IERC1155MetadataURI`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IERC1155MetadataURICalls {
         #[allow(missing_docs)]
         balanceOf(balanceOfCall),
@@ -2426,14 +2530,32 @@ function uri(uint256 id) external view returns (string memory);
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IERC1155MetadataURICalls>] = &[
                 {
                     fn balanceOf(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <balanceOfCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <balanceOfCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IERC1155MetadataURICalls::balanceOf)
                     }
                     balanceOf
@@ -2441,9 +2563,11 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn supportsInterface(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IERC1155MetadataURICalls::supportsInterface)
                     }
@@ -2452,8 +2576,12 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn uri(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <uriCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <uriCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IERC1155MetadataURICalls::uri)
                     }
                     uri
@@ -2461,9 +2589,11 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn safeBatchTransferFrom(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <safeBatchTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <safeBatchTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IERC1155MetadataURICalls::safeBatchTransferFrom)
                     }
@@ -2472,9 +2602,11 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn balanceOfBatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <balanceOfBatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <balanceOfBatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IERC1155MetadataURICalls::balanceOfBatch)
                     }
@@ -2483,9 +2615,11 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn setApprovalForAll(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <setApprovalForAllCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <setApprovalForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IERC1155MetadataURICalls::setApprovalForAll)
                     }
@@ -2494,9 +2628,11 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn isApprovedForAll(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <isApprovedForAllCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <isApprovedForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IERC1155MetadataURICalls::isApprovedForAll)
                     }
@@ -2505,9 +2641,11 @@ function uri(uint256 id) external view returns (string memory);
                 {
                     fn safeTransferFrom(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <safeTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <safeTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IERC1155MetadataURICalls::safeTransferFrom)
                     }
@@ -2522,7 +2660,7 @@ function uri(uint256 id) external view returns (string memory);
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2530,107 +2668,11 @@ function uri(uint256 id) external view returns (string memory);
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IERC1155MetadataURICalls>] = &[
-                {
-                    fn balanceOf(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <balanceOfCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::balanceOf)
-                    }
-                    balanceOf
-                },
-                {
-                    fn supportsInterface(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::supportsInterface)
-                    }
-                    supportsInterface
-                },
-                {
-                    fn uri(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <uriCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::uri)
-                    }
-                    uri
-                },
-                {
-                    fn safeBatchTransferFrom(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <safeBatchTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::safeBatchTransferFrom)
-                    }
-                    safeBatchTransferFrom
-                },
-                {
-                    fn balanceOfBatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <balanceOfBatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::balanceOfBatch)
-                    }
-                    balanceOfBatch
-                },
-                {
-                    fn setApprovalForAll(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <setApprovalForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::setApprovalForAll)
-                    }
-                    setApprovalForAll
-                },
-                {
-                    fn isApprovedForAll(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <isApprovedForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::isApprovedForAll)
-                    }
-                    isApprovedForAll
-                },
-                {
-                    fn safeTransferFrom(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IERC1155MetadataURICalls> {
-                        <safeTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IERC1155MetadataURICalls::safeTransferFrom)
-                    }
-                    safeTransferFrom
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2810,33 +2852,63 @@ function uri(uint256 id) external view returns (string memory);
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<ApprovalForAll as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <ApprovalForAll as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <ApprovalForAll as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::ApprovalForAll)
                 }
                 Some(<TransferBatch as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <TransferBatch as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <TransferBatch as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::TransferBatch)
                 }
                 Some(<TransferSingle as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <TransferSingle as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <TransferSingle as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::TransferSingle)
                 }
                 Some(<URI as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <URI as alloy_sol_types::SolEvent>::decode_raw_log(topics, data)
+                    <URI as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
+                            topics,
+                            data,
+                            config,
+                        )
                         .map(Self::URI)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -2883,6 +2955,84 @@ function uri(uint256 id) external view returns (string memory);
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IERC1155MetadataURIEvents {
+        /**Creates a [`ApprovalForAll`] event.
+
+```solidity
+event ApprovalForAll(address,address,bool)
+```*/
+        #[inline]
+        pub fn approval_for_all(
+            account: alloy::sol_types::private::Address,
+            operator: alloy::sol_types::private::Address,
+            approved: bool,
+        ) -> Self {
+            Self::ApprovalForAll(ApprovalForAll {
+                account: account,
+                operator: operator,
+                approved: approved,
+            })
+        }
+        /**Creates a [`TransferBatch`] event.
+
+```solidity
+event TransferBatch(address,address,address,uint256[],uint256[])
+```*/
+        #[inline]
+        pub fn transfer_batch(
+            operator: alloy::sol_types::private::Address,
+            from: alloy::sol_types::private::Address,
+            to: alloy::sol_types::private::Address,
+            ids: alloy::sol_types::private::Vec<
+                alloy::sol_types::private::primitives::aliases::U256,
+            >,
+            values: alloy::sol_types::private::Vec<
+                alloy::sol_types::private::primitives::aliases::U256,
+            >,
+        ) -> Self {
+            Self::TransferBatch(TransferBatch {
+                operator: operator,
+                from: from,
+                to: to,
+                ids: ids,
+                values: values,
+            })
+        }
+        /**Creates a [`TransferSingle`] event.
+
+```solidity
+event TransferSingle(address,address,address,uint256,uint256)
+```*/
+        #[inline]
+        pub fn transfer_single(
+            operator: alloy::sol_types::private::Address,
+            from: alloy::sol_types::private::Address,
+            to: alloy::sol_types::private::Address,
+            id: alloy::sol_types::private::primitives::aliases::U256,
+            value: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::TransferSingle(TransferSingle {
+                operator: operator,
+                from: from,
+                to: to,
+                id: id,
+                value: value,
+            })
+        }
+        /**Creates a [`URI`] event.
+
+```solidity
+event URI(string,uint256)
+```*/
+        #[inline]
+        pub fn uri(
+            value: alloy::sol_types::private::String,
+            id: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::URI(URI { value: value, id: id })
         }
     }
     use alloy::contract as alloy_contract;

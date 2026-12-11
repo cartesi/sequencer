@@ -188,10 +188,10 @@ error SafeERC20FailedOperation(address token);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -355,13 +355,26 @@ function safeTransfer(address token, address to, uint256 value) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -551,20 +564,33 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`SafeErc20Transfer`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum SafeErc20TransferCalls {
         #[allow(missing_docs)]
         safeTransfer(safeTransferCall),
@@ -641,14 +667,32 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<SafeErc20TransferCalls>] = &[
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SafeErc20TransferCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(SafeErc20TransferCalls::version)
                     }
                     version
@@ -656,9 +700,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn safeTransfer(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SafeErc20TransferCalls> {
-                        <safeTransferCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <safeTransferCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(SafeErc20TransferCalls::safeTransfer)
                     }
@@ -673,7 +719,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -681,41 +727,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<SafeErc20TransferCalls>] = &[
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SafeErc20TransferCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SafeErc20TransferCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn safeTransfer(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SafeErc20TransferCalls> {
-                        <safeTransferCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SafeErc20TransferCalls::safeTransfer)
-                    }
-                    safeTransfer
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -817,15 +833,31 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<SafeErc20TransferErrors>] = &[
                 {
                     fn SafeERC20FailedOperation(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SafeErc20TransferErrors> {
-                        <SafeERC20FailedOperation as alloy_sol_types::SolError>::abi_decode_raw(
+                        <SafeERC20FailedOperation as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(SafeErc20TransferErrors::SafeERC20FailedOperation)
                     }
@@ -840,7 +872,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -848,30 +880,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<SafeErc20TransferErrors>] = &[
-                {
-                    fn SafeERC20FailedOperation(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SafeErc20TransferErrors> {
-                        <SafeERC20FailedOperation as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SafeErc20TransferErrors::SafeERC20FailedOperation)
-                    }
-                    SafeERC20FailedOperation
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -893,6 +906,22 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl SafeErc20TransferErrors {
+        /**Creates a [`SafeERC20FailedOperation`] error.
+
+```solidity
+error SafeERC20FailedOperation(address)
+```*/
+        #[inline]
+        pub fn safe_erc_20_failed_operation(
+            token: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::SafeERC20FailedOperation(SafeERC20FailedOperation {
+                token: token,
+            })
         }
     }
     use alloy::contract as alloy_contract;

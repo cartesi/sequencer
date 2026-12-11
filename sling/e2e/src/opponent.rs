@@ -27,12 +27,6 @@ use cartesi_rollups_contracts::i_tournament::{ITournament, Match};
 
 use crate::chain::Chain;
 
-/// `Match.Phase` of the tournament interface.
-const BISECTING: u8 = 1;
-const READY_TO_SEAL: u8 = 2;
-/// `ITournament.TournamentKind`.
-const LEAF: u8 = 0;
-
 pub struct ConstantTree {
     wallet: DynProvider,
     leaf: FixedBytes<32>,
@@ -103,9 +97,9 @@ impl ConstantTree {
 
             for created in chain.matches_created(address).await? {
                 let side = if created.one == mine {
-                    0u8
+                    ITournament::CommitmentSide::ONE
                 } else if created.two == mine {
-                    1u8
+                    ITournament::CommitmentSide::TWO
                 } else {
                     continue;
                 };
@@ -117,7 +111,7 @@ impl ConstantTree {
                     .bisectingMatch(created.matchIdHash)
                     .call()
                     .await?;
-                if bisecting.actualPhase == BISECTING {
+                if bisecting.actualPhase == Match::Phase::BISECTING {
                     ensure!(
                         bisecting.value.segmentStartPosition.is_zero(),
                         "the bisection left position 0"
@@ -145,7 +139,8 @@ impl ConstantTree {
                     .readyToSealMatch(created.matchIdHash)
                     .call()
                     .await?;
-                if ready.actualPhase == READY_TO_SEAL && ready.value.responder == side {
+                if ready.actualPhase == Match::Phase::READY_TO_SEAL && ready.value.responder == side
+                {
                     ensure!(
                         ready.value.segmentStartPosition.is_zero(),
                         "the bisection left position 0"
@@ -153,7 +148,7 @@ impl ConstantTree {
                     // Position 0: both sides agree on the tournament's
                     // initial state, which needs no proof.
                     let agree = descriptor.initialHash;
-                    if descriptor.kind == LEAF {
+                    if descriptor.kind == ITournament::TournamentKind::LEAF {
                         let call =
                             tournament.sealLeafMatch(id, self.leaf, self.leaf, agree, vec![]);
                         let gas = call

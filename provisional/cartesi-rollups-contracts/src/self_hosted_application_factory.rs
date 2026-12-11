@@ -719,10 +719,10 @@ error InvalidWithdrawalConfig(WithdrawalConfig withdrawalConfig);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -793,10 +793,10 @@ error ZeroEpochLength();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1117,13 +1117,26 @@ function calculateAddresses(address authorityOwner, uint256 epochLength, uint256
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1359,13 +1372,26 @@ function deployContracts(address authorityOwner, uint256 epochLength, uint256 cl
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1505,16 +1531,29 @@ function getApplicationFactory() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getApplicationFactoryReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1654,16 +1693,29 @@ function getAuthorityFactory() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getAuthorityFactoryReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1853,20 +1905,33 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`SelfHostedApplicationFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum SelfHostedApplicationFactoryCalls {
         #[allow(missing_docs)]
         calculateAddresses(calculateAddressesCall),
@@ -1967,14 +2032,32 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls>] = &[
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(SelfHostedApplicationFactoryCalls::version)
                     }
                     version
@@ -1982,9 +2065,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn getAuthorityFactory(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <getAuthorityFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getAuthorityFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(SelfHostedApplicationFactoryCalls::getAuthorityFactory)
                     }
@@ -1993,9 +2078,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn calculateAddresses(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <calculateAddressesCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateAddressesCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(SelfHostedApplicationFactoryCalls::calculateAddresses)
                     }
@@ -2004,9 +2091,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn deployContracts(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <deployContractsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <deployContractsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(SelfHostedApplicationFactoryCalls::deployContracts)
                     }
@@ -2015,9 +2104,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn getApplicationFactory(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <getApplicationFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getApplicationFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 SelfHostedApplicationFactoryCalls::getApplicationFactory,
@@ -2034,7 +2125,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2042,76 +2133,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls>] = &[
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SelfHostedApplicationFactoryCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn getAuthorityFactory(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <getAuthorityFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SelfHostedApplicationFactoryCalls::getAuthorityFactory)
-                    }
-                    getAuthorityFactory
-                },
-                {
-                    fn calculateAddresses(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <calculateAddressesCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SelfHostedApplicationFactoryCalls::calculateAddresses)
-                    }
-                    calculateAddresses
-                },
-                {
-                    fn deployContracts(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <deployContractsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SelfHostedApplicationFactoryCalls::deployContracts)
-                    }
-                    deployContracts
-                },
-                {
-                    fn getApplicationFactory(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryCalls> {
-                        <getApplicationFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                SelfHostedApplicationFactoryCalls::getApplicationFactory,
-                            )
-                    }
-                    getApplicationFactory
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2256,15 +2282,31 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryErrors>] = &[
                 {
                     fn InvalidWithdrawalConfig(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryErrors> {
-                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 SelfHostedApplicationFactoryErrors::InvalidWithdrawalConfig,
@@ -2275,9 +2317,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn ZeroEpochLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryErrors> {
-                        <ZeroEpochLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ZeroEpochLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(SelfHostedApplicationFactoryErrors::ZeroEpochLength)
                     }
@@ -2292,7 +2336,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2300,43 +2344,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryErrors>] = &[
-                {
-                    fn InvalidWithdrawalConfig(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryErrors> {
-                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                SelfHostedApplicationFactoryErrors::InvalidWithdrawalConfig,
-                            )
-                    }
-                    InvalidWithdrawalConfig
-                },
-                {
-                    fn ZeroEpochLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<SelfHostedApplicationFactoryErrors> {
-                        <ZeroEpochLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(SelfHostedApplicationFactoryErrors::ZeroEpochLength)
-                    }
-                    ZeroEpochLength
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2369,6 +2381,31 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl SelfHostedApplicationFactoryErrors {
+        /**Creates a [`InvalidWithdrawalConfig`] error.
+
+```solidity
+error InvalidWithdrawalConfig((address,uint8,uint8,uint64,address))
+```*/
+        #[inline]
+        pub fn invalid_withdrawal_config(
+            withdrawal_config: <WithdrawalConfig as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::InvalidWithdrawalConfig(InvalidWithdrawalConfig {
+                withdrawalConfig: withdrawal_config,
+            })
+        }
+        /**Creates a [`ZeroEpochLength`] error.
+
+```solidity
+error ZeroEpochLength()
+```*/
+        #[inline]
+        pub fn zero_epoch_length() -> Self {
+            Self::ZeroEpochLength(ZeroEpochLength)
         }
     }
     use alloy::contract as alloy_contract;

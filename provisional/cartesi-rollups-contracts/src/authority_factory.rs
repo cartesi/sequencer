@@ -339,10 +339,10 @@ error ZeroEpochLength();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -634,16 +634,29 @@ function calculateAuthorityAddress(address authorityOwner, uint256 epochLength, 
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: calculateAuthorityAddressReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -840,16 +853,29 @@ function calculateReservedAuthorityAddress(address authorityOwner, uint256 epoch
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: calculateReservedAuthorityAddressReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1020,16 +1046,29 @@ function newAuthority(address authorityOwner, uint256 epochLength, uint256 claim
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newAuthority_0Return = r.into();
                         r.authority
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1214,16 +1253,29 @@ function newAuthority(address authorityOwner, uint256 epochLength, uint256 claim
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newAuthority_1Return = r.into();
                         r.authority
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1410,16 +1462,29 @@ function newReservedAuthority(address authorityOwner, uint256 epochLength, uint2
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newReservedAuthorityReturn = r.into();
                         r.authority
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1609,20 +1674,33 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`AuthorityFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum AuthorityFactoryCalls {
         #[allow(missing_docs)]
         calculateAuthorityAddress(calculateAuthorityAddressCall),
@@ -1731,15 +1809,31 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<AuthorityFactoryCalls>] = &[
                 {
                     fn newReservedAuthority(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <newReservedAuthorityCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newReservedAuthorityCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(AuthorityFactoryCalls::newReservedAuthority)
                     }
@@ -1748,8 +1842,12 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(AuthorityFactoryCalls::version)
                     }
                     version
@@ -1757,9 +1855,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn newAuthority_0(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <newAuthority_0Call as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newAuthority_0Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(AuthorityFactoryCalls::newAuthority_0)
                     }
@@ -1768,9 +1868,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn newAuthority_1(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <newAuthority_1Call as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newAuthority_1Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(AuthorityFactoryCalls::newAuthority_1)
                     }
@@ -1779,9 +1881,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn calculateReservedAuthorityAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <calculateReservedAuthorityAddressCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateReservedAuthorityAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 AuthorityFactoryCalls::calculateReservedAuthorityAddress,
@@ -1792,9 +1896,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn calculateAuthorityAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <calculateAuthorityAddressCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateAuthorityAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(AuthorityFactoryCalls::calculateAuthorityAddress)
                     }
@@ -1809,7 +1915,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1817,87 +1923,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<AuthorityFactoryCalls>] = &[
-                {
-                    fn newReservedAuthority(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <newReservedAuthorityCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(AuthorityFactoryCalls::newReservedAuthority)
-                    }
-                    newReservedAuthority
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(AuthorityFactoryCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn newAuthority_0(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <newAuthority_0Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(AuthorityFactoryCalls::newAuthority_0)
-                    }
-                    newAuthority_0
-                },
-                {
-                    fn newAuthority_1(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <newAuthority_1Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(AuthorityFactoryCalls::newAuthority_1)
-                    }
-                    newAuthority_1
-                },
-                {
-                    fn calculateReservedAuthorityAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <calculateReservedAuthorityAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                AuthorityFactoryCalls::calculateReservedAuthorityAddress,
-                            )
-                    }
-                    calculateReservedAuthorityAddress
-                },
-                {
-                    fn calculateAuthorityAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryCalls> {
-                        <calculateAuthorityAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(AuthorityFactoryCalls::calculateAuthorityAddress)
-                    }
-                    calculateAuthorityAddress
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2043,15 +2073,31 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<AuthorityFactoryErrors>] = &[
                 {
                     fn ZeroEpochLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<AuthorityFactoryErrors> {
-                        <ZeroEpochLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ZeroEpochLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(AuthorityFactoryErrors::ZeroEpochLength)
                     }
@@ -2066,7 +2112,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2074,30 +2120,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<AuthorityFactoryErrors>] = &[
-                {
-                    fn ZeroEpochLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<AuthorityFactoryErrors> {
-                        <ZeroEpochLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(AuthorityFactoryErrors::ZeroEpochLength)
-                    }
-                    ZeroEpochLength
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2119,6 +2146,18 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl AuthorityFactoryErrors {
+        /**Creates a [`ZeroEpochLength`] error.
+
+```solidity
+error ZeroEpochLength()
+```*/
+        #[inline]
+        pub fn zero_epoch_length() -> Self {
+            Self::ZeroEpochLength(ZeroEpochLength)
         }
     }
     ///Container for all the [`AuthorityFactory`](self) events.
@@ -2180,15 +2219,39 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<AuthorityCreated as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <AuthorityCreated as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <AuthorityCreated as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::AuthorityCreated)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -2217,6 +2280,20 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl AuthorityFactoryEvents {
+        /**Creates a [`AuthorityCreated`] event.
+
+```solidity
+event AuthorityCreated(address)
+```*/
+        #[inline]
+        pub fn authority_created(authority: alloy::sol_types::private::Address) -> Self {
+            Self::AuthorityCreated(AuthorityCreated {
+                authority: authority,
+            })
         }
     }
     use alloy::contract as alloy_contract;

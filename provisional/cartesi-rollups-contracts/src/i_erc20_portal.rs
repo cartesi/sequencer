@@ -289,10 +289,10 @@ error ApplicationForeclosed(address appContract);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -370,10 +370,10 @@ error ApplicationNotDeployed(address appContract);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -465,10 +465,10 @@ error ApplicationReverted(address appContract, bytes error);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -562,10 +562,10 @@ error Erc20TransferDecreasedApplicationBalance(uint256 balanceBefore, uint256 ba
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -636,10 +636,10 @@ error Erc20TransferFailed();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -733,10 +733,10 @@ error Erc20TransferValueIsNotBalanceDelta(uint256 value, uint256 balanceDelta);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -830,10 +830,10 @@ error IllformedApplicationReturnData(address appContract, bytes data);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -911,10 +911,10 @@ error InputBoxNotDeployed(address inputBox);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1091,13 +1091,26 @@ function depositErc20Tokens(address token, address appContract, uint256 value, b
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1287,20 +1300,33 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IErc20Portal`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IErc20PortalCalls {
         #[allow(missing_docs)]
         depositErc20Tokens(depositErc20TokensCall),
@@ -1377,14 +1403,32 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IErc20PortalCalls>] = &[
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IErc20PortalCalls::version)
                     }
                     version
@@ -1392,9 +1436,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn depositErc20Tokens(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalCalls> {
-                        <depositErc20TokensCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <depositErc20TokensCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalCalls::depositErc20Tokens)
                     }
@@ -1409,7 +1455,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1417,41 +1463,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IErc20PortalCalls>] = &[
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn depositErc20Tokens(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalCalls> {
-                        <depositErc20TokensCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalCalls::depositErc20Tokens)
-                    }
-                    depositErc20Tokens
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1613,15 +1629,31 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IErc20PortalErrors>] = &[
                 {
                     fn ApplicationForeclosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::ApplicationForeclosed)
                     }
@@ -1630,9 +1662,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn ApplicationNotDeployed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::ApplicationNotDeployed)
                     }
@@ -1641,9 +1675,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn Erc20TransferDecreasedApplicationBalance(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <Erc20TransferDecreasedApplicationBalance as alloy_sol_types::SolError>::abi_decode_raw(
+                        <Erc20TransferDecreasedApplicationBalance as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IErc20PortalErrors::Erc20TransferDecreasedApplicationBalance,
@@ -1654,9 +1690,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn IllformedApplicationReturnData(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw(
+                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::IllformedApplicationReturnData)
                     }
@@ -1665,9 +1703,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn Erc20TransferValueIsNotBalanceDelta(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <Erc20TransferValueIsNotBalanceDelta as alloy_sol_types::SolError>::abi_decode_raw(
+                        <Erc20TransferValueIsNotBalanceDelta as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::Erc20TransferValueIsNotBalanceDelta)
                     }
@@ -1676,9 +1716,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn InputBoxNotDeployed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::InputBoxNotDeployed)
                     }
@@ -1687,9 +1729,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn ApplicationReverted(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::ApplicationReverted)
                     }
@@ -1698,9 +1742,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn Erc20TransferFailed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <Erc20TransferFailed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <Erc20TransferFailed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IErc20PortalErrors::Erc20TransferFailed)
                     }
@@ -1715,7 +1761,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1723,109 +1769,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IErc20PortalErrors>] = &[
-                {
-                    fn ApplicationForeclosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::ApplicationForeclosed)
-                    }
-                    ApplicationForeclosed
-                },
-                {
-                    fn ApplicationNotDeployed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::ApplicationNotDeployed)
-                    }
-                    ApplicationNotDeployed
-                },
-                {
-                    fn Erc20TransferDecreasedApplicationBalance(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <Erc20TransferDecreasedApplicationBalance as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IErc20PortalErrors::Erc20TransferDecreasedApplicationBalance,
-                            )
-                    }
-                    Erc20TransferDecreasedApplicationBalance
-                },
-                {
-                    fn IllformedApplicationReturnData(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::IllformedApplicationReturnData)
-                    }
-                    IllformedApplicationReturnData
-                },
-                {
-                    fn Erc20TransferValueIsNotBalanceDelta(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <Erc20TransferValueIsNotBalanceDelta as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::Erc20TransferValueIsNotBalanceDelta)
-                    }
-                    Erc20TransferValueIsNotBalanceDelta
-                },
-                {
-                    fn InputBoxNotDeployed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::InputBoxNotDeployed)
-                    }
-                    InputBoxNotDeployed
-                },
-                {
-                    fn ApplicationReverted(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::ApplicationReverted)
-                    }
-                    ApplicationReverted
-                },
-                {
-                    fn Erc20TransferFailed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IErc20PortalErrors> {
-                        <Erc20TransferFailed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IErc20PortalErrors::Erc20TransferFailed)
-                    }
-                    Erc20TransferFailed
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1924,6 +1872,117 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IErc20PortalErrors {
+        /**Creates a [`ApplicationForeclosed`] error.
+
+```solidity
+error ApplicationForeclosed(address)
+```*/
+        #[inline]
+        pub fn application_foreclosed(
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationForeclosed(ApplicationForeclosed {
+                appContract: app_contract,
+            })
+        }
+        /**Creates a [`ApplicationNotDeployed`] error.
+
+```solidity
+error ApplicationNotDeployed(address)
+```*/
+        #[inline]
+        pub fn application_not_deployed(
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationNotDeployed(ApplicationNotDeployed {
+                appContract: app_contract,
+            })
+        }
+        /**Creates a [`ApplicationReverted`] error.
+
+```solidity
+error ApplicationReverted(address,bytes)
+```*/
+        #[inline]
+        pub fn application_reverted(
+            app_contract: alloy::sol_types::private::Address,
+            error: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::ApplicationReverted(ApplicationReverted {
+                appContract: app_contract,
+                error: error,
+            })
+        }
+        /**Creates a [`Erc20TransferDecreasedApplicationBalance`] error.
+
+```solidity
+error Erc20TransferDecreasedApplicationBalance(uint256,uint256)
+```*/
+        #[inline]
+        pub fn erc_20_transfer_decreased_application_balance(
+            balance_before: alloy::sol_types::private::primitives::aliases::U256,
+            balance_after: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::Erc20TransferDecreasedApplicationBalance(Erc20TransferDecreasedApplicationBalance {
+                balanceBefore: balance_before,
+                balanceAfter: balance_after,
+            })
+        }
+        /**Creates a [`Erc20TransferFailed`] error.
+
+```solidity
+error Erc20TransferFailed()
+```*/
+        #[inline]
+        pub fn erc_20_transfer_failed() -> Self {
+            Self::Erc20TransferFailed(Erc20TransferFailed)
+        }
+        /**Creates a [`Erc20TransferValueIsNotBalanceDelta`] error.
+
+```solidity
+error Erc20TransferValueIsNotBalanceDelta(uint256,uint256)
+```*/
+        #[inline]
+        pub fn erc_20_transfer_value_is_not_balance_delta(
+            value: alloy::sol_types::private::primitives::aliases::U256,
+            balance_delta: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::Erc20TransferValueIsNotBalanceDelta(Erc20TransferValueIsNotBalanceDelta {
+                value: value,
+                balanceDelta: balance_delta,
+            })
+        }
+        /**Creates a [`IllformedApplicationReturnData`] error.
+
+```solidity
+error IllformedApplicationReturnData(address,bytes)
+```*/
+        #[inline]
+        pub fn illformed_application_return_data(
+            app_contract: alloy::sol_types::private::Address,
+            data: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::IllformedApplicationReturnData(IllformedApplicationReturnData {
+                appContract: app_contract,
+                data: data,
+            })
+        }
+        /**Creates a [`InputBoxNotDeployed`] error.
+
+```solidity
+error InputBoxNotDeployed(address)
+```*/
+        #[inline]
+        pub fn input_box_not_deployed(
+            input_box: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::InputBoxNotDeployed(InputBoxNotDeployed {
+                inputBox: input_box,
+            })
         }
     }
     use alloy::contract as alloy_contract;

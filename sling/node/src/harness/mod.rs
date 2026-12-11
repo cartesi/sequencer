@@ -382,14 +382,13 @@ impl World {
             .await?)
     }
 
-    /// The timeout outcome the contract classifies for a match at `block`
-    /// (ITournament's MatchTimeoutOutcome, as its byte).
+    /// The timeout outcome the contract classifies for a match at `block`.
     pub async fn timeout_outcome_at(
         &self,
         tournament: Address,
         created: &ITournament::MatchCreated,
         block: u64,
-    ) -> Result<u8> {
+    ) -> Result<ITournament::MatchTimeoutOutcome> {
         let id = cartesi_rollups_contracts::i_tournament::Match::Id {
             commitmentOne: created.one,
             commitmentTwo: created.two,

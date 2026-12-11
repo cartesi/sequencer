@@ -323,16 +323,18 @@ fn decode_log(log: &Log) -> Result<Option<EventKind>> {
             commitment_two: event.two.into(),
         };
         let reason = match event.reason {
-            0 => MatchDeletionReason::Step,
-            1 => MatchDeletionReason::Timeout,
-            2 => MatchDeletionReason::ChildTournament,
-            other => bail!("unknown match deletion reason {other}"),
+            bindings::ITournament::MatchDeletionReason::STEP => MatchDeletionReason::Step,
+            bindings::ITournament::MatchDeletionReason::TIMEOUT => MatchDeletionReason::Timeout,
+            bindings::ITournament::MatchDeletionReason::CHILD_TOURNAMENT => {
+                MatchDeletionReason::ChildTournament
+            }
+            _ => bail!("unknown match deletion reason"),
         };
         let winner = match event.winnerCommitment {
-            0 => WinnerCommitment::Neither,
-            1 => WinnerCommitment::One,
-            2 => WinnerCommitment::Two,
-            other => bail!("unknown winner commitment {other}"),
+            bindings::ITournament::WinnerCommitment::NONE => WinnerCommitment::Neither,
+            bindings::ITournament::WinnerCommitment::ONE => WinnerCommitment::One,
+            bindings::ITournament::WinnerCommitment::TWO => WinnerCommitment::Two,
+            _ => bail!("unknown winner commitment"),
         };
         EventKind::MatchDeleted {
             match_id_hash: id.hash(),
@@ -352,7 +354,7 @@ mod tests {
     use alloy::{
         primitives::{B256, Bytes, Log as PrimitiveLog, U256, keccak256},
         rpc::types::Block,
-        sol_types::{SolCall, SolEvent},
+        sol_types::{SolCall, SolEvent, SolType},
         transports::mock::Asserter,
     };
 
@@ -407,8 +409,8 @@ mod tests {
             height: 1,
             level,
             kind: match kind {
-                TournamentKind::Leaf => 0,
-                TournamentKind::NonLeaf => 1,
+                TournamentKind::Leaf => bindings::ITournament::TournamentKind::LEAF,
+                TournamentKind::NonLeaf => bindings::ITournament::TournamentKind::NON_LEAF,
             },
             startInstant: 100,
             allowance: 20,
@@ -538,14 +540,18 @@ mod tests {
                 one: id.commitment_one.into(),
                 two: id.commitment_two.into(),
                 reason: match reason {
-                    MatchDeletionReason::Step => 0,
-                    MatchDeletionReason::Timeout => 1,
-                    MatchDeletionReason::ChildTournament => 2,
+                    MatchDeletionReason::Step => bindings::ITournament::MatchDeletionReason::STEP,
+                    MatchDeletionReason::Timeout => {
+                        bindings::ITournament::MatchDeletionReason::TIMEOUT
+                    }
+                    MatchDeletionReason::ChildTournament => {
+                        bindings::ITournament::MatchDeletionReason::CHILD_TOURNAMENT
+                    }
                 },
                 winnerCommitment: match winner {
-                    WinnerCommitment::Neither => 0,
-                    WinnerCommitment::One => 1,
-                    WinnerCommitment::Two => 2,
+                    WinnerCommitment::Neither => bindings::ITournament::WinnerCommitment::NONE,
+                    WinnerCommitment::One => bindings::ITournament::WinnerCommitment::ONE,
+                    WinnerCommitment::Two => bindings::ITournament::WinnerCommitment::TWO,
                 },
             },
         )
@@ -741,7 +747,11 @@ mod tests {
         let mut event = bindings::ITournament::NewInnerTournament::decode_log(&invalid.inner)
             .unwrap()
             .data;
-        event.descriptor.kind = 7;
+        // A byte past the enum's last variant, as the binding decodes it.
+        event.descriptor.kind = <bindings::ITournament::TournamentKind as SolType>::abi_decode(
+            &U256::from(7).to_be_bytes::<32>(),
+        )
+        .unwrap();
         invalid.inner = PrimitiveLog {
             address: root,
             data: event.encode_log_data(),
@@ -1420,8 +1430,8 @@ mod tests {
         push_call_response::<bindings::ITournament::classifyMatchTimeoutCall>(
             &asserter,
             &bindings::ITournament::classifyMatchTimeoutReturn {
-                actualPhase: 3,
-                outcome: 0,
+                actualPhase: bindings::Match::Phase::SEALED,
+                outcome: bindings::ITournament::MatchTimeoutOutcome::NONE,
                 deferredCharge: 0,
             },
         );

@@ -353,10 +353,10 @@ error ApplicationForeclosed(address appContract);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -434,10 +434,10 @@ error ApplicationNotDeployed(address appContract);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -529,10 +529,10 @@ error ApplicationReverted(address appContract, bytes error);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -626,10 +626,10 @@ error IllformedApplicationReturnData(address appContract, bytes data);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -707,10 +707,10 @@ error InputBoxNotDeployed(address inputBox);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -810,10 +810,10 @@ error InputTooLarge(address appContract, uint256 inputLength, uint256 maxInputLe
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1100,16 +1100,29 @@ function addInput(address appContract, bytes memory payload) external returns (b
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: addInputReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1251,16 +1264,29 @@ function getDeploymentBlockNumber() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getDeploymentBlockNumberReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1420,16 +1446,29 @@ function getInputHash(address appContract, uint256 index) external view returns 
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getInputHashReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1578,16 +1617,29 @@ function getNumberOfInputs(address appContract) external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfInputsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1777,20 +1829,33 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IInputBox`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IInputBoxCalls {
         #[allow(missing_docs)]
         addInput(addInputCall),
@@ -1889,19 +1954,45 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IInputBoxCalls>] = &[
                 {
-                    fn addInput(data: &[u8]) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <addInputCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                    fn addInput(
+                        data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
+                    ) -> alloy_sol_types::Result<IInputBoxCalls> {
+                        <addInputCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IInputBoxCalls::addInput)
                     }
                     addInput
                 },
                 {
-                    fn version(data: &[u8]) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                    fn version(
+                        data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
+                    ) -> alloy_sol_types::Result<IInputBoxCalls> {
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IInputBoxCalls::version)
                     }
                     version
@@ -1909,9 +2000,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn getNumberOfInputs(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <getNumberOfInputsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfInputsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxCalls::getNumberOfInputs)
                     }
@@ -1920,9 +2013,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn getInputHash(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <getInputHashCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getInputHashCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxCalls::getInputHash)
                     }
@@ -1931,9 +2026,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn getDeploymentBlockNumber(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <getDeploymentBlockNumberCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getDeploymentBlockNumberCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxCalls::getDeploymentBlockNumber)
                     }
@@ -1948,7 +2045,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1956,70 +2053,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IInputBoxCalls>] = &[
-                {
-                    fn addInput(data: &[u8]) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <addInputCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxCalls::addInput)
-                    }
-                    addInput
-                },
-                {
-                    fn version(data: &[u8]) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn getNumberOfInputs(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <getNumberOfInputsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxCalls::getNumberOfInputs)
-                    }
-                    getNumberOfInputs
-                },
-                {
-                    fn getInputHash(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <getInputHashCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxCalls::getInputHash)
-                    }
-                    getInputHash
-                },
-                {
-                    fn getDeploymentBlockNumber(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxCalls> {
-                        <getDeploymentBlockNumberCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxCalls::getDeploymentBlockNumber)
-                    }
-                    getDeploymentBlockNumber
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2194,15 +2232,31 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IInputBoxErrors>] = &[
                 {
                     fn ApplicationForeclosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxErrors::ApplicationForeclosed)
                     }
@@ -2211,9 +2265,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn ApplicationNotDeployed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxErrors::ApplicationNotDeployed)
                     }
@@ -2222,9 +2278,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn IllformedApplicationReturnData(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw(
+                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxErrors::IllformedApplicationReturnData)
                     }
@@ -2233,9 +2291,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn InputTooLarge(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <InputTooLarge as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InputTooLarge as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxErrors::InputTooLarge)
                     }
@@ -2244,9 +2304,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn InputBoxNotDeployed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxErrors::InputBoxNotDeployed)
                     }
@@ -2255,9 +2317,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn ApplicationReverted(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IInputBoxErrors::ApplicationReverted)
                     }
@@ -2272,7 +2336,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2280,85 +2344,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IInputBoxErrors>] = &[
-                {
-                    fn ApplicationForeclosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxErrors::ApplicationForeclosed)
-                    }
-                    ApplicationForeclosed
-                },
-                {
-                    fn ApplicationNotDeployed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxErrors::ApplicationNotDeployed)
-                    }
-                    ApplicationNotDeployed
-                },
-                {
-                    fn IllformedApplicationReturnData(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxErrors::IllformedApplicationReturnData)
-                    }
-                    IllformedApplicationReturnData
-                },
-                {
-                    fn InputTooLarge(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <InputTooLarge as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxErrors::InputTooLarge)
-                    }
-                    InputTooLarge
-                },
-                {
-                    fn InputBoxNotDeployed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxErrors::InputBoxNotDeployed)
-                    }
-                    InputBoxNotDeployed
-                },
-                {
-                    fn ApplicationReverted(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IInputBoxErrors> {
-                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IInputBoxErrors::ApplicationReverted)
-                    }
-                    ApplicationReverted
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2435,6 +2425,95 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             }
         }
     }
+    #[automatically_derived]
+    impl IInputBoxErrors {
+        /**Creates a [`ApplicationForeclosed`] error.
+
+```solidity
+error ApplicationForeclosed(address)
+```*/
+        #[inline]
+        pub fn application_foreclosed(
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationForeclosed(ApplicationForeclosed {
+                appContract: app_contract,
+            })
+        }
+        /**Creates a [`ApplicationNotDeployed`] error.
+
+```solidity
+error ApplicationNotDeployed(address)
+```*/
+        #[inline]
+        pub fn application_not_deployed(
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationNotDeployed(ApplicationNotDeployed {
+                appContract: app_contract,
+            })
+        }
+        /**Creates a [`ApplicationReverted`] error.
+
+```solidity
+error ApplicationReverted(address,bytes)
+```*/
+        #[inline]
+        pub fn application_reverted(
+            app_contract: alloy::sol_types::private::Address,
+            error: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::ApplicationReverted(ApplicationReverted {
+                appContract: app_contract,
+                error: error,
+            })
+        }
+        /**Creates a [`IllformedApplicationReturnData`] error.
+
+```solidity
+error IllformedApplicationReturnData(address,bytes)
+```*/
+        #[inline]
+        pub fn illformed_application_return_data(
+            app_contract: alloy::sol_types::private::Address,
+            data: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::IllformedApplicationReturnData(IllformedApplicationReturnData {
+                appContract: app_contract,
+                data: data,
+            })
+        }
+        /**Creates a [`InputBoxNotDeployed`] error.
+
+```solidity
+error InputBoxNotDeployed(address)
+```*/
+        #[inline]
+        pub fn input_box_not_deployed(
+            input_box: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::InputBoxNotDeployed(InputBoxNotDeployed {
+                inputBox: input_box,
+            })
+        }
+        /**Creates a [`InputTooLarge`] error.
+
+```solidity
+error InputTooLarge(address,uint256,uint256)
+```*/
+        #[inline]
+        pub fn input_too_large(
+            app_contract: alloy::sol_types::private::Address,
+            input_length: alloy::sol_types::private::primitives::aliases::U256,
+            max_input_length: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::InputTooLarge(InputTooLarge {
+                appContract: app_contract,
+                inputLength: input_length,
+                maxInputLength: max_input_length,
+            })
+        }
+    }
     ///Container for all the [`IInputBox`](self) events.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -2494,15 +2573,39 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<InputAdded as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <InputAdded as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <InputAdded as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::InputAdded)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -2531,6 +2634,26 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IInputBoxEvents {
+        /**Creates a [`InputAdded`] event.
+
+```solidity
+event InputAdded(address,uint256,bytes)
+```*/
+        #[inline]
+        pub fn input_added(
+            app_contract: alloy::sol_types::private::Address,
+            index: alloy::sol_types::private::primitives::aliases::U256,
+            input: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::InputAdded(InputAdded {
+                appContract: app_contract,
+                index: index,
+                input: input,
+            })
         }
     }
     use alloy::contract as alloy_contract;

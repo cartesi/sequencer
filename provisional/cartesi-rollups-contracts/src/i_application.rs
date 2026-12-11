@@ -2043,10 +2043,10 @@ error AccountFundsAlreadyWithdrawn(uint64 accountIndex);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2119,10 +2119,10 @@ error AccountsDriveMerkleRootAlreadyProved();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2195,10 +2195,10 @@ error AccountsDriveMerkleRootNotProved();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2280,10 +2280,10 @@ error CannotRefundFinalizedInput(uint256 inputIndex);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2375,10 +2375,10 @@ error DataBlockTooLarge(uint256 log2DataBlockSize, uint256 maxLog2DataBlockSize)
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2470,10 +2470,10 @@ error DriveSmallerThanData(uint256 driveSize, uint256 dataSize);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2567,10 +2567,10 @@ error DriveSmallerThanDataBlock(uint256 log2DriveSize, uint256 log2DataBlockSize
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2662,10 +2662,10 @@ error DriveTooLarge(uint256 log2DriveSize, uint256 maxLog2DriveSize);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2736,10 +2736,10 @@ error Foreclosed();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2810,10 +2810,10 @@ error IllFormedInput();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2905,10 +2905,10 @@ error InsufficientFunds(uint256 value, uint256 balance);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2981,10 +2981,10 @@ error InvalidAccountRootSiblingsArrayLength();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3076,10 +3076,10 @@ error InvalidAccountSize(uint256 attemptedAccountSize, uint64 accountSize);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3163,10 +3163,10 @@ error InvalidAccountsDriveMerkleRoot(bytes32 accountsDriveMerkleRoot);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3239,10 +3239,10 @@ error InvalidAccountsDriveMerkleRootProofSize();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3334,10 +3334,10 @@ error InvalidInputHash(bytes32 storedInputHash, bytes32 invalidInputHash);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3429,10 +3429,10 @@ error InvalidInputIndex(uint256 invalidInputIndex, uint256 numOfInputs);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3512,10 +3512,10 @@ error InvalidMachineMerkleRoot(bytes32 machineMerkleRoot);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3607,10 +3607,10 @@ error InvalidNodeIndex(uint256 nodeIndex, uint256 height);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3683,10 +3683,10 @@ error InvalidOutputHashesSiblingsArrayLength();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3766,10 +3766,10 @@ error InvalidOutputsMerkleRoot(bytes32 outputsMerkleRoot);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3840,10 +3840,10 @@ error NotDeploymentBlock();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3914,10 +3914,10 @@ error NotForeclosed();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3988,10 +3988,10 @@ error NotGuardian();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4069,10 +4069,10 @@ error OutputNotExecutable(bytes output);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4150,10 +4150,10 @@ error OutputNotReexecutable(bytes output);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4233,10 +4233,10 @@ error RefundAlreadyIssued(uint256 inputIndex);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4314,10 +4314,10 @@ error TargetHasNoCode(address target);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4399,10 +4399,10 @@ error UnexpectedFinalStackDepth(uint256 stackDepth);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4480,10 +4480,10 @@ error UnknownInputSender(address inputSender);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5324,13 +5324,26 @@ function executeOutput(bytes memory output, OutputValidityProof memory proof) ex
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5461,13 +5474,26 @@ function foreclose() external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5635,13 +5661,26 @@ function getAccountsDriveMerkleRoot() external view returns (bool wasAccountsDri
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5781,16 +5820,29 @@ function getAccountsDriveStartIndex() external view returns (uint64);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getAccountsDriveStartIndexReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5932,16 +5984,29 @@ function getDeploymentBlockNumber() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getDeploymentBlockNumberReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6077,16 +6142,29 @@ function getGuardian() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getGuardianReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6222,16 +6300,29 @@ function getInputBox() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getInputBoxReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6371,16 +6462,29 @@ function getLog2LeavesPerAccount() external view returns (uint8);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getLog2LeavesPerAccountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6520,16 +6624,29 @@ function getLog2MaxNumOfAccounts() external view returns (uint8);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getLog2MaxNumOfAccountsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6671,16 +6788,29 @@ function getNumberOfExecutedOutputs() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfExecutedOutputsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6822,16 +6952,29 @@ function getNumberOfIssuedRefunds() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfIssuedRefundsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6973,16 +7116,29 @@ function getNumberOfWithdrawals() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfWithdrawalsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7122,16 +7278,29 @@ function getOutputsMerkleRootValidator() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getOutputsMerkleRootValidatorReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7271,16 +7440,29 @@ function getRefundOutputBuilder() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getRefundOutputBuilderReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7418,16 +7600,29 @@ function getTemplateHash() external view returns (bytes32);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getTemplateHashReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7565,16 +7760,29 @@ function getWithdrawalConfig() external view returns (WithdrawalConfig memory wi
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getWithdrawalConfigReturn = r.into();
                         r.withdrawalConfig
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7714,16 +7922,29 @@ function getWithdrawalOutputBuilder() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getWithdrawalOutputBuilderReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7859,16 +8080,29 @@ function isForeclosed() external view returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: isForeclosedReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8023,13 +8257,26 @@ function issueRefund(uint256 inputIndex, bytes memory input) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8175,13 +8422,26 @@ function migrateToOutputsMerkleRootValidator(address newOutputsMerkleRootValidat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8317,16 +8577,29 @@ function owner() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: ownerReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8495,13 +8768,26 @@ function proveAccountsDriveMerkleRoot(bytes32 accountsDriveMerkleRoot, bytes32[]
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8636,13 +8922,26 @@ function renounceOwnership() external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8784,13 +9083,26 @@ function transferOwnership(address newOwner) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8947,13 +9259,26 @@ function validateAccount(bytes memory account, AccountValidityProof memory proof
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9114,13 +9439,26 @@ function validateAccountMerkleRoot(bytes32 accountMerkleRoot, AccountValidityPro
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9310,13 +9648,26 @@ function validateInput(uint256 inputIndex, bytes memory input) external view ret
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9475,13 +9826,26 @@ function validateInputHash(uint256 inputIndex, bytes32 inputHash) external view;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9638,13 +10002,26 @@ function validateOutput(bytes memory output, OutputValidityProof memory proof) e
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9803,13 +10180,26 @@ function validateOutputHash(bytes32 outputHash, OutputValidityProof memory proof
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9999,13 +10389,26 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10154,16 +10557,29 @@ function wasOutputExecuted(uint256 outputIndex) external view returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: wasOutputExecutedReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10312,16 +10728,29 @@ function wasRefundForInputIssued(uint256 inputIndex) external view returns (bool
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: wasRefundForInputIssuedReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10470,16 +10899,29 @@ function wereAccountFundsWithdrawn(uint256 accountIndex) external view returns (
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: wereAccountFundsWithdrawnReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10634,20 +11076,33 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IApplication`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IApplicationCalls {
         #[allow(missing_docs)]
         executeOutput(executeOutputCall),
@@ -10984,15 +11439,31 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IApplicationCalls>] = &[
                 {
                     fn getInputBox(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getInputBoxCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getInputBoxCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getInputBox)
                     }
@@ -11001,9 +11472,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn validateOutputHash(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateOutputHashCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <validateOutputHashCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::validateOutputHash)
                     }
@@ -11012,9 +11485,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getNumberOfWithdrawals(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getNumberOfWithdrawalsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfWithdrawalsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getNumberOfWithdrawals)
                     }
@@ -11023,9 +11498,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getNumberOfIssuedRefunds(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getNumberOfIssuedRefundsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfIssuedRefundsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getNumberOfIssuedRefunds)
                     }
@@ -11034,9 +11511,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn validateInputHash(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateInputHashCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <validateInputHashCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::validateInputHash)
                     }
@@ -11045,9 +11524,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getLog2LeavesPerAccount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getLog2LeavesPerAccountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getLog2LeavesPerAccountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getLog2LeavesPerAccount)
                     }
@@ -11056,9 +11537,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn validateAccount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateAccountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <validateAccountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::validateAccount)
                     }
@@ -11067,9 +11550,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn executeOutput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <executeOutputCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <executeOutputCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::executeOutput)
                     }
@@ -11078,8 +11563,12 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationCalls::version)
                     }
                     version
@@ -11087,9 +11576,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getTemplateHash(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getTemplateHashCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getTemplateHashCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getTemplateHash)
                     }
@@ -11098,9 +11589,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn validateAccountMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateAccountMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <validateAccountMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::validateAccountMerkleRoot)
                     }
@@ -11109,9 +11602,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getWithdrawalConfig(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getWithdrawalConfigCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getWithdrawalConfigCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getWithdrawalConfig)
                     }
@@ -11120,9 +11615,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn renounceOwnership(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <renounceOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <renounceOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::renounceOwnership)
                     }
@@ -11131,9 +11628,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn wasOutputExecuted(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <wasOutputExecutedCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <wasOutputExecutedCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::wasOutputExecuted)
                     }
@@ -11142,9 +11641,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn wereAccountFundsWithdrawn(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <wereAccountFundsWithdrawnCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <wereAccountFundsWithdrawnCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::wereAccountFundsWithdrawn)
                     }
@@ -11153,9 +11654,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn isForeclosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <isForeclosedCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <isForeclosedCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::isForeclosed)
                     }
@@ -11164,17 +11667,25 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getRefundOutputBuilder(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getRefundOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getRefundOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getRefundOutputBuilder)
                     }
                     getRefundOutputBuilder
                 },
                 {
-                    fn owner(data: &[u8]) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <ownerCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                    fn owner(
+                        data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
+                    ) -> alloy_sol_types::Result<IApplicationCalls> {
+                        <ownerCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationCalls::owner)
                     }
                     owner
@@ -11182,9 +11693,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getWithdrawalOutputBuilder(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getWithdrawalOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getWithdrawalOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getWithdrawalOutputBuilder)
                     }
@@ -11193,9 +11706,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getGuardian(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getGuardianCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getGuardianCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getGuardian)
                     }
@@ -11204,9 +11719,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getOutputsMerkleRootValidator(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getOutputsMerkleRootValidatorCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getOutputsMerkleRootValidatorCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getOutputsMerkleRootValidator)
                     }
@@ -11215,9 +11732,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getAccountsDriveStartIndex(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getAccountsDriveStartIndexCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getAccountsDriveStartIndexCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getAccountsDriveStartIndex)
                     }
@@ -11226,9 +11745,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getDeploymentBlockNumber(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getDeploymentBlockNumberCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getDeploymentBlockNumberCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getDeploymentBlockNumber)
                     }
@@ -11237,8 +11758,12 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn withdraw(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <withdrawCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <withdrawCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationCalls::withdraw)
                     }
                     withdraw
@@ -11246,9 +11771,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn proveAccountsDriveMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <proveAccountsDriveMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <proveAccountsDriveMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::proveAccountsDriveMerkleRoot)
                     }
@@ -11257,9 +11784,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn migrateToOutputsMerkleRootValidator(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <migrateToOutputsMerkleRootValidatorCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <migrateToOutputsMerkleRootValidatorCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::migrateToOutputsMerkleRootValidator)
                     }
@@ -11268,9 +11797,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn validateInput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateInputCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <validateInputCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::validateInput)
                     }
@@ -11279,9 +11810,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn wasRefundForInputIssued(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <wasRefundForInputIssuedCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <wasRefundForInputIssuedCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::wasRefundForInputIssued)
                     }
@@ -11290,9 +11823,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn issueRefund(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <issueRefundCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <issueRefundCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::issueRefund)
                     }
@@ -11301,9 +11836,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getNumberOfExecutedOutputs(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getNumberOfExecutedOutputsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfExecutedOutputsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getNumberOfExecutedOutputs)
                     }
@@ -11312,9 +11849,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn validateOutput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateOutputCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <validateOutputCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::validateOutput)
                     }
@@ -11323,8 +11862,12 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn foreclose(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <forecloseCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <forecloseCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationCalls::foreclose)
                     }
                     foreclose
@@ -11332,9 +11875,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getAccountsDriveMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getAccountsDriveMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getAccountsDriveMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getAccountsDriveMerkleRoot)
                     }
@@ -11343,9 +11888,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn transferOwnership(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <transferOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <transferOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::transferOwnership)
                     }
@@ -11354,9 +11901,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn getLog2MaxNumOfAccounts(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getLog2MaxNumOfAccountsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getLog2MaxNumOfAccountsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationCalls::getLog2MaxNumOfAccounts)
                     }
@@ -11371,7 +11920,7 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -11379,402 +11928,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IApplicationCalls>] = &[
-                {
-                    fn getInputBox(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getInputBoxCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getInputBox)
-                    }
-                    getInputBox
-                },
-                {
-                    fn validateOutputHash(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateOutputHashCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::validateOutputHash)
-                    }
-                    validateOutputHash
-                },
-                {
-                    fn getNumberOfWithdrawals(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getNumberOfWithdrawalsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getNumberOfWithdrawals)
-                    }
-                    getNumberOfWithdrawals
-                },
-                {
-                    fn getNumberOfIssuedRefunds(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getNumberOfIssuedRefundsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getNumberOfIssuedRefunds)
-                    }
-                    getNumberOfIssuedRefunds
-                },
-                {
-                    fn validateInputHash(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateInputHashCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::validateInputHash)
-                    }
-                    validateInputHash
-                },
-                {
-                    fn getLog2LeavesPerAccount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getLog2LeavesPerAccountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getLog2LeavesPerAccount)
-                    }
-                    getLog2LeavesPerAccount
-                },
-                {
-                    fn validateAccount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateAccountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::validateAccount)
-                    }
-                    validateAccount
-                },
-                {
-                    fn executeOutput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <executeOutputCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::executeOutput)
-                    }
-                    executeOutput
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn getTemplateHash(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getTemplateHashCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getTemplateHash)
-                    }
-                    getTemplateHash
-                },
-                {
-                    fn validateAccountMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateAccountMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::validateAccountMerkleRoot)
-                    }
-                    validateAccountMerkleRoot
-                },
-                {
-                    fn getWithdrawalConfig(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getWithdrawalConfigCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getWithdrawalConfig)
-                    }
-                    getWithdrawalConfig
-                },
-                {
-                    fn renounceOwnership(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <renounceOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::renounceOwnership)
-                    }
-                    renounceOwnership
-                },
-                {
-                    fn wasOutputExecuted(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <wasOutputExecutedCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::wasOutputExecuted)
-                    }
-                    wasOutputExecuted
-                },
-                {
-                    fn wereAccountFundsWithdrawn(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <wereAccountFundsWithdrawnCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::wereAccountFundsWithdrawn)
-                    }
-                    wereAccountFundsWithdrawn
-                },
-                {
-                    fn isForeclosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <isForeclosedCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::isForeclosed)
-                    }
-                    isForeclosed
-                },
-                {
-                    fn getRefundOutputBuilder(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getRefundOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getRefundOutputBuilder)
-                    }
-                    getRefundOutputBuilder
-                },
-                {
-                    fn owner(data: &[u8]) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <ownerCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::owner)
-                    }
-                    owner
-                },
-                {
-                    fn getWithdrawalOutputBuilder(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getWithdrawalOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getWithdrawalOutputBuilder)
-                    }
-                    getWithdrawalOutputBuilder
-                },
-                {
-                    fn getGuardian(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getGuardianCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getGuardian)
-                    }
-                    getGuardian
-                },
-                {
-                    fn getOutputsMerkleRootValidator(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getOutputsMerkleRootValidatorCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getOutputsMerkleRootValidator)
-                    }
-                    getOutputsMerkleRootValidator
-                },
-                {
-                    fn getAccountsDriveStartIndex(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getAccountsDriveStartIndexCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getAccountsDriveStartIndex)
-                    }
-                    getAccountsDriveStartIndex
-                },
-                {
-                    fn getDeploymentBlockNumber(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getDeploymentBlockNumberCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getDeploymentBlockNumber)
-                    }
-                    getDeploymentBlockNumber
-                },
-                {
-                    fn withdraw(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <withdrawCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::withdraw)
-                    }
-                    withdraw
-                },
-                {
-                    fn proveAccountsDriveMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <proveAccountsDriveMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::proveAccountsDriveMerkleRoot)
-                    }
-                    proveAccountsDriveMerkleRoot
-                },
-                {
-                    fn migrateToOutputsMerkleRootValidator(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <migrateToOutputsMerkleRootValidatorCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::migrateToOutputsMerkleRootValidator)
-                    }
-                    migrateToOutputsMerkleRootValidator
-                },
-                {
-                    fn validateInput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateInputCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::validateInput)
-                    }
-                    validateInput
-                },
-                {
-                    fn wasRefundForInputIssued(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <wasRefundForInputIssuedCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::wasRefundForInputIssued)
-                    }
-                    wasRefundForInputIssued
-                },
-                {
-                    fn issueRefund(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <issueRefundCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::issueRefund)
-                    }
-                    issueRefund
-                },
-                {
-                    fn getNumberOfExecutedOutputs(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getNumberOfExecutedOutputsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getNumberOfExecutedOutputs)
-                    }
-                    getNumberOfExecutedOutputs
-                },
-                {
-                    fn validateOutput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <validateOutputCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::validateOutput)
-                    }
-                    validateOutput
-                },
-                {
-                    fn foreclose(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <forecloseCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::foreclose)
-                    }
-                    foreclose
-                },
-                {
-                    fn getAccountsDriveMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getAccountsDriveMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getAccountsDriveMerkleRoot)
-                    }
-                    getAccountsDriveMerkleRoot
-                },
-                {
-                    fn transferOwnership(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <transferOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::transferOwnership)
-                    }
-                    transferOwnership
-                },
-                {
-                    fn getLog2MaxNumOfAccounts(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationCalls> {
-                        <getLog2MaxNumOfAccountsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationCalls::getLog2MaxNumOfAccounts)
-                    }
-                    getLog2MaxNumOfAccounts
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -12464,15 +12622,31 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IApplicationErrors>] = &[
                 {
                     fn InvalidMachineMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidMachineMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidMachineMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidMachineMerkleRoot)
                     }
@@ -12481,9 +12655,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InsufficientFunds(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InsufficientFunds as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InsufficientFunds as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InsufficientFunds)
                     }
@@ -12492,9 +12668,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidAccountSize(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountSize as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidAccountSize as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidAccountSize)
                     }
@@ -12503,9 +12681,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn NotForeclosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <NotForeclosed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <NotForeclosed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::NotForeclosed)
                     }
@@ -12514,9 +12694,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidInputHash(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidInputHash as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidInputHash as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidInputHash)
                     }
@@ -12525,9 +12707,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn DriveTooLarge(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DriveTooLarge as alloy_sol_types::SolError>::abi_decode_raw(
+                        <DriveTooLarge as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::DriveTooLarge)
                     }
@@ -12536,9 +12720,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidInputIndex(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidInputIndex as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidInputIndex as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidInputIndex)
                     }
@@ -12547,9 +12733,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn IllFormedInput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <IllFormedInput as alloy_sol_types::SolError>::abi_decode_raw(
+                        <IllFormedInput as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::IllFormedInput)
                     }
@@ -12558,8 +12746,12 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn Foreclosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <Foreclosed as alloy_sol_types::SolError>::abi_decode_raw(data)
+                        <Foreclosed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationErrors::Foreclosed)
                     }
                     Foreclosed
@@ -12567,9 +12759,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidOutputsMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidOutputsMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidOutputsMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidOutputsMerkleRoot)
                     }
@@ -12578,9 +12772,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn DriveSmallerThanData(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DriveSmallerThanData as alloy_sol_types::SolError>::abi_decode_raw(
+                        <DriveSmallerThanData as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::DriveSmallerThanData)
                     }
@@ -12589,9 +12785,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn RefundAlreadyIssued(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <RefundAlreadyIssued as alloy_sol_types::SolError>::abi_decode_raw(
+                        <RefundAlreadyIssued as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::RefundAlreadyIssued)
                     }
@@ -12600,9 +12798,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn AccountsDriveMerkleRootNotProved(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <AccountsDriveMerkleRootNotProved as alloy_sol_types::SolError>::abi_decode_raw(
+                        <AccountsDriveMerkleRootNotProved as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::AccountsDriveMerkleRootNotProved)
                     }
@@ -12611,9 +12811,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn UnexpectedFinalStackDepth(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <UnexpectedFinalStackDepth as alloy_sol_types::SolError>::abi_decode_raw(
+                        <UnexpectedFinalStackDepth as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::UnexpectedFinalStackDepth)
                     }
@@ -12622,9 +12824,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn NotDeploymentBlock(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <NotDeploymentBlock as alloy_sol_types::SolError>::abi_decode_raw(
+                        <NotDeploymentBlock as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::NotDeploymentBlock)
                     }
@@ -12633,9 +12837,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidAccountsDriveMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountsDriveMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidAccountsDriveMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidAccountsDriveMerkleRoot)
                     }
@@ -12644,9 +12850,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidNodeIndex(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidNodeIndex as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidNodeIndex as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::InvalidNodeIndex)
                     }
@@ -12655,9 +12863,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn OutputNotReexecutable(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <OutputNotReexecutable as alloy_sol_types::SolError>::abi_decode_raw(
+                        <OutputNotReexecutable as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::OutputNotReexecutable)
                     }
@@ -12666,9 +12876,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn DataBlockTooLarge(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DataBlockTooLarge as alloy_sol_types::SolError>::abi_decode_raw(
+                        <DataBlockTooLarge as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::DataBlockTooLarge)
                     }
@@ -12677,9 +12889,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn DriveSmallerThanDataBlock(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DriveSmallerThanDataBlock as alloy_sol_types::SolError>::abi_decode_raw(
+                        <DriveSmallerThanDataBlock as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::DriveSmallerThanDataBlock)
                     }
@@ -12688,9 +12902,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn UnknownInputSender(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <UnknownInputSender as alloy_sol_types::SolError>::abi_decode_raw(
+                        <UnknownInputSender as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::UnknownInputSender)
                     }
@@ -12699,9 +12915,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn AccountsDriveMerkleRootAlreadyProved(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <AccountsDriveMerkleRootAlreadyProved as alloy_sol_types::SolError>::abi_decode_raw(
+                        <AccountsDriveMerkleRootAlreadyProved as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IApplicationErrors::AccountsDriveMerkleRootAlreadyProved,
@@ -12712,9 +12930,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidAccountRootSiblingsArrayLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountRootSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidAccountRootSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IApplicationErrors::InvalidAccountRootSiblingsArrayLength,
@@ -12725,9 +12945,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidAccountsDriveMerkleRootProofSize(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountsDriveMerkleRootProofSize as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidAccountsDriveMerkleRootProofSize as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IApplicationErrors::InvalidAccountsDriveMerkleRootProofSize,
@@ -12738,9 +12960,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn InvalidOutputHashesSiblingsArrayLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidOutputHashesSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidOutputHashesSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IApplicationErrors::InvalidOutputHashesSiblingsArrayLength,
@@ -12751,9 +12975,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn OutputNotExecutable(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <OutputNotExecutable as alloy_sol_types::SolError>::abi_decode_raw(
+                        <OutputNotExecutable as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::OutputNotExecutable)
                     }
@@ -12762,9 +12988,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn AccountFundsAlreadyWithdrawn(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <AccountFundsAlreadyWithdrawn as alloy_sol_types::SolError>::abi_decode_raw(
+                        <AccountFundsAlreadyWithdrawn as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::AccountFundsAlreadyWithdrawn)
                     }
@@ -12773,9 +13001,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn CannotRefundFinalizedInput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <CannotRefundFinalizedInput as alloy_sol_types::SolError>::abi_decode_raw(
+                        <CannotRefundFinalizedInput as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::CannotRefundFinalizedInput)
                     }
@@ -12784,8 +13014,12 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn NotGuardian(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <NotGuardian as alloy_sol_types::SolError>::abi_decode_raw(data)
+                        <NotGuardian as alloy_sol_types::SolError>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationErrors::NotGuardian)
                     }
                     NotGuardian
@@ -12793,9 +13027,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                 {
                     fn TargetHasNoCode(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <TargetHasNoCode as alloy_sol_types::SolError>::abi_decode_raw(
+                        <TargetHasNoCode as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationErrors::TargetHasNoCode)
                     }
@@ -12810,7 +13046,7 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -12818,357 +13054,11 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IApplicationErrors>] = &[
-                {
-                    fn InvalidMachineMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidMachineMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidMachineMerkleRoot)
-                    }
-                    InvalidMachineMerkleRoot
-                },
-                {
-                    fn InsufficientFunds(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InsufficientFunds as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InsufficientFunds)
-                    }
-                    InsufficientFunds
-                },
-                {
-                    fn InvalidAccountSize(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountSize as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidAccountSize)
-                    }
-                    InvalidAccountSize
-                },
-                {
-                    fn NotForeclosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <NotForeclosed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::NotForeclosed)
-                    }
-                    NotForeclosed
-                },
-                {
-                    fn InvalidInputHash(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidInputHash as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidInputHash)
-                    }
-                    InvalidInputHash
-                },
-                {
-                    fn DriveTooLarge(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DriveTooLarge as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::DriveTooLarge)
-                    }
-                    DriveTooLarge
-                },
-                {
-                    fn InvalidInputIndex(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidInputIndex as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidInputIndex)
-                    }
-                    InvalidInputIndex
-                },
-                {
-                    fn IllFormedInput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <IllFormedInput as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::IllFormedInput)
-                    }
-                    IllFormedInput
-                },
-                {
-                    fn Foreclosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <Foreclosed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::Foreclosed)
-                    }
-                    Foreclosed
-                },
-                {
-                    fn InvalidOutputsMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidOutputsMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidOutputsMerkleRoot)
-                    }
-                    InvalidOutputsMerkleRoot
-                },
-                {
-                    fn DriveSmallerThanData(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DriveSmallerThanData as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::DriveSmallerThanData)
-                    }
-                    DriveSmallerThanData
-                },
-                {
-                    fn RefundAlreadyIssued(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <RefundAlreadyIssued as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::RefundAlreadyIssued)
-                    }
-                    RefundAlreadyIssued
-                },
-                {
-                    fn AccountsDriveMerkleRootNotProved(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <AccountsDriveMerkleRootNotProved as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::AccountsDriveMerkleRootNotProved)
-                    }
-                    AccountsDriveMerkleRootNotProved
-                },
-                {
-                    fn UnexpectedFinalStackDepth(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <UnexpectedFinalStackDepth as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::UnexpectedFinalStackDepth)
-                    }
-                    UnexpectedFinalStackDepth
-                },
-                {
-                    fn NotDeploymentBlock(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <NotDeploymentBlock as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::NotDeploymentBlock)
-                    }
-                    NotDeploymentBlock
-                },
-                {
-                    fn InvalidAccountsDriveMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountsDriveMerkleRoot as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidAccountsDriveMerkleRoot)
-                    }
-                    InvalidAccountsDriveMerkleRoot
-                },
-                {
-                    fn InvalidNodeIndex(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidNodeIndex as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::InvalidNodeIndex)
-                    }
-                    InvalidNodeIndex
-                },
-                {
-                    fn OutputNotReexecutable(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <OutputNotReexecutable as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::OutputNotReexecutable)
-                    }
-                    OutputNotReexecutable
-                },
-                {
-                    fn DataBlockTooLarge(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DataBlockTooLarge as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::DataBlockTooLarge)
-                    }
-                    DataBlockTooLarge
-                },
-                {
-                    fn DriveSmallerThanDataBlock(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <DriveSmallerThanDataBlock as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::DriveSmallerThanDataBlock)
-                    }
-                    DriveSmallerThanDataBlock
-                },
-                {
-                    fn UnknownInputSender(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <UnknownInputSender as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::UnknownInputSender)
-                    }
-                    UnknownInputSender
-                },
-                {
-                    fn AccountsDriveMerkleRootAlreadyProved(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <AccountsDriveMerkleRootAlreadyProved as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IApplicationErrors::AccountsDriveMerkleRootAlreadyProved,
-                            )
-                    }
-                    AccountsDriveMerkleRootAlreadyProved
-                },
-                {
-                    fn InvalidAccountRootSiblingsArrayLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountRootSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IApplicationErrors::InvalidAccountRootSiblingsArrayLength,
-                            )
-                    }
-                    InvalidAccountRootSiblingsArrayLength
-                },
-                {
-                    fn InvalidAccountsDriveMerkleRootProofSize(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidAccountsDriveMerkleRootProofSize as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IApplicationErrors::InvalidAccountsDriveMerkleRootProofSize,
-                            )
-                    }
-                    InvalidAccountsDriveMerkleRootProofSize
-                },
-                {
-                    fn InvalidOutputHashesSiblingsArrayLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <InvalidOutputHashesSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IApplicationErrors::InvalidOutputHashesSiblingsArrayLength,
-                            )
-                    }
-                    InvalidOutputHashesSiblingsArrayLength
-                },
-                {
-                    fn OutputNotExecutable(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <OutputNotExecutable as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::OutputNotExecutable)
-                    }
-                    OutputNotExecutable
-                },
-                {
-                    fn AccountFundsAlreadyWithdrawn(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <AccountFundsAlreadyWithdrawn as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::AccountFundsAlreadyWithdrawn)
-                    }
-                    AccountFundsAlreadyWithdrawn
-                },
-                {
-                    fn CannotRefundFinalizedInput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <CannotRefundFinalizedInput as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::CannotRefundFinalizedInput)
-                    }
-                    CannotRefundFinalizedInput
-                },
-                {
-                    fn NotGuardian(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <NotGuardian as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::NotGuardian)
-                    }
-                    NotGuardian
-                },
-                {
-                    fn TargetHasNoCode(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationErrors> {
-                        <TargetHasNoCode as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationErrors::TargetHasNoCode)
-                    }
-                    TargetHasNoCode
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -13500,6 +13390,377 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
             }
         }
     }
+    #[automatically_derived]
+    impl IApplicationErrors {
+        /**Creates a [`AccountFundsAlreadyWithdrawn`] error.
+
+```solidity
+error AccountFundsAlreadyWithdrawn(uint64)
+```*/
+        #[inline]
+        pub fn account_funds_already_withdrawn(account_index: u64) -> Self {
+            Self::AccountFundsAlreadyWithdrawn(AccountFundsAlreadyWithdrawn {
+                accountIndex: account_index,
+            })
+        }
+        /**Creates a [`AccountsDriveMerkleRootAlreadyProved`] error.
+
+```solidity
+error AccountsDriveMerkleRootAlreadyProved()
+```*/
+        #[inline]
+        pub fn accounts_drive_merkle_root_already_proved() -> Self {
+            Self::AccountsDriveMerkleRootAlreadyProved(
+                AccountsDriveMerkleRootAlreadyProved,
+            )
+        }
+        /**Creates a [`AccountsDriveMerkleRootNotProved`] error.
+
+```solidity
+error AccountsDriveMerkleRootNotProved()
+```*/
+        #[inline]
+        pub fn accounts_drive_merkle_root_not_proved() -> Self {
+            Self::AccountsDriveMerkleRootNotProved(AccountsDriveMerkleRootNotProved)
+        }
+        /**Creates a [`CannotRefundFinalizedInput`] error.
+
+```solidity
+error CannotRefundFinalizedInput(uint256)
+```*/
+        #[inline]
+        pub fn cannot_refund_finalized_input(
+            input_index: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::CannotRefundFinalizedInput(CannotRefundFinalizedInput {
+                inputIndex: input_index,
+            })
+        }
+        /**Creates a [`DataBlockTooLarge`] error.
+
+```solidity
+error DataBlockTooLarge(uint256,uint256)
+```*/
+        #[inline]
+        pub fn data_block_too_large(
+            log_2_data_block_size: alloy::sol_types::private::primitives::aliases::U256,
+            max_log_2_data_block_size: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::DataBlockTooLarge(DataBlockTooLarge {
+                log2DataBlockSize: log_2_data_block_size,
+                maxLog2DataBlockSize: max_log_2_data_block_size,
+            })
+        }
+        /**Creates a [`DriveSmallerThanData`] error.
+
+```solidity
+error DriveSmallerThanData(uint256,uint256)
+```*/
+        #[inline]
+        pub fn drive_smaller_than_data(
+            drive_size: alloy::sol_types::private::primitives::aliases::U256,
+            data_size: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::DriveSmallerThanData(DriveSmallerThanData {
+                driveSize: drive_size,
+                dataSize: data_size,
+            })
+        }
+        /**Creates a [`DriveSmallerThanDataBlock`] error.
+
+```solidity
+error DriveSmallerThanDataBlock(uint256,uint256)
+```*/
+        #[inline]
+        pub fn drive_smaller_than_data_block(
+            log_2_drive_size: alloy::sol_types::private::primitives::aliases::U256,
+            log_2_data_block_size: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::DriveSmallerThanDataBlock(DriveSmallerThanDataBlock {
+                log2DriveSize: log_2_drive_size,
+                log2DataBlockSize: log_2_data_block_size,
+            })
+        }
+        /**Creates a [`DriveTooLarge`] error.
+
+```solidity
+error DriveTooLarge(uint256,uint256)
+```*/
+        #[inline]
+        pub fn drive_too_large(
+            log_2_drive_size: alloy::sol_types::private::primitives::aliases::U256,
+            max_log_2_drive_size: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::DriveTooLarge(DriveTooLarge {
+                log2DriveSize: log_2_drive_size,
+                maxLog2DriveSize: max_log_2_drive_size,
+            })
+        }
+        /**Creates a [`Foreclosed`] error.
+
+```solidity
+error Foreclosed()
+```*/
+        #[inline]
+        pub fn foreclosed() -> Self {
+            Self::Foreclosed(Foreclosed)
+        }
+        /**Creates a [`IllFormedInput`] error.
+
+```solidity
+error IllFormedInput()
+```*/
+        #[inline]
+        pub fn ill_formed_input() -> Self {
+            Self::IllFormedInput(IllFormedInput)
+        }
+        /**Creates a [`InsufficientFunds`] error.
+
+```solidity
+error InsufficientFunds(uint256,uint256)
+```*/
+        #[inline]
+        pub fn insufficient_funds(
+            value: alloy::sol_types::private::primitives::aliases::U256,
+            balance: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::InsufficientFunds(InsufficientFunds {
+                value: value,
+                balance: balance,
+            })
+        }
+        /**Creates a [`InvalidAccountRootSiblingsArrayLength`] error.
+
+```solidity
+error InvalidAccountRootSiblingsArrayLength()
+```*/
+        #[inline]
+        pub fn invalid_account_root_siblings_array_length() -> Self {
+            Self::InvalidAccountRootSiblingsArrayLength(
+                InvalidAccountRootSiblingsArrayLength,
+            )
+        }
+        /**Creates a [`InvalidAccountSize`] error.
+
+```solidity
+error InvalidAccountSize(uint256,uint64)
+```*/
+        #[inline]
+        pub fn invalid_account_size(
+            attempted_account_size: alloy::sol_types::private::primitives::aliases::U256,
+            account_size: u64,
+        ) -> Self {
+            Self::InvalidAccountSize(InvalidAccountSize {
+                attemptedAccountSize: attempted_account_size,
+                accountSize: account_size,
+            })
+        }
+        /**Creates a [`InvalidAccountsDriveMerkleRoot`] error.
+
+```solidity
+error InvalidAccountsDriveMerkleRoot(bytes32)
+```*/
+        #[inline]
+        pub fn invalid_accounts_drive_merkle_root(
+            accounts_drive_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::InvalidAccountsDriveMerkleRoot(InvalidAccountsDriveMerkleRoot {
+                accountsDriveMerkleRoot: accounts_drive_merkle_root,
+            })
+        }
+        /**Creates a [`InvalidAccountsDriveMerkleRootProofSize`] error.
+
+```solidity
+error InvalidAccountsDriveMerkleRootProofSize()
+```*/
+        #[inline]
+        pub fn invalid_accounts_drive_merkle_root_proof_size() -> Self {
+            Self::InvalidAccountsDriveMerkleRootProofSize(
+                InvalidAccountsDriveMerkleRootProofSize,
+            )
+        }
+        /**Creates a [`InvalidInputHash`] error.
+
+```solidity
+error InvalidInputHash(bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn invalid_input_hash(
+            stored_input_hash: alloy::sol_types::private::FixedBytes<32>,
+            invalid_input_hash: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::InvalidInputHash(InvalidInputHash {
+                storedInputHash: stored_input_hash,
+                invalidInputHash: invalid_input_hash,
+            })
+        }
+        /**Creates a [`InvalidInputIndex`] error.
+
+```solidity
+error InvalidInputIndex(uint256,uint256)
+```*/
+        #[inline]
+        pub fn invalid_input_index(
+            invalid_input_index: alloy::sol_types::private::primitives::aliases::U256,
+            num_of_inputs: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::InvalidInputIndex(InvalidInputIndex {
+                invalidInputIndex: invalid_input_index,
+                numOfInputs: num_of_inputs,
+            })
+        }
+        /**Creates a [`InvalidMachineMerkleRoot`] error.
+
+```solidity
+error InvalidMachineMerkleRoot(bytes32)
+```*/
+        #[inline]
+        pub fn invalid_machine_merkle_root(
+            machine_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::InvalidMachineMerkleRoot(InvalidMachineMerkleRoot {
+                machineMerkleRoot: machine_merkle_root,
+            })
+        }
+        /**Creates a [`InvalidNodeIndex`] error.
+
+```solidity
+error InvalidNodeIndex(uint256,uint256)
+```*/
+        #[inline]
+        pub fn invalid_node_index(
+            node_index: alloy::sol_types::private::primitives::aliases::U256,
+            height: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::InvalidNodeIndex(InvalidNodeIndex {
+                nodeIndex: node_index,
+                height: height,
+            })
+        }
+        /**Creates a [`InvalidOutputHashesSiblingsArrayLength`] error.
+
+```solidity
+error InvalidOutputHashesSiblingsArrayLength()
+```*/
+        #[inline]
+        pub fn invalid_output_hashes_siblings_array_length() -> Self {
+            Self::InvalidOutputHashesSiblingsArrayLength(
+                InvalidOutputHashesSiblingsArrayLength,
+            )
+        }
+        /**Creates a [`InvalidOutputsMerkleRoot`] error.
+
+```solidity
+error InvalidOutputsMerkleRoot(bytes32)
+```*/
+        #[inline]
+        pub fn invalid_outputs_merkle_root(
+            outputs_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::InvalidOutputsMerkleRoot(InvalidOutputsMerkleRoot {
+                outputsMerkleRoot: outputs_merkle_root,
+            })
+        }
+        /**Creates a [`NotDeploymentBlock`] error.
+
+```solidity
+error NotDeploymentBlock()
+```*/
+        #[inline]
+        pub fn not_deployment_block() -> Self {
+            Self::NotDeploymentBlock(NotDeploymentBlock)
+        }
+        /**Creates a [`NotForeclosed`] error.
+
+```solidity
+error NotForeclosed()
+```*/
+        #[inline]
+        pub fn not_foreclosed() -> Self {
+            Self::NotForeclosed(NotForeclosed)
+        }
+        /**Creates a [`NotGuardian`] error.
+
+```solidity
+error NotGuardian()
+```*/
+        #[inline]
+        pub fn not_guardian() -> Self {
+            Self::NotGuardian(NotGuardian)
+        }
+        /**Creates a [`OutputNotExecutable`] error.
+
+```solidity
+error OutputNotExecutable(bytes)
+```*/
+        #[inline]
+        pub fn output_not_executable(output: alloy::sol_types::private::Bytes) -> Self {
+            Self::OutputNotExecutable(OutputNotExecutable {
+                output: output,
+            })
+        }
+        /**Creates a [`OutputNotReexecutable`] error.
+
+```solidity
+error OutputNotReexecutable(bytes)
+```*/
+        #[inline]
+        pub fn output_not_reexecutable(
+            output: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::OutputNotReexecutable(OutputNotReexecutable {
+                output: output,
+            })
+        }
+        /**Creates a [`RefundAlreadyIssued`] error.
+
+```solidity
+error RefundAlreadyIssued(uint256)
+```*/
+        #[inline]
+        pub fn refund_already_issued(
+            input_index: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::RefundAlreadyIssued(RefundAlreadyIssued {
+                inputIndex: input_index,
+            })
+        }
+        /**Creates a [`TargetHasNoCode`] error.
+
+```solidity
+error TargetHasNoCode(address)
+```*/
+        #[inline]
+        pub fn target_has_no_code(target: alloy::sol_types::private::Address) -> Self {
+            Self::TargetHasNoCode(TargetHasNoCode { target: target })
+        }
+        /**Creates a [`UnexpectedFinalStackDepth`] error.
+
+```solidity
+error UnexpectedFinalStackDepth(uint256)
+```*/
+        #[inline]
+        pub fn unexpected_final_stack_depth(
+            stack_depth: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::UnexpectedFinalStackDepth(UnexpectedFinalStackDepth {
+                stackDepth: stack_depth,
+            })
+        }
+        /**Creates a [`UnknownInputSender`] error.
+
+```solidity
+error UnknownInputSender(address)
+```*/
+        #[inline]
+        pub fn unknown_input_sender(
+            input_sender: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::UnknownInputSender(UnknownInputSender {
+                inputSender: input_sender,
+            })
+        }
+    }
     ///Container for all the [`IApplication`](self) events.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -13604,54 +13865,83 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(
                     <AccountsDriveMerkleRootProved as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <AccountsDriveMerkleRootProved as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <AccountsDriveMerkleRootProved as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::AccountsDriveMerkleRootProved)
                 }
                 Some(<Foreclosure as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <Foreclosure as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <Foreclosure as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::Foreclosure)
                 }
                 Some(<OutputExecuted as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <OutputExecuted as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <OutputExecuted as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::OutputExecuted)
                 }
                 Some(
                     <OutputsMerkleRootValidatorChanged as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <OutputsMerkleRootValidatorChanged as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <OutputsMerkleRootValidatorChanged as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::OutputsMerkleRootValidatorChanged)
                 }
                 Some(<RefundIssued as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <RefundIssued as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <RefundIssued as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::RefundIssued)
                 }
                 Some(<Withdrawal as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <Withdrawal as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <Withdrawal as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::Withdrawal)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -13710,6 +14000,93 @@ function withdraw(bytes memory account, AccountValidityProof memory proof) exter
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IApplicationEvents {
+        /**Creates a [`AccountsDriveMerkleRootProved`] event.
+
+```solidity
+event AccountsDriveMerkleRootProved(bytes32)
+```*/
+        #[inline]
+        pub fn accounts_drive_merkle_root_proved(
+            accounts_drive_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::AccountsDriveMerkleRootProved(AccountsDriveMerkleRootProved {
+                accountsDriveMerkleRoot: accounts_drive_merkle_root,
+            })
+        }
+        /**Creates a [`Foreclosure`] event.
+
+```solidity
+event Foreclosure()
+```*/
+        #[inline]
+        pub fn foreclosure() -> Self {
+            Self::Foreclosure(Foreclosure)
+        }
+        /**Creates a [`OutputExecuted`] event.
+
+```solidity
+event OutputExecuted(uint64,bytes)
+```*/
+        #[inline]
+        pub fn output_executed(
+            output_index: u64,
+            output: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::OutputExecuted(OutputExecuted {
+                outputIndex: output_index,
+                output: output,
+            })
+        }
+        /**Creates a [`OutputsMerkleRootValidatorChanged`] event.
+
+```solidity
+event OutputsMerkleRootValidatorChanged(address)
+```*/
+        #[inline]
+        pub fn outputs_merkle_root_validator_changed(
+            new_outputs_merkle_root_validator: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::OutputsMerkleRootValidatorChanged(OutputsMerkleRootValidatorChanged {
+                newOutputsMerkleRootValidator: new_outputs_merkle_root_validator,
+            })
+        }
+        /**Creates a [`RefundIssued`] event.
+
+```solidity
+event RefundIssued(uint256,bytes,bytes)
+```*/
+        #[inline]
+        pub fn refund_issued(
+            input_index: alloy::sol_types::private::primitives::aliases::U256,
+            input: alloy::sol_types::private::Bytes,
+            output: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::RefundIssued(RefundIssued {
+                inputIndex: input_index,
+                input: input,
+                output: output,
+            })
+        }
+        /**Creates a [`Withdrawal`] event.
+
+```solidity
+event Withdrawal(uint64,bytes,bytes)
+```*/
+        #[inline]
+        pub fn withdrawal(
+            account_index: u64,
+            account: alloy::sol_types::private::Bytes,
+            output: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::Withdrawal(Withdrawal {
+                accountIndex: account_index,
+                account: account,
+                output: output,
+            })
         }
     }
     use alloy::contract as alloy_contract;

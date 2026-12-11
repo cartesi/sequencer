@@ -3,7 +3,7 @@
 
 ```solidity
 library IConsensus {
-    type ClaimStatus is uint8;
+    enum ClaimStatus { UNSTAGED, STAGED, ACCEPTED }
     struct Claim { ClaimStatus status; uint256 stagingBlockNumber; bytes32 stagedOutputsMerkleRoot; }
 }
 ```*/
@@ -18,96 +18,104 @@ pub mod IConsensus {
     use super::*;
     use alloy::sol_types as alloy_sol_types;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct ClaimStatus(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum ClaimStatus { UNSTAGED, STAGED, ACCEPTED }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum ClaimStatus {
+        UNSTAGED,
+        STAGED,
+        ACCEPTED,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<ClaimStatus> for u8 {
+        impl ::core::convert::From<ClaimStatus> for u8 {
+            #[inline]
+            fn from(v: ClaimStatus) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for ClaimStatus {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::UNSTAGED),
+                    1u8 => ::core::result::Result::Ok(Self::STAGED),
+                    2u8 => ::core::result::Result::Ok(Self::ACCEPTED),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "ClaimStatus",
+                            value,
+                            max: 2u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for ClaimStatus {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<ClaimStatus> for ClaimStatus {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl ClaimStatus {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for ClaimStatus {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<ClaimStatus> for u8 {
-            fn from(value: ClaimStatus) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for ClaimStatus {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = ClaimStatus;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -116,46 +124,66 @@ pub mod IConsensus {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for ClaimStatus {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for ClaimStatus {
+            const COUNT: usize = 3usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct Claim { ClaimStatus status; uint256 stagingBlockNumber; bytes32 stagedOutputsMerkleRoot; }
 ```*/
@@ -532,7 +560,7 @@ See the [wrapper's documentation](`IConsensusInstance`) for more details.*/
 Generated by the following Solidity interface...
 ```solidity
 library IConsensus {
-    type ClaimStatus is uint8;
+    enum ClaimStatus { UNSTAGED, STAGED, ACCEPTED }
     struct Claim {
         ClaimStatus status;
         uint256 stagingBlockNumber;
@@ -1859,10 +1887,10 @@ error ApplicationForeclosed(address appContract);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1940,10 +1968,10 @@ error ApplicationNotDeployed(address appContract);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2035,15 +2063,15 @@ error ApplicationReverted(address appContract, bytes error);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**Custom error with signature `ClaimNotStaged(address,uint256,bytes32,uint8)` and selector `0xf94f439b`.
 ```solidity
 error ClaimNotStaged(address appContract, uint256 lastProcessedBlockNumber, bytes32 machineMerkleRoot, IConsensus.ClaimStatus claimStatus);
@@ -2153,10 +2181,10 @@ error ClaimNotStaged(address appContract, uint256 lastProcessedBlockNumber, byte
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2284,10 +2312,10 @@ error ClaimStagingPeriodNotOverYet(address appContract, uint256 lastProcessedBlo
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2381,10 +2409,10 @@ error IllformedApplicationReturnData(address appContract, bytes data);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2462,10 +2490,10 @@ error InputBoxNotDeployed(address inputBox);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2538,10 +2566,10 @@ error InvalidMachineMerkleProof();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2614,10 +2642,10 @@ error InvalidPostEpochMachineHtifTohostRegister();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2690,10 +2718,10 @@ error InvalidPostEpochMachineIflagsYRegister();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2766,10 +2794,10 @@ error InvalidSiblingsArrayLength();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2863,10 +2891,10 @@ error NotEpochFinalBlock(uint256 lastProcessedBlockNumber, uint256 epochLength);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2960,10 +2988,10 @@ error NotFirstClaim(address appContract, uint256 lastProcessedBlockNumber);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3057,10 +3085,10 @@ error NotPastBlock(uint256 lastProcessedBlockNumber, uint256 currentBlockNumber)
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3643,13 +3671,26 @@ function acceptClaim(address appContract, uint256 lastProcessedBlockNumber, byte
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3670,7 +3711,7 @@ function getClaim(address appContract, uint256 lastProcessedBlockNumber, bytes32
         pub machineMerkleRoot: alloy::sol_types::private::FixedBytes<32>,
     }
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`getClaim(address,uint256,bytes32)`](getClaimCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -3822,16 +3863,29 @@ function getClaim(address appContract, uint256 lastProcessedBlockNumber, bytes32
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getClaimReturn = r.into();
                         r.claim
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3973,16 +4027,29 @@ function getClaimStagingPeriod() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getClaimStagingPeriodReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4122,16 +4189,29 @@ function getEpochLength() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getEpochLengthReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4278,16 +4358,29 @@ function getLastFinalizedMachineMerkleRoot(address appContract) external view re
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getLastFinalizedMachineMerkleRootReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4436,16 +4529,29 @@ function getNumberOfAcceptedClaims(address appContract) external view returns (u
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfAcceptedClaimsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4594,16 +4700,29 @@ function getNumberOfStagedClaims(address appContract) external view returns (uin
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfStagedClaimsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4752,16 +4871,29 @@ function getNumberOfSubmittedClaims(address appContract) external view returns (
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNumberOfSubmittedClaimsReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -4925,16 +5057,29 @@ function isOutputsMerkleRootValid(address appContract, bytes32 outputsMerkleRoot
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: isOutputsMerkleRootValidReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5070,16 +5215,29 @@ function owner() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: ownerReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5214,13 +5372,26 @@ function renounceOwnership() external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5400,13 +5571,26 @@ function submitClaim(address appContract, uint256 lastProcessedBlockNumber, byte
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5553,16 +5737,29 @@ function supportsInterface(bytes4 interfaceId) external view returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: supportsInterfaceReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5704,13 +5901,26 @@ function transferOwnership(address newOwner) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -5900,13 +6110,26 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6079,23 +6302,36 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: wasInputFinalizedReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IAuthority`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IAuthorityCalls {
         #[allow(missing_docs)]
         acceptClaim(acceptClaimCall),
@@ -6280,15 +6516,31 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IAuthorityCalls>] = &[
                 {
                     fn supportsInterface(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::supportsInterface)
                     }
@@ -6297,9 +6549,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getNumberOfStagedClaims(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getNumberOfStagedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfStagedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::getNumberOfStagedClaims)
                     }
@@ -6308,9 +6562,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn wasInputFinalized(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::wasInputFinalized)
                     }
@@ -6319,17 +6575,25 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getNumberOfSubmittedClaims(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getNumberOfSubmittedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfSubmittedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::getNumberOfSubmittedClaims)
                     }
                     getNumberOfSubmittedClaims
                 },
                 {
-                    fn version(data: &[u8]) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                    fn version(
+                        data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
+                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IAuthorityCalls::version)
                     }
                     version
@@ -6337,9 +6601,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getLastFinalizedMachineMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::getLastFinalizedMachineMerkleRoot)
                     }
@@ -6348,9 +6614,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn renounceOwnership(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <renounceOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <renounceOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::renounceOwnership)
                     }
@@ -6359,17 +6627,25 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getNumberOfAcceptedClaims(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getNumberOfAcceptedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNumberOfAcceptedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::getNumberOfAcceptedClaims)
                     }
                     getNumberOfAcceptedClaims
                 },
                 {
-                    fn owner(data: &[u8]) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <ownerCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                    fn owner(
+                        data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
+                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
+                        <ownerCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IAuthorityCalls::owner)
                     }
                     owner
@@ -6377,9 +6653,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn acceptClaim(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <acceptClaimCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <acceptClaimCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::acceptClaim)
                     }
@@ -6388,9 +6666,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn submitClaim(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <submitClaimCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <submitClaimCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::submitClaim)
                     }
@@ -6399,9 +6679,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getClaimStagingPeriod(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getClaimStagingPeriodCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getClaimStagingPeriodCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::getClaimStagingPeriod)
                     }
@@ -6410,8 +6692,12 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getClaim(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getClaimCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <getClaimCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IAuthorityCalls::getClaim)
                     }
                     getClaim
@@ -6419,9 +6705,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getEpochLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getEpochLengthCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getEpochLengthCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::getEpochLength)
                     }
@@ -6430,9 +6718,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn isOutputsMerkleRootValid(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <isOutputsMerkleRootValidCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <isOutputsMerkleRootValidCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::isOutputsMerkleRootValid)
                     }
@@ -6441,9 +6731,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn transferOwnership(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <transferOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <transferOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityCalls::transferOwnership)
                     }
@@ -6458,7 +6750,7 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -6466,191 +6758,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IAuthorityCalls>] = &[
-                {
-                    fn supportsInterface(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::supportsInterface)
-                    }
-                    supportsInterface
-                },
-                {
-                    fn getNumberOfStagedClaims(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getNumberOfStagedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getNumberOfStagedClaims)
-                    }
-                    getNumberOfStagedClaims
-                },
-                {
-                    fn wasInputFinalized(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::wasInputFinalized)
-                    }
-                    wasInputFinalized
-                },
-                {
-                    fn getNumberOfSubmittedClaims(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getNumberOfSubmittedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getNumberOfSubmittedClaims)
-                    }
-                    getNumberOfSubmittedClaims
-                },
-                {
-                    fn version(data: &[u8]) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn getLastFinalizedMachineMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getLastFinalizedMachineMerkleRoot)
-                    }
-                    getLastFinalizedMachineMerkleRoot
-                },
-                {
-                    fn renounceOwnership(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <renounceOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::renounceOwnership)
-                    }
-                    renounceOwnership
-                },
-                {
-                    fn getNumberOfAcceptedClaims(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getNumberOfAcceptedClaimsCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getNumberOfAcceptedClaims)
-                    }
-                    getNumberOfAcceptedClaims
-                },
-                {
-                    fn owner(data: &[u8]) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <ownerCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::owner)
-                    }
-                    owner
-                },
-                {
-                    fn acceptClaim(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <acceptClaimCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::acceptClaim)
-                    }
-                    acceptClaim
-                },
-                {
-                    fn submitClaim(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <submitClaimCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::submitClaim)
-                    }
-                    submitClaim
-                },
-                {
-                    fn getClaimStagingPeriod(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getClaimStagingPeriodCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getClaimStagingPeriod)
-                    }
-                    getClaimStagingPeriod
-                },
-                {
-                    fn getClaim(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getClaimCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getClaim)
-                    }
-                    getClaim
-                },
-                {
-                    fn getEpochLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <getEpochLengthCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::getEpochLength)
-                    }
-                    getEpochLength
-                },
-                {
-                    fn isOutputsMerkleRootValid(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <isOutputsMerkleRootValidCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::isOutputsMerkleRootValid)
-                    }
-                    isOutputsMerkleRootValid
-                },
-                {
-                    fn transferOwnership(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityCalls> {
-                        <transferOwnershipCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityCalls::transferOwnership)
-                    }
-                    transferOwnership
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -7007,15 +7119,31 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IAuthorityErrors>] = &[
                 {
                     fn ApplicationForeclosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::ApplicationForeclosed)
                     }
@@ -7024,9 +7152,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn ClaimStagingPeriodNotOverYet(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ClaimStagingPeriodNotOverYet as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ClaimStagingPeriodNotOverYet as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::ClaimStagingPeriodNotOverYet)
                     }
@@ -7035,9 +7165,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn InvalidMachineMerkleProof(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidMachineMerkleProof as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidMachineMerkleProof as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::InvalidMachineMerkleProof)
                     }
@@ -7046,9 +7178,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn ApplicationNotDeployed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::ApplicationNotDeployed)
                     }
@@ -7057,9 +7191,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn NotFirstClaim(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <NotFirstClaim as alloy_sol_types::SolError>::abi_decode_raw(
+                        <NotFirstClaim as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::NotFirstClaim)
                     }
@@ -7068,9 +7204,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn InvalidPostEpochMachineIflagsYRegister(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidPostEpochMachineIflagsYRegister as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidPostEpochMachineIflagsYRegister as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IAuthorityErrors::InvalidPostEpochMachineIflagsYRegister,
@@ -7081,9 +7219,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn InvalidSiblingsArrayLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::InvalidSiblingsArrayLength)
                     }
@@ -7092,9 +7232,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn IllformedApplicationReturnData(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw(
+                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::IllformedApplicationReturnData)
                     }
@@ -7103,9 +7245,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn InvalidPostEpochMachineHtifTohostRegister(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidPostEpochMachineHtifTohostRegister as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidPostEpochMachineHtifTohostRegister as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IAuthorityErrors::InvalidPostEpochMachineHtifTohostRegister,
@@ -7116,9 +7260,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn InputBoxNotDeployed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::InputBoxNotDeployed)
                     }
@@ -7127,9 +7273,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn NotEpochFinalBlock(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <NotEpochFinalBlock as alloy_sol_types::SolError>::abi_decode_raw(
+                        <NotEpochFinalBlock as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::NotEpochFinalBlock)
                     }
@@ -7138,8 +7286,12 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn NotPastBlock(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <NotPastBlock as alloy_sol_types::SolError>::abi_decode_raw(data)
+                        <NotPastBlock as alloy_sol_types::SolError>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IAuthorityErrors::NotPastBlock)
                     }
                     NotPastBlock
@@ -7147,9 +7299,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn ApplicationReverted(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::ApplicationReverted)
                     }
@@ -7158,9 +7312,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn ClaimNotStaged(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ClaimNotStaged as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ClaimNotStaged as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IAuthorityErrors::ClaimNotStaged)
                     }
@@ -7175,7 +7331,7 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -7183,177 +7339,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IAuthorityErrors>] = &[
-                {
-                    fn ApplicationForeclosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ApplicationForeclosed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::ApplicationForeclosed)
-                    }
-                    ApplicationForeclosed
-                },
-                {
-                    fn ClaimStagingPeriodNotOverYet(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ClaimStagingPeriodNotOverYet as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::ClaimStagingPeriodNotOverYet)
-                    }
-                    ClaimStagingPeriodNotOverYet
-                },
-                {
-                    fn InvalidMachineMerkleProof(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidMachineMerkleProof as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::InvalidMachineMerkleProof)
-                    }
-                    InvalidMachineMerkleProof
-                },
-                {
-                    fn ApplicationNotDeployed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ApplicationNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::ApplicationNotDeployed)
-                    }
-                    ApplicationNotDeployed
-                },
-                {
-                    fn NotFirstClaim(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <NotFirstClaim as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::NotFirstClaim)
-                    }
-                    NotFirstClaim
-                },
-                {
-                    fn InvalidPostEpochMachineIflagsYRegister(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidPostEpochMachineIflagsYRegister as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IAuthorityErrors::InvalidPostEpochMachineIflagsYRegister,
-                            )
-                    }
-                    InvalidPostEpochMachineIflagsYRegister
-                },
-                {
-                    fn InvalidSiblingsArrayLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidSiblingsArrayLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::InvalidSiblingsArrayLength)
-                    }
-                    InvalidSiblingsArrayLength
-                },
-                {
-                    fn IllformedApplicationReturnData(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <IllformedApplicationReturnData as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::IllformedApplicationReturnData)
-                    }
-                    IllformedApplicationReturnData
-                },
-                {
-                    fn InvalidPostEpochMachineHtifTohostRegister(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InvalidPostEpochMachineHtifTohostRegister as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IAuthorityErrors::InvalidPostEpochMachineHtifTohostRegister,
-                            )
-                    }
-                    InvalidPostEpochMachineHtifTohostRegister
-                },
-                {
-                    fn InputBoxNotDeployed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <InputBoxNotDeployed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::InputBoxNotDeployed)
-                    }
-                    InputBoxNotDeployed
-                },
-                {
-                    fn NotEpochFinalBlock(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <NotEpochFinalBlock as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::NotEpochFinalBlock)
-                    }
-                    NotEpochFinalBlock
-                },
-                {
-                    fn NotPastBlock(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <NotPastBlock as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::NotPastBlock)
-                    }
-                    NotPastBlock
-                },
-                {
-                    fn ApplicationReverted(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ApplicationReverted as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::ApplicationReverted)
-                    }
-                    ApplicationReverted
-                },
-                {
-                    fn ClaimNotStaged(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IAuthorityErrors> {
-                        <ClaimNotStaged as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IAuthorityErrors::ClaimNotStaged)
-                    }
-                    ClaimNotStaged
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -7516,6 +7506,203 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             }
         }
     }
+    #[automatically_derived]
+    impl IAuthorityErrors {
+        /**Creates a [`ApplicationForeclosed`] error.
+
+```solidity
+error ApplicationForeclosed(address)
+```*/
+        #[inline]
+        pub fn application_foreclosed(
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationForeclosed(ApplicationForeclosed {
+                appContract: app_contract,
+            })
+        }
+        /**Creates a [`ApplicationNotDeployed`] error.
+
+```solidity
+error ApplicationNotDeployed(address)
+```*/
+        #[inline]
+        pub fn application_not_deployed(
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationNotDeployed(ApplicationNotDeployed {
+                appContract: app_contract,
+            })
+        }
+        /**Creates a [`ApplicationReverted`] error.
+
+```solidity
+error ApplicationReverted(address,bytes)
+```*/
+        #[inline]
+        pub fn application_reverted(
+            app_contract: alloy::sol_types::private::Address,
+            error: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::ApplicationReverted(ApplicationReverted {
+                appContract: app_contract,
+                error: error,
+            })
+        }
+        /**Creates a [`ClaimNotStaged`] error.
+
+```solidity
+error ClaimNotStaged(address,uint256,bytes32,uint8)
+```*/
+        #[inline]
+        pub fn claim_not_staged(
+            app_contract: alloy::sol_types::private::Address,
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            machine_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+            claim_status: <IConsensus::ClaimStatus as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::ClaimNotStaged(ClaimNotStaged {
+                appContract: app_contract,
+                lastProcessedBlockNumber: last_processed_block_number,
+                machineMerkleRoot: machine_merkle_root,
+                claimStatus: claim_status,
+            })
+        }
+        /**Creates a [`ClaimStagingPeriodNotOverYet`] error.
+
+```solidity
+error ClaimStagingPeriodNotOverYet(address,uint256,bytes32,uint256,uint256)
+```*/
+        #[inline]
+        pub fn claim_staging_period_not_over_yet(
+            app_contract: alloy::sol_types::private::Address,
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            machine_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+            number_of_blocks_after_staging: alloy::sol_types::private::primitives::aliases::U256,
+            claim_staging_period: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::ClaimStagingPeriodNotOverYet(ClaimStagingPeriodNotOverYet {
+                appContract: app_contract,
+                lastProcessedBlockNumber: last_processed_block_number,
+                machineMerkleRoot: machine_merkle_root,
+                numberOfBlocksAfterStaging: number_of_blocks_after_staging,
+                claimStagingPeriod: claim_staging_period,
+            })
+        }
+        /**Creates a [`IllformedApplicationReturnData`] error.
+
+```solidity
+error IllformedApplicationReturnData(address,bytes)
+```*/
+        #[inline]
+        pub fn illformed_application_return_data(
+            app_contract: alloy::sol_types::private::Address,
+            data: alloy::sol_types::private::Bytes,
+        ) -> Self {
+            Self::IllformedApplicationReturnData(IllformedApplicationReturnData {
+                appContract: app_contract,
+                data: data,
+            })
+        }
+        /**Creates a [`InputBoxNotDeployed`] error.
+
+```solidity
+error InputBoxNotDeployed(address)
+```*/
+        #[inline]
+        pub fn input_box_not_deployed(
+            input_box: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::InputBoxNotDeployed(InputBoxNotDeployed {
+                inputBox: input_box,
+            })
+        }
+        /**Creates a [`InvalidMachineMerkleProof`] error.
+
+```solidity
+error InvalidMachineMerkleProof()
+```*/
+        #[inline]
+        pub fn invalid_machine_merkle_proof() -> Self {
+            Self::InvalidMachineMerkleProof(InvalidMachineMerkleProof)
+        }
+        /**Creates a [`InvalidPostEpochMachineHtifTohostRegister`] error.
+
+```solidity
+error InvalidPostEpochMachineHtifTohostRegister()
+```*/
+        #[inline]
+        pub fn invalid_post_epoch_machine_htif_tohost_register() -> Self {
+            Self::InvalidPostEpochMachineHtifTohostRegister(
+                InvalidPostEpochMachineHtifTohostRegister,
+            )
+        }
+        /**Creates a [`InvalidPostEpochMachineIflagsYRegister`] error.
+
+```solidity
+error InvalidPostEpochMachineIflagsYRegister()
+```*/
+        #[inline]
+        pub fn invalid_post_epoch_machine_iflags_y_register() -> Self {
+            Self::InvalidPostEpochMachineIflagsYRegister(
+                InvalidPostEpochMachineIflagsYRegister,
+            )
+        }
+        /**Creates a [`InvalidSiblingsArrayLength`] error.
+
+```solidity
+error InvalidSiblingsArrayLength()
+```*/
+        #[inline]
+        pub fn invalid_siblings_array_length() -> Self {
+            Self::InvalidSiblingsArrayLength(InvalidSiblingsArrayLength)
+        }
+        /**Creates a [`NotEpochFinalBlock`] error.
+
+```solidity
+error NotEpochFinalBlock(uint256,uint256)
+```*/
+        #[inline]
+        pub fn not_epoch_final_block(
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            epoch_length: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::NotEpochFinalBlock(NotEpochFinalBlock {
+                lastProcessedBlockNumber: last_processed_block_number,
+                epochLength: epoch_length,
+            })
+        }
+        /**Creates a [`NotFirstClaim`] error.
+
+```solidity
+error NotFirstClaim(address,uint256)
+```*/
+        #[inline]
+        pub fn not_first_claim(
+            app_contract: alloy::sol_types::private::Address,
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::NotFirstClaim(NotFirstClaim {
+                appContract: app_contract,
+                lastProcessedBlockNumber: last_processed_block_number,
+            })
+        }
+        /**Creates a [`NotPastBlock`] error.
+
+```solidity
+error NotPastBlock(uint256,uint256)
+```*/
+        #[inline]
+        pub fn not_past_block(
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            current_block_number: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::NotPastBlock(NotPastBlock {
+                lastProcessedBlockNumber: last_processed_block_number,
+                currentBlockNumber: current_block_number,
+            })
+        }
+    }
     ///Container for all the [`IAuthority`](self) events.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -7593,29 +7780,55 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<ClaimAccepted as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <ClaimAccepted as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <ClaimAccepted as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::ClaimAccepted)
                 }
                 Some(<ClaimStaged as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <ClaimStaged as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <ClaimStaged as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::ClaimStaged)
                 }
                 Some(<ClaimSubmitted as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <ClaimSubmitted as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <ClaimSubmitted as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::ClaimSubmitted)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -7656,6 +7869,68 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IAuthorityEvents {
+        /**Creates a [`ClaimAccepted`] event.
+
+```solidity
+event ClaimAccepted(address,uint256,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn claim_accepted(
+            app_contract: alloy::sol_types::private::Address,
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            outputs_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+            machine_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::ClaimAccepted(ClaimAccepted {
+                appContract: app_contract,
+                lastProcessedBlockNumber: last_processed_block_number,
+                outputsMerkleRoot: outputs_merkle_root,
+                machineMerkleRoot: machine_merkle_root,
+            })
+        }
+        /**Creates a [`ClaimStaged`] event.
+
+```solidity
+event ClaimStaged(address,uint256,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn claim_staged(
+            app_contract: alloy::sol_types::private::Address,
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            outputs_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+            machine_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::ClaimStaged(ClaimStaged {
+                appContract: app_contract,
+                lastProcessedBlockNumber: last_processed_block_number,
+                outputsMerkleRoot: outputs_merkle_root,
+                machineMerkleRoot: machine_merkle_root,
+            })
+        }
+        /**Creates a [`ClaimSubmitted`] event.
+
+```solidity
+event ClaimSubmitted(address,address,uint256,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn claim_submitted(
+            submitter: alloy::sol_types::private::Address,
+            app_contract: alloy::sol_types::private::Address,
+            last_processed_block_number: alloy::sol_types::private::primitives::aliases::U256,
+            outputs_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+            machine_merkle_root: alloy::sol_types::private::FixedBytes<32>,
+        ) -> Self {
+            Self::ClaimSubmitted(ClaimSubmitted {
+                submitter: submitter,
+                appContract: app_contract,
+                lastProcessedBlockNumber: last_processed_block_number,
+                outputsMerkleRoot: outputs_merkle_root,
+                machineMerkleRoot: machine_merkle_root,
+            })
         }
     }
     use alloy::contract as alloy_contract;

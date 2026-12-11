@@ -16,12 +16,12 @@ constants follow.
   `make rust-bindings` writes it in a clone of that branch. Generated code;
   nothing here is edited by hand. The root `Cargo.toml` points the
   workspace at it with a `[patch.crates-io]` entry.
-- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level.tar.gz`:
+- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1-three-level.tar.gz`:
   the devnet state with PRT's three-level test table and its deployment
   address files, as `make devnet-three-level` writes them in the same
   clone, packed in the shape of the release asset. It is the chain of every
   test here but one.
-- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1.tar.gz`: the devnet
+- `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1.tar.gz`: the devnet
   state with PRT's production table, as `make devnet` writes it there. Its
   clocks are the ones PRT gives a devnet, not a live network's. One test
   of the node's end-to-end crate starts on it.
@@ -41,10 +41,15 @@ Every address in the two devnet states is provisional. An address follows
 its contract's bytecode, the metadata hash included, and that hash covers
 the compiler's settings as well as the sources. So an address moves if a
 source the contract is compiled from changes before the release, or if a
-setting does. The last build moved every address of rollups-contracts
-that way, when the directory of one of its dependencies was renamed: the
-three this repository holds (step 4 below) moved with the rest, and PRT's
-factory did not.
+setting does. One build moved every address of rollups-contracts that
+way, when the directory of one of its dependencies was renamed. The last
+build, the first with Foundry 1.10.1, moved five of the twenty: that
+version's formatter lays out two sources of rollups-contracts and two of
+PRT differently, which changes their hash and nothing they do, and the
+five are the factories that hold or name the bytecode of those sources
+(`ApplicationFactory`, `QuorumFactory`, `SelfHostedApplicationFactory`,
+`DaveAppFactory`, `MultiLevelTournamentFactory`). The three addresses
+this repository holds (step 4 below) are not among them.
 
 ## The commit that removes it
 

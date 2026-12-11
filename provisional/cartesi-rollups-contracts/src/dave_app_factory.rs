@@ -716,10 +716,10 @@ error DuplicatedSentryAddress(uint256 sentryId, address sentry);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -799,10 +799,10 @@ error InvalidWithdrawalConfig(WithdrawalConfig withdrawalConfig);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -873,10 +873,10 @@ error ZeroSentryAddress();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1314,13 +1314,26 @@ function calculateDaveAppAddress(bytes32 templateHash, uint256 claimStagingPerio
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1460,16 +1473,29 @@ function getTournamentFactory() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getTournamentFactoryReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1693,20 +1719,33 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`DaveAppFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum DaveAppFactoryCalls {
         #[allow(missing_docs)]
         calculateDaveAppAddress(calculateDaveAppAddressCall),
@@ -1793,15 +1832,31 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<DaveAppFactoryCalls>] = &[
                 {
                     fn calculateDaveAppAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<DaveAppFactoryCalls> {
-                        <calculateDaveAppAddressCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateDaveAppAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(DaveAppFactoryCalls::calculateDaveAppAddress)
                     }
@@ -1810,9 +1865,11 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                 {
                     fn newDaveApp(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<DaveAppFactoryCalls> {
-                        <newDaveAppCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newDaveAppCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(DaveAppFactoryCalls::newDaveApp)
                     }
@@ -1821,9 +1878,11 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                 {
                     fn getTournamentFactory(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<DaveAppFactoryCalls> {
-                        <getTournamentFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getTournamentFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(DaveAppFactoryCalls::getTournamentFactory)
                     }
@@ -1838,7 +1897,7 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1846,52 +1905,11 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<DaveAppFactoryCalls>] = &[
-                {
-                    fn calculateDaveAppAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<DaveAppFactoryCalls> {
-                        <calculateDaveAppAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(DaveAppFactoryCalls::calculateDaveAppAddress)
-                    }
-                    calculateDaveAppAddress
-                },
-                {
-                    fn newDaveApp(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<DaveAppFactoryCalls> {
-                        <newDaveAppCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(DaveAppFactoryCalls::newDaveApp)
-                    }
-                    newDaveApp
-                },
-                {
-                    fn getTournamentFactory(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<DaveAppFactoryCalls> {
-                        <getTournamentFactoryCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(DaveAppFactoryCalls::getTournamentFactory)
-                    }
-                    getTournamentFactory
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2025,15 +2043,31 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<DaveAppFactoryErrors>] = &[
                 {
                     fn ZeroSentryAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<DaveAppFactoryErrors> {
-                        <ZeroSentryAddress as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ZeroSentryAddress as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(DaveAppFactoryErrors::ZeroSentryAddress)
                     }
@@ -2042,9 +2076,11 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                 {
                     fn DuplicatedSentryAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<DaveAppFactoryErrors> {
-                        <DuplicatedSentryAddress as alloy_sol_types::SolError>::abi_decode_raw(
+                        <DuplicatedSentryAddress as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(DaveAppFactoryErrors::DuplicatedSentryAddress)
                     }
@@ -2053,9 +2089,11 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                 {
                     fn InvalidWithdrawalConfig(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<DaveAppFactoryErrors> {
-                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(DaveAppFactoryErrors::InvalidWithdrawalConfig)
                     }
@@ -2070,7 +2108,7 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2078,52 +2116,11 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<DaveAppFactoryErrors>] = &[
-                {
-                    fn ZeroSentryAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<DaveAppFactoryErrors> {
-                        <ZeroSentryAddress as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(DaveAppFactoryErrors::ZeroSentryAddress)
-                    }
-                    ZeroSentryAddress
-                },
-                {
-                    fn DuplicatedSentryAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<DaveAppFactoryErrors> {
-                        <DuplicatedSentryAddress as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(DaveAppFactoryErrors::DuplicatedSentryAddress)
-                    }
-                    DuplicatedSentryAddress
-                },
-                {
-                    fn InvalidWithdrawalConfig(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<DaveAppFactoryErrors> {
-                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(DaveAppFactoryErrors::InvalidWithdrawalConfig)
-                    }
-                    InvalidWithdrawalConfig
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2167,6 +2164,46 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl DaveAppFactoryErrors {
+        /**Creates a [`DuplicatedSentryAddress`] error.
+
+```solidity
+error DuplicatedSentryAddress(uint256,address)
+```*/
+        #[inline]
+        pub fn duplicated_sentry_address(
+            sentry_id: alloy::sol_types::private::primitives::aliases::U256,
+            sentry: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::DuplicatedSentryAddress(DuplicatedSentryAddress {
+                sentryId: sentry_id,
+                sentry: sentry,
+            })
+        }
+        /**Creates a [`InvalidWithdrawalConfig`] error.
+
+```solidity
+error InvalidWithdrawalConfig((address,uint8,uint8,uint64,address))
+```*/
+        #[inline]
+        pub fn invalid_withdrawal_config(
+            withdrawal_config: <WithdrawalConfig as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::InvalidWithdrawalConfig(InvalidWithdrawalConfig {
+                withdrawalConfig: withdrawal_config,
+            })
+        }
+        /**Creates a [`ZeroSentryAddress`] error.
+
+```solidity
+error ZeroSentryAddress()
+```*/
+        #[inline]
+        pub fn zero_sentry_address() -> Self {
+            Self::ZeroSentryAddress(ZeroSentryAddress)
         }
     }
     ///Container for all the [`DaveAppFactory`](self) events.
@@ -2228,15 +2265,39 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<DaveAppCreated as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <DaveAppCreated as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <DaveAppCreated as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::DaveAppCreated)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -2265,6 +2326,24 @@ function newDaveApp(bytes32 templateHash, uint256 claimStagingPeriod, address se
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl DaveAppFactoryEvents {
+        /**Creates a [`DaveAppCreated`] event.
+
+```solidity
+event DaveAppCreated(address,address)
+```*/
+        #[inline]
+        pub fn dave_app_created(
+            app_contract: alloy::sol_types::private::Address,
+            dave_consensus: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::DaveAppCreated(DaveAppCreated {
+                appContract: app_contract,
+                daveConsensus: dave_consensus,
+            })
         }
     }
     use alloy::contract as alloy_contract;

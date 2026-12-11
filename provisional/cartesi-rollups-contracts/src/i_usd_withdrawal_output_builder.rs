@@ -220,10 +220,10 @@ error InvalidAccountSize(uint256 attemptedAccountSize, uint64 accountSize);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -387,16 +387,29 @@ function buildWithdrawalOutput(address appContract, bytes memory account) extern
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: buildWithdrawalOutputReturn = r.into();
                         r.output
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -532,16 +545,29 @@ function token() external view returns (address);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: tokenReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -731,20 +757,33 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IUsdWithdrawalOutputBuilder`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IUsdWithdrawalOutputBuilderCalls {
         #[allow(missing_docs)]
         buildWithdrawalOutput(buildWithdrawalOutputCall),
@@ -827,15 +866,31 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls>] = &[
                 {
                     fn buildWithdrawalOutput(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls> {
-                        <buildWithdrawalOutputCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <buildWithdrawalOutputCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IUsdWithdrawalOutputBuilderCalls::buildWithdrawalOutput)
                     }
@@ -844,8 +899,12 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IUsdWithdrawalOutputBuilderCalls::version)
                     }
                     version
@@ -853,8 +912,12 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn token(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls> {
-                        <tokenCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <tokenCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IUsdWithdrawalOutputBuilderCalls::token)
                     }
                     token
@@ -868,7 +931,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -876,52 +939,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls>] = &[
-                {
-                    fn buildWithdrawalOutput(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls> {
-                        <buildWithdrawalOutputCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IUsdWithdrawalOutputBuilderCalls::buildWithdrawalOutput)
-                    }
-                    buildWithdrawalOutput
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IUsdWithdrawalOutputBuilderCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn token(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderCalls> {
-                        <tokenCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IUsdWithdrawalOutputBuilderCalls::token)
-                    }
-                    token
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1029,15 +1051,31 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderErrors>] = &[
                 {
                     fn InvalidAccountSize(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderErrors> {
-                        <InvalidAccountSize as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidAccountSize as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IUsdWithdrawalOutputBuilderErrors::InvalidAccountSize)
                     }
@@ -1052,7 +1090,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1060,30 +1098,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderErrors>] = &[
-                {
-                    fn InvalidAccountSize(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IUsdWithdrawalOutputBuilderErrors> {
-                        <InvalidAccountSize as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IUsdWithdrawalOutputBuilderErrors::InvalidAccountSize)
-                    }
-                    InvalidAccountSize
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1105,6 +1124,24 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IUsdWithdrawalOutputBuilderErrors {
+        /**Creates a [`InvalidAccountSize`] error.
+
+```solidity
+error InvalidAccountSize(uint256,uint64)
+```*/
+        #[inline]
+        pub fn invalid_account_size(
+            attempted_account_size: alloy::sol_types::private::primitives::aliases::U256,
+            account_size: u64,
+        ) -> Self {
+            Self::InvalidAccountSize(InvalidAccountSize {
+                attemptedAccountSize: attempted_account_size,
+                accountSize: account_size,
+            })
         }
     }
     use alloy::contract as alloy_contract;

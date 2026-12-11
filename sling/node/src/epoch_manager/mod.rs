@@ -760,7 +760,10 @@ mod tests {
         transports::mock::Asserter,
     };
     use cartesi_rollups_contracts::i_application::IApplication;
-    use cartesi_rollups_contracts::i_tournament::ITournament;
+    use cartesi_rollups_contracts::i_tournament::ITournament::{
+        self,
+        BondDisposition::{self, RECOVERABLE, RECOVERED, TOURNAMENT_RUNNING},
+    };
     use std::path::Path;
 
     #[test]
@@ -891,7 +894,7 @@ mod tests {
         asserter.push_success(&Bytes::from(C::abi_encode_returns(value)));
     }
 
-    fn push_bond(asserter: &Asserter, disposition: u8, claimer: Address) {
+    fn push_bond(asserter: &Asserter, disposition: BondDisposition, claimer: Address) {
         push_call::<ITournament::bondRecoveryCall>(
             asserter,
             &ITournament::bondRecoveryReturn {
@@ -902,7 +905,12 @@ mod tests {
         );
     }
 
-    fn push_refund_tick(asserter: &Asserter, finalized: u64, disposition: u8, claimer: Address) {
+    fn push_refund_tick(
+        asserter: &Asserter,
+        finalized: u64,
+        disposition: BondDisposition,
+        claimer: Address,
+    ) {
         push_head(asserter, finalized);
         asserter.push_success(&Vec::<Log>::new());
         push_bond(asserter, disposition, claimer);
@@ -916,9 +924,9 @@ mod tests {
 
         // Epoch 1 already exists on the finalized chain, but epoch 0 owns the
         // cursor. Its refund does not need any machine snapshots or Hero.
-        push_refund_tick(&rpc, 30, 2, us);
+        push_refund_tick(&rpc, 30, RECOVERABLE, us);
         push_head(&rpc, 31);
-        push_bond(&rpc, 2, us);
+        push_bond(&rpc, RECOVERABLE, us);
         let planned = first.plan_tick(&chain).await.unwrap().unwrap();
         assert_eq!(planned.epoch, 0);
         assert!(!planned.done);
@@ -932,9 +940,9 @@ mod tests {
 
         // Losing a submission or restarting cannot skip that epoch.
         let (mut restarted, chain, rpc) = manager(dir.path());
-        push_refund_tick(&rpc, 30, 2, us);
+        push_refund_tick(&rpc, 30, RECOVERABLE, us);
         push_head(&rpc, 31);
-        push_bond(&rpc, 2, us);
+        push_bond(&rpc, RECOVERABLE, us);
         let retried = restarted.plan_tick(&chain).await.unwrap().unwrap();
         assert_eq!(retried.epoch, 0);
         assert_eq!(retried.wave, planned.wave);
@@ -942,9 +950,9 @@ mod tests {
         // Mined but unfinalized recovery suppresses the call, not the epoch.
         // The tree is already walked through 30: no logs, only the bond read.
         push_head(&rpc, 30);
-        push_bond(&rpc, 2, us);
+        push_bond(&rpc, RECOVERABLE, us);
         push_head(&rpc, 31);
-        push_bond(&rpc, 3, Address::ZERO);
+        push_bond(&rpc, RECOVERED, Address::ZERO);
         assert!(!restarted.tick(&chain).await.unwrap().done);
         assert_eq!(
             restarted
@@ -957,7 +965,7 @@ mod tests {
         );
 
         // Once the payment is final the real tick advances the durable cursor.
-        push_refund_tick(&rpc, 32, 3, Address::ZERO);
+        push_refund_tick(&rpc, 32, RECOVERED, Address::ZERO);
         assert!(restarted.tick(&chain).await.unwrap().done);
         drop(restarted);
         let (mut next, chain, rpc) = manager(dir.path());
@@ -969,7 +977,7 @@ mod tests {
                 .epoch_number,
             1
         );
-        push_refund_tick(&rpc, 32, 0, Address::ZERO);
+        push_refund_tick(&rpc, 32, TOURNAMENT_RUNNING, Address::ZERO);
         let next_tick = next.plan_tick(&chain).await.unwrap().unwrap();
         assert_eq!(next_tick.epoch, 1);
         assert!(!next_tick.done);

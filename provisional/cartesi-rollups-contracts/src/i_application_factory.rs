@@ -935,10 +935,10 @@ error InvalidWithdrawalConfig(WithdrawalConfig withdrawalConfig);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1291,16 +1291,29 @@ function calculateApplicationAddress(address outputsMerkleRootValidator, address
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: calculateApplicationAddressReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1517,16 +1530,29 @@ function calculateReservedApplicationAddress(address outputsMerkleRootValidator,
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: calculateReservedApplicationAddressReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1723,16 +1749,29 @@ function newApplication(address outputsMerkleRootValidator, address appOwner, by
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newApplication_0Return = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1939,16 +1978,29 @@ function newApplication(address outputsMerkleRootValidator, address appOwner, by
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newApplication_1Return = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2155,16 +2207,29 @@ function newReservedApplication(address outputsMerkleRootValidator, address appO
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newReservedApplicationReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2354,20 +2419,33 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IApplicationFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IApplicationFactoryCalls {
         #[allow(missing_docs)]
         calculateApplicationAddress(calculateApplicationAddressCall),
@@ -2476,15 +2554,31 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IApplicationFactoryCalls>] = &[
                 {
                     fn newApplication_0(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <newApplication_0Call as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newApplication_0Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationFactoryCalls::newApplication_0)
                     }
@@ -2493,8 +2587,12 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(IApplicationFactoryCalls::version)
                     }
                     version
@@ -2502,9 +2600,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn newApplication_1(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <newApplication_1Call as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newApplication_1Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationFactoryCalls::newApplication_1)
                     }
@@ -2513,9 +2613,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn calculateApplicationAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <calculateApplicationAddressCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateApplicationAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationFactoryCalls::calculateApplicationAddress)
                     }
@@ -2524,9 +2626,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn newReservedApplication(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <newReservedApplicationCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newReservedApplicationCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationFactoryCalls::newReservedApplication)
                     }
@@ -2535,9 +2639,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn calculateReservedApplicationAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <calculateReservedApplicationAddressCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateReservedApplicationAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IApplicationFactoryCalls::calculateReservedApplicationAddress,
@@ -2554,7 +2660,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2562,87 +2668,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IApplicationFactoryCalls>] = &[
-                {
-                    fn newApplication_0(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <newApplication_0Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationFactoryCalls::newApplication_0)
-                    }
-                    newApplication_0
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationFactoryCalls::version)
-                    }
-                    version
-                },
-                {
-                    fn newApplication_1(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <newApplication_1Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationFactoryCalls::newApplication_1)
-                    }
-                    newApplication_1
-                },
-                {
-                    fn calculateApplicationAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <calculateApplicationAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationFactoryCalls::calculateApplicationAddress)
-                    }
-                    calculateApplicationAddress
-                },
-                {
-                    fn newReservedApplication(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <newReservedApplicationCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationFactoryCalls::newReservedApplication)
-                    }
-                    newReservedApplication
-                },
-                {
-                    fn calculateReservedApplicationAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryCalls> {
-                        <calculateReservedApplicationAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IApplicationFactoryCalls::calculateReservedApplicationAddress,
-                            )
-                    }
-                    calculateReservedApplicationAddress
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2788,15 +2818,31 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IApplicationFactoryErrors>] = &[
                 {
                     fn InvalidWithdrawalConfig(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IApplicationFactoryErrors> {
-                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IApplicationFactoryErrors::InvalidWithdrawalConfig)
                     }
@@ -2811,7 +2857,7 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -2819,30 +2865,11 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IApplicationFactoryErrors>] = &[
-                {
-                    fn InvalidWithdrawalConfig(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IApplicationFactoryErrors> {
-                        <InvalidWithdrawalConfig as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IApplicationFactoryErrors::InvalidWithdrawalConfig)
-                    }
-                    InvalidWithdrawalConfig
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -2864,6 +2891,22 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     )
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IApplicationFactoryErrors {
+        /**Creates a [`InvalidWithdrawalConfig`] error.
+
+```solidity
+error InvalidWithdrawalConfig((address,uint8,uint8,uint64,address))
+```*/
+        #[inline]
+        pub fn invalid_withdrawal_config(
+            withdrawal_config: <WithdrawalConfig as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::InvalidWithdrawalConfig(InvalidWithdrawalConfig {
+                withdrawalConfig: withdrawal_config,
+            })
         }
     }
     ///Container for all the [`IApplicationFactory`](self) events.
@@ -2925,17 +2968,41 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(
                     <ApplicationCreated as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <ApplicationCreated as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <ApplicationCreated as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::ApplicationCreated)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -2964,6 +3031,32 @@ function version() external view returns (uint64 major, uint64 minor, uint64 pat
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl IApplicationFactoryEvents {
+        /**Creates a [`ApplicationCreated`] event.
+
+```solidity
+event ApplicationCreated(address,address,bytes32,address,(address,uint8,uint8,uint64,address),address)
+```*/
+        #[inline]
+        pub fn application_created(
+            outputs_merkle_root_validator: alloy::sol_types::private::Address,
+            app_owner: alloy::sol_types::private::Address,
+            template_hash: alloy::sol_types::private::FixedBytes<32>,
+            input_box: alloy::sol_types::private::Address,
+            withdrawal_config: <WithdrawalConfig as alloy::sol_types::SolType>::RustType,
+            app_contract: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ApplicationCreated(ApplicationCreated {
+                outputsMerkleRootValidator: outputs_merkle_root_validator,
+                appOwner: app_owner,
+                templateHash: template_hash,
+                inputBox: input_box,
+                withdrawalConfig: withdrawal_config,
+                appContract: app_contract,
+            })
         }
     }
     use alloy::contract as alloy_contract;

@@ -510,17 +510,30 @@ function calculateUsdWithdrawalOutputBuilderAddress(address token, bytes32 salt)
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: calculateUsdWithdrawalOutputBuilderAddressReturn = r
                             .into();
                         r.usdWithdrawalOutputBuilderAddress
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -660,16 +673,29 @@ function getSafeErc20Transfer() external view returns (address safeErc20Transfer
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getSafeErc20TransferReturn = r.into();
                         r.safeErc20Transfer
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -835,16 +861,29 @@ function newUsdWithdrawalOutputBuilder(address token, bytes32 salt) external ret
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: newUsdWithdrawalOutputBuilderReturn = r.into();
                         r.usdWithdrawalOutputBuilder
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1034,20 +1073,33 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`UsdWithdrawalOutputBuilderFactory`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum UsdWithdrawalOutputBuilderFactoryCalls {
         #[allow(missing_docs)]
         calculateUsdWithdrawalOutputBuilderAddress(
@@ -1142,17 +1194,33 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<UsdWithdrawalOutputBuilderFactoryCalls>] = &[
                 {
                     fn getSafeErc20Transfer(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<
                         UsdWithdrawalOutputBuilderFactoryCalls,
                     > {
-                        <getSafeErc20TransferCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getSafeErc20TransferCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 UsdWithdrawalOutputBuilderFactoryCalls::getSafeErc20Transfer,
@@ -1163,11 +1231,13 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn newUsdWithdrawalOutputBuilder(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<
                         UsdWithdrawalOutputBuilderFactoryCalls,
                     > {
-                        <newUsdWithdrawalOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <newUsdWithdrawalOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 UsdWithdrawalOutputBuilderFactoryCalls::newUsdWithdrawalOutputBuilder,
@@ -1178,11 +1248,13 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn calculateUsdWithdrawalOutputBuilderAddress(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<
                         UsdWithdrawalOutputBuilderFactoryCalls,
                     > {
-                        <calculateUsdWithdrawalOutputBuilderAddressCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <calculateUsdWithdrawalOutputBuilderAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 UsdWithdrawalOutputBuilderFactoryCalls::calculateUsdWithdrawalOutputBuilderAddress,
@@ -1193,10 +1265,14 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                 {
                     fn version(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<
                         UsdWithdrawalOutputBuilderFactoryCalls,
                     > {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(UsdWithdrawalOutputBuilderFactoryCalls::version)
                     }
                     version
@@ -1210,7 +1286,7 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -1218,77 +1294,11 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<UsdWithdrawalOutputBuilderFactoryCalls>] = &[
-                {
-                    fn getSafeErc20Transfer(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<
-                        UsdWithdrawalOutputBuilderFactoryCalls,
-                    > {
-                        <getSafeErc20TransferCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                UsdWithdrawalOutputBuilderFactoryCalls::getSafeErc20Transfer,
-                            )
-                    }
-                    getSafeErc20Transfer
-                },
-                {
-                    fn newUsdWithdrawalOutputBuilder(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<
-                        UsdWithdrawalOutputBuilderFactoryCalls,
-                    > {
-                        <newUsdWithdrawalOutputBuilderCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                UsdWithdrawalOutputBuilderFactoryCalls::newUsdWithdrawalOutputBuilder,
-                            )
-                    }
-                    newUsdWithdrawalOutputBuilder
-                },
-                {
-                    fn calculateUsdWithdrawalOutputBuilderAddress(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<
-                        UsdWithdrawalOutputBuilderFactoryCalls,
-                    > {
-                        <calculateUsdWithdrawalOutputBuilderAddressCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                UsdWithdrawalOutputBuilderFactoryCalls::calculateUsdWithdrawalOutputBuilderAddress,
-                            )
-                    }
-                    calculateUsdWithdrawalOutputBuilderAddress
-                },
-                {
-                    fn version(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<
-                        UsdWithdrawalOutputBuilderFactoryCalls,
-                    > {
-                        <versionCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(UsdWithdrawalOutputBuilderFactoryCalls::version)
-                    }
-                    version
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -1399,17 +1409,41 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(
                     <UsdWithdrawalOutputBuilderCreated as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <UsdWithdrawalOutputBuilderCreated as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <UsdWithdrawalOutputBuilderCreated as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::UsdWithdrawalOutputBuilderCreated)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -1439,6 +1473,22 @@ function version() external pure returns (uint64 major, uint64 minor, uint64 pat
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl UsdWithdrawalOutputBuilderFactoryEvents {
+        /**Creates a [`UsdWithdrawalOutputBuilderCreated`] event.
+
+```solidity
+event UsdWithdrawalOutputBuilderCreated(address)
+```*/
+        #[inline]
+        pub fn usd_withdrawal_output_builder_created(
+            usd_withdrawal_output_builder: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::UsdWithdrawalOutputBuilderCreated(UsdWithdrawalOutputBuilderCreated {
+                usdWithdrawalOutputBuilder: usd_withdrawal_output_builder,
+            })
         }
     }
     use alloy::contract as alloy_contract;

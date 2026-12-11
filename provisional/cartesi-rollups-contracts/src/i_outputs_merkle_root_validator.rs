@@ -279,16 +279,29 @@ function getLastFinalizedMachineMerkleRoot(address appContract) external view re
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getLastFinalizedMachineMerkleRootReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -452,16 +465,29 @@ function isOutputsMerkleRootValid(address appContract, bytes32 outputsMerkleRoot
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: isOutputsMerkleRootValidReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -608,16 +634,29 @@ function supportsInterface(bytes4 interfaceId) external view returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: supportsInterfaceReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -790,23 +829,36 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: wasInputFinalizedReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`IOutputsMerkleRootValidator`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum IOutputsMerkleRootValidatorCalls {
         #[allow(missing_docs)]
         getLastFinalizedMachineMerkleRoot(getLastFinalizedMachineMerkleRootCall),
@@ -901,15 +953,31 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls>] = &[
                 {
                     fn supportsInterface(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IOutputsMerkleRootValidatorCalls::supportsInterface)
                     }
@@ -918,9 +986,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn wasInputFinalized(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(IOutputsMerkleRootValidatorCalls::wasInputFinalized)
                     }
@@ -929,9 +999,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn getLastFinalizedMachineMerkleRoot(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IOutputsMerkleRootValidatorCalls::getLastFinalizedMachineMerkleRoot,
@@ -942,9 +1014,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                 {
                     fn isOutputsMerkleRootValid(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <isOutputsMerkleRootValidCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <isOutputsMerkleRootValidCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 IOutputsMerkleRootValidatorCalls::isOutputsMerkleRootValid,
@@ -961,7 +1035,7 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -969,67 +1043,11 @@ function wasInputFinalized(address appContract, uint256 inputIndex, uint256 bloc
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls>] = &[
-                {
-                    fn supportsInterface(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IOutputsMerkleRootValidatorCalls::supportsInterface)
-                    }
-                    supportsInterface
-                },
-                {
-                    fn wasInputFinalized(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <wasInputFinalizedCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(IOutputsMerkleRootValidatorCalls::wasInputFinalized)
-                    }
-                    wasInputFinalized
-                },
-                {
-                    fn getLastFinalizedMachineMerkleRoot(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <getLastFinalizedMachineMerkleRootCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IOutputsMerkleRootValidatorCalls::getLastFinalizedMachineMerkleRoot,
-                            )
-                    }
-                    getLastFinalizedMachineMerkleRoot
-                },
-                {
-                    fn isOutputsMerkleRootValid(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<IOutputsMerkleRootValidatorCalls> {
-                        <isOutputsMerkleRootValidCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                IOutputsMerkleRootValidatorCalls::isOutputsMerkleRootValid,
-                            )
-                    }
-                    isOutputsMerkleRootValid
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {

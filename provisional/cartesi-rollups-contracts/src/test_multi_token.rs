@@ -675,10 +675,10 @@ error ERC1155InsufficientBalance(address sender, uint256 balance, uint256 needed
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -756,10 +756,10 @@ error ERC1155InvalidApprover(address approver);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -853,10 +853,10 @@ error ERC1155InvalidArrayLength(uint256 idsLength, uint256 valuesLength);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -934,10 +934,10 @@ error ERC1155InvalidOperator(address operator);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1015,10 +1015,10 @@ error ERC1155InvalidReceiver(address receiver);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1096,10 +1096,10 @@ error ERC1155InvalidSender(address sender);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1193,10 +1193,10 @@ error ERC1155MissingApprovalForAll(address operator, address owner);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -1952,16 +1952,29 @@ function balanceOf(address account, uint256 id) external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: balanceOfReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2139,16 +2152,29 @@ function balanceOfBatch(address[] memory accounts, uint256[] memory ids) externa
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: balanceOfBatchReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2312,16 +2338,29 @@ function isApprovedForAll(address account, address operator) external view retur
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: isApprovedForAllReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2485,13 +2524,26 @@ function mint(address to, uint256 tokenId, uint256 value) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2646,13 +2698,26 @@ function mint(uint256 tokenId, uint256 value) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2815,13 +2880,26 @@ function mintBatch(uint256[] memory tokenIds, uint256[] memory values) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -2993,13 +3071,26 @@ function mintBatch(address to, uint256[] memory tokenIds, uint256[] memory value
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3195,13 +3286,26 @@ function safeBatchTransferFrom(address from, address to, uint256[] memory ids, u
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3387,13 +3491,26 @@ function safeTransferFrom(address from, address to, uint256 id, uint256 value, b
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3549,13 +3666,26 @@ function setApprovalForAll(address operator, bool approved) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3702,16 +3832,29 @@ function supportsInterface(bytes4 interfaceId) external view returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: supportsInterfaceReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -3853,23 +3996,36 @@ function uri(uint256) external view returns (string memory);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: uriReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`TestMultiToken`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum TestMultiTokenCalls {
         #[allow(missing_docs)]
         balanceOf(balanceOfCall),
@@ -4022,14 +4178,32 @@ function uri(uint256) external view returns (string memory);
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<TestMultiTokenCalls>] = &[
                 {
                     fn balanceOf(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <balanceOfCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <balanceOfCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(TestMultiTokenCalls::balanceOf)
                     }
                     balanceOf
@@ -4037,17 +4211,25 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn supportsInterface(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::supportsInterface)
                     }
                     supportsInterface
                 },
                 {
-                    fn uri(data: &[u8]) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <uriCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                    fn uri(
+                        data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
+                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
+                        <uriCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(TestMultiTokenCalls::uri)
                     }
                     uri
@@ -4055,8 +4237,12 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn mint_0(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mint_0Call as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <mint_0Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(TestMultiTokenCalls::mint_0)
                     }
                     mint_0
@@ -4064,8 +4250,12 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn mint_1(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mint_1Call as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <mint_1Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(TestMultiTokenCalls::mint_1)
                     }
                     mint_1
@@ -4073,9 +4263,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn safeBatchTransferFrom(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <safeBatchTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <safeBatchTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::safeBatchTransferFrom)
                     }
@@ -4084,9 +4276,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn balanceOfBatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <balanceOfBatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <balanceOfBatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::balanceOfBatch)
                     }
@@ -4095,9 +4289,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn setApprovalForAll(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <setApprovalForAllCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <setApprovalForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::setApprovalForAll)
                     }
@@ -4106,9 +4302,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn mintBatch_0(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mintBatch_0Call as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <mintBatch_0Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::mintBatch_0)
                     }
@@ -4117,9 +4315,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn mintBatch_1(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mintBatch_1Call as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <mintBatch_1Call as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::mintBatch_1)
                     }
@@ -4128,9 +4328,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn isApprovedForAll(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <isApprovedForAllCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <isApprovedForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::isApprovedForAll)
                     }
@@ -4139,9 +4341,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn safeTransferFrom(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <safeTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <safeTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenCalls::safeTransferFrom)
                     }
@@ -4156,7 +4360,7 @@ function uri(uint256) external view returns (string memory);
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -4164,149 +4368,11 @@ function uri(uint256) external view returns (string memory);
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<TestMultiTokenCalls>] = &[
-                {
-                    fn balanceOf(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <balanceOfCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::balanceOf)
-                    }
-                    balanceOf
-                },
-                {
-                    fn supportsInterface(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <supportsInterfaceCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::supportsInterface)
-                    }
-                    supportsInterface
-                },
-                {
-                    fn uri(data: &[u8]) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <uriCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::uri)
-                    }
-                    uri
-                },
-                {
-                    fn mint_0(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mint_0Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::mint_0)
-                    }
-                    mint_0
-                },
-                {
-                    fn mint_1(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mint_1Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::mint_1)
-                    }
-                    mint_1
-                },
-                {
-                    fn safeBatchTransferFrom(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <safeBatchTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::safeBatchTransferFrom)
-                    }
-                    safeBatchTransferFrom
-                },
-                {
-                    fn balanceOfBatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <balanceOfBatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::balanceOfBatch)
-                    }
-                    balanceOfBatch
-                },
-                {
-                    fn setApprovalForAll(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <setApprovalForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::setApprovalForAll)
-                    }
-                    setApprovalForAll
-                },
-                {
-                    fn mintBatch_0(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mintBatch_0Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::mintBatch_0)
-                    }
-                    mintBatch_0
-                },
-                {
-                    fn mintBatch_1(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <mintBatch_1Call as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::mintBatch_1)
-                    }
-                    mintBatch_1
-                },
-                {
-                    fn isApprovedForAll(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <isApprovedForAllCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::isApprovedForAll)
-                    }
-                    isApprovedForAll
-                },
-                {
-                    fn safeTransferFrom(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenCalls> {
-                        <safeTransferFromCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenCalls::safeTransferFrom)
-                    }
-                    safeTransferFrom
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -4556,15 +4622,31 @@ function uri(uint256) external view returns (string memory);
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<TestMultiTokenErrors>] = &[
                 {
                     fn ERC1155InvalidSender(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidSender as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155InvalidSender as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155InvalidSender)
                     }
@@ -4573,9 +4655,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn ERC1155InsufficientBalance(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InsufficientBalance as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155InsufficientBalance as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155InsufficientBalance)
                     }
@@ -4584,9 +4668,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn ERC1155InvalidApprover(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidApprover as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155InvalidApprover as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155InvalidApprover)
                     }
@@ -4595,9 +4681,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn ERC1155InvalidReceiver(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidReceiver as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155InvalidReceiver as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155InvalidReceiver)
                     }
@@ -4606,9 +4694,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn ERC1155InvalidArrayLength(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidArrayLength as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155InvalidArrayLength as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155InvalidArrayLength)
                     }
@@ -4617,9 +4707,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn ERC1155InvalidOperator(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidOperator as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155InvalidOperator as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155InvalidOperator)
                     }
@@ -4628,9 +4720,11 @@ function uri(uint256) external view returns (string memory);
                 {
                     fn ERC1155MissingApprovalForAll(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155MissingApprovalForAll as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ERC1155MissingApprovalForAll as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(TestMultiTokenErrors::ERC1155MissingApprovalForAll)
                     }
@@ -4645,7 +4739,7 @@ function uri(uint256) external view returns (string memory);
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -4653,96 +4747,11 @@ function uri(uint256) external view returns (string memory);
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<TestMultiTokenErrors>] = &[
-                {
-                    fn ERC1155InvalidSender(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidSender as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155InvalidSender)
-                    }
-                    ERC1155InvalidSender
-                },
-                {
-                    fn ERC1155InsufficientBalance(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InsufficientBalance as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155InsufficientBalance)
-                    }
-                    ERC1155InsufficientBalance
-                },
-                {
-                    fn ERC1155InvalidApprover(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidApprover as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155InvalidApprover)
-                    }
-                    ERC1155InvalidApprover
-                },
-                {
-                    fn ERC1155InvalidReceiver(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidReceiver as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155InvalidReceiver)
-                    }
-                    ERC1155InvalidReceiver
-                },
-                {
-                    fn ERC1155InvalidArrayLength(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidArrayLength as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155InvalidArrayLength)
-                    }
-                    ERC1155InvalidArrayLength
-                },
-                {
-                    fn ERC1155InvalidOperator(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155InvalidOperator as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155InvalidOperator)
-                    }
-                    ERC1155InvalidOperator
-                },
-                {
-                    fn ERC1155MissingApprovalForAll(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<TestMultiTokenErrors> {
-                        <ERC1155MissingApprovalForAll as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(TestMultiTokenErrors::ERC1155MissingApprovalForAll)
-                    }
-                    ERC1155MissingApprovalForAll
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -4832,6 +4841,110 @@ function uri(uint256) external view returns (string memory);
             }
         }
     }
+    #[automatically_derived]
+    impl TestMultiTokenErrors {
+        /**Creates a [`ERC1155InsufficientBalance`] error.
+
+```solidity
+error ERC1155InsufficientBalance(address,uint256,uint256,uint256)
+```*/
+        #[inline]
+        pub fn erc_1155_insufficient_balance(
+            sender: alloy::sol_types::private::Address,
+            balance: alloy::sol_types::private::primitives::aliases::U256,
+            needed: alloy::sol_types::private::primitives::aliases::U256,
+            token_id: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::ERC1155InsufficientBalance(ERC1155InsufficientBalance {
+                sender: sender,
+                balance: balance,
+                needed: needed,
+                tokenId: token_id,
+            })
+        }
+        /**Creates a [`ERC1155InvalidApprover`] error.
+
+```solidity
+error ERC1155InvalidApprover(address)
+```*/
+        #[inline]
+        pub fn erc_1155_invalid_approver(
+            approver: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ERC1155InvalidApprover(ERC1155InvalidApprover {
+                approver: approver,
+            })
+        }
+        /**Creates a [`ERC1155InvalidArrayLength`] error.
+
+```solidity
+error ERC1155InvalidArrayLength(uint256,uint256)
+```*/
+        #[inline]
+        pub fn erc_1155_invalid_array_length(
+            ids_length: alloy::sol_types::private::primitives::aliases::U256,
+            values_length: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::ERC1155InvalidArrayLength(ERC1155InvalidArrayLength {
+                idsLength: ids_length,
+                valuesLength: values_length,
+            })
+        }
+        /**Creates a [`ERC1155InvalidOperator`] error.
+
+```solidity
+error ERC1155InvalidOperator(address)
+```*/
+        #[inline]
+        pub fn erc_1155_invalid_operator(
+            operator: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ERC1155InvalidOperator(ERC1155InvalidOperator {
+                operator: operator,
+            })
+        }
+        /**Creates a [`ERC1155InvalidReceiver`] error.
+
+```solidity
+error ERC1155InvalidReceiver(address)
+```*/
+        #[inline]
+        pub fn erc_1155_invalid_receiver(
+            receiver: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ERC1155InvalidReceiver(ERC1155InvalidReceiver {
+                receiver: receiver,
+            })
+        }
+        /**Creates a [`ERC1155InvalidSender`] error.
+
+```solidity
+error ERC1155InvalidSender(address)
+```*/
+        #[inline]
+        pub fn erc_1155_invalid_sender(
+            sender: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ERC1155InvalidSender(ERC1155InvalidSender {
+                sender: sender,
+            })
+        }
+        /**Creates a [`ERC1155MissingApprovalForAll`] error.
+
+```solidity
+error ERC1155MissingApprovalForAll(address,address)
+```*/
+        #[inline]
+        pub fn erc_1155_missing_approval_for_all(
+            operator: alloy::sol_types::private::Address,
+            owner: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::ERC1155MissingApprovalForAll(ERC1155MissingApprovalForAll {
+                operator: operator,
+                owner: owner,
+            })
+        }
+    }
     ///Container for all the [`TestMultiToken`](self) events.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -4918,33 +5031,63 @@ function uri(uint256) external view returns (string memory);
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<ApprovalForAll as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <ApprovalForAll as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <ApprovalForAll as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::ApprovalForAll)
                 }
                 Some(<TransferBatch as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <TransferBatch as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <TransferBatch as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::TransferBatch)
                 }
                 Some(<TransferSingle as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <TransferSingle as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <TransferSingle as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::TransferSingle)
                 }
                 Some(<URI as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <URI as alloy_sol_types::SolEvent>::decode_raw_log(topics, data)
+                    <URI as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
+                            topics,
+                            data,
+                            config,
+                        )
                         .map(Self::URI)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -4991,6 +5134,84 @@ function uri(uint256) external view returns (string memory);
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl TestMultiTokenEvents {
+        /**Creates a [`ApprovalForAll`] event.
+
+```solidity
+event ApprovalForAll(address,address,bool)
+```*/
+        #[inline]
+        pub fn approval_for_all(
+            account: alloy::sol_types::private::Address,
+            operator: alloy::sol_types::private::Address,
+            approved: bool,
+        ) -> Self {
+            Self::ApprovalForAll(ApprovalForAll {
+                account: account,
+                operator: operator,
+                approved: approved,
+            })
+        }
+        /**Creates a [`TransferBatch`] event.
+
+```solidity
+event TransferBatch(address,address,address,uint256[],uint256[])
+```*/
+        #[inline]
+        pub fn transfer_batch(
+            operator: alloy::sol_types::private::Address,
+            from: alloy::sol_types::private::Address,
+            to: alloy::sol_types::private::Address,
+            ids: alloy::sol_types::private::Vec<
+                alloy::sol_types::private::primitives::aliases::U256,
+            >,
+            values: alloy::sol_types::private::Vec<
+                alloy::sol_types::private::primitives::aliases::U256,
+            >,
+        ) -> Self {
+            Self::TransferBatch(TransferBatch {
+                operator: operator,
+                from: from,
+                to: to,
+                ids: ids,
+                values: values,
+            })
+        }
+        /**Creates a [`TransferSingle`] event.
+
+```solidity
+event TransferSingle(address,address,address,uint256,uint256)
+```*/
+        #[inline]
+        pub fn transfer_single(
+            operator: alloy::sol_types::private::Address,
+            from: alloy::sol_types::private::Address,
+            to: alloy::sol_types::private::Address,
+            id: alloy::sol_types::private::primitives::aliases::U256,
+            value: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::TransferSingle(TransferSingle {
+                operator: operator,
+                from: from,
+                to: to,
+                id: id,
+                value: value,
+            })
+        }
+        /**Creates a [`URI`] event.
+
+```solidity
+event URI(string,uint256)
+```*/
+        #[inline]
+        pub fn uri(
+            value: alloy::sol_types::private::String,
+            id: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::URI(URI { value: value, id: id })
         }
     }
     use alloy::contract as alloy_contract;

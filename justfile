@@ -36,8 +36,8 @@ root_anvil_dump_dir := "provisional"
 # The release publishes no checksum file, so the hashes are pinned here
 # (trust-on-first-use, same model as toolchain-pins.env) to catch a
 # replaced/corrupted release asset.
-anvil_dump_sha256 := "4f24524cc90a2ae1b2d2bf573b464f5d408b9f1ab95eca57ec654901633a798f"
-production_anvil_dump_sha256 := "0e0c1c8a3785802fba34bb1e9dcfb006fadd202244767a1834ec5e39b4d7ca2b"
+anvil_dump_sha256 := "9dd51ccc5814c28dabf0977d250e8215c31389a91abbf4635524fb5e6e526580"
+production_anvil_dump_sha256 := "b02a05b1e50985757c8b318dbbb769999f3c5e7b9e6b71c1449e6c13f0f4f879"
 
 default:
     @just --list

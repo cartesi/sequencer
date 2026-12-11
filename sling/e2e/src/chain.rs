@@ -38,11 +38,11 @@ use crate::node::workspace_root;
 /// ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env (checked by
 /// scripts/verify-toolchain-pins.sh).
 const DEVNET: &str =
-    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1-three-level";
+    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1-three-level";
 /// The release's other devnet state, unpacked beside it: the same
 /// contracts over PRT's production table.
 const DEVNET_PRODUCTION: &str =
-    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.5.1";
+    "sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1";
 
 /// The stock echo program (`just programs build-programs`).
 const TEMPLATE: &str = "machine/test-programs/echo/machine-image";

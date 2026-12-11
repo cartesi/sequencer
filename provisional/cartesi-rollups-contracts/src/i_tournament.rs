@@ -61,7 +61,7 @@ pub mod Machine {
         }
         impl Hash {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Hash);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(
@@ -284,7 +284,7 @@ See the [wrapper's documentation](`MachineInstance`) for more details.*/
 
 ```solidity
 library Match {
-    type Phase is uint8;
+    enum Phase { UNINITIALIZED, BISECTING, READY_TO_SEAL, SEALED }
     type IdHash is bytes32;
     struct Id { Tree.Node commitmentOne; Tree.Node commitmentTwo; }
 }
@@ -300,96 +300,106 @@ pub mod Match {
     use super::*;
     use alloy::sol_types as alloy_sol_types;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct Phase(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum Phase { UNINITIALIZED, BISECTING, READY_TO_SEAL, SEALED }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum Phase {
+        UNINITIALIZED,
+        BISECTING,
+        READY_TO_SEAL,
+        SEALED,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<Phase> for u8 {
+        impl ::core::convert::From<Phase> for u8 {
+            #[inline]
+            fn from(v: Phase) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for Phase {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::UNINITIALIZED),
+                    1u8 => ::core::result::Result::Ok(Self::BISECTING),
+                    2u8 => ::core::result::Result::Ok(Self::READY_TO_SEAL),
+                    3u8 => ::core::result::Result::Ok(Self::SEALED),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "Phase",
+                            value,
+                            max: 3u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for Phase {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<Phase> for Phase {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl Phase {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for Phase {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<Phase> for u8 {
-            fn from(value: Phase) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for Phase {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = Phase;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -398,42 +408,62 @@ pub mod Match {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for Phase {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for Phase {
+            const COUNT: usize = 4usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -481,7 +511,7 @@ pub mod Match {
         }
         impl IdHash {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(IdHash);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(
@@ -977,7 +1007,7 @@ pub mod Time {
         }
         impl Duration {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Duration);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(value: u64) -> Self {
@@ -1114,7 +1144,7 @@ pub mod Time {
         }
         impl Instant {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Instant);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(value: u64) -> Self {
@@ -1388,7 +1418,7 @@ pub mod Tree {
         }
         impl Node {
             /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
+            pub const NAME: &'static str = stringify!(Node);
             /// Convert from the underlying value type.
             #[inline]
             pub const fn from_underlying(
@@ -1612,7 +1642,7 @@ library Machine {
 }
 
 library Match {
-    type Phase is uint8;
+    enum Phase { UNINITIALIZED, BISECTING, READY_TO_SEAL, SEALED }
     type IdHash is bytes32;
     struct Id {
         Tree.Node commitmentOne;
@@ -1630,14 +1660,14 @@ library Tree {
 }
 
 interface ITournament {
-    type BondDisposition is uint8;
-    type CommitmentSide is uint8;
-    type InnerTournamentDisposition is uint8;
-    type MatchDeletionReason is uint8;
-    type MatchTimeoutOutcome is uint8;
-    type TournamentKind is uint8;
-    type TournamentStanding is uint8;
-    type WinnerCommitment is uint8;
+    enum BondDisposition { TOURNAMENT_RUNNING, NO_WINNER, RECOVERABLE, RECOVERED }
+    enum CommitmentSide { ONE, TWO }
+    enum InnerTournamentDisposition { UNSETTLED, WINNER, ELIMINABLE }
+    enum MatchDeletionReason { STEP, TIMEOUT, CHILD_TOURNAMENT }
+    enum MatchTimeoutOutcome { NONE, ONE_WINS, TWO_WINS, ELIMINATE_BOTH }
+    enum TournamentKind { LEAF, NON_LEAF }
+    enum TournamentStanding { MATCHES_ACTIVE, AWAITING_CLOSURE, ROOT_WINNER, ROOT_FAILED, INNER_WINNER, INNER_ELIMINABLE_NO_WINNER, INNER_ELIMINABLE_WINNER_EXPIRED }
+    enum WinnerCommitment { NONE, ONE, TWO }
     struct BisectingMatchView {
         Tree.Node revealingParent;
         Tree.Node waitingLeft;
@@ -3314,96 +3344,107 @@ pub mod ITournament {
         b"",
     );
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct BondDisposition(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum BondDisposition { TOURNAMENT_RUNNING, NO_WINNER, RECOVERABLE, RECOVERED }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum BondDisposition {
+        TOURNAMENT_RUNNING,
+        NO_WINNER,
+        RECOVERABLE,
+        RECOVERED,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<BondDisposition> for u8 {
+        impl ::core::convert::From<BondDisposition> for u8 {
+            #[inline]
+            fn from(v: BondDisposition) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for BondDisposition {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::TOURNAMENT_RUNNING),
+                    1u8 => ::core::result::Result::Ok(Self::NO_WINNER),
+                    2u8 => ::core::result::Result::Ok(Self::RECOVERABLE),
+                    3u8 => ::core::result::Result::Ok(Self::RECOVERED),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "BondDisposition",
+                            value,
+                            max: 3u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for BondDisposition {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<BondDisposition>
+        for BondDisposition {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl BondDisposition {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for BondDisposition {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<BondDisposition> for u8 {
-            fn from(value: BondDisposition) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for BondDisposition {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = BondDisposition;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -3412,135 +3453,161 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for BondDisposition {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for BondDisposition {
+            const COUNT: usize = 4usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct CommitmentSide(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum CommitmentSide { ONE, TWO }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum CommitmentSide {
+        ONE,
+        TWO,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<CommitmentSide> for u8 {
+        impl ::core::convert::From<CommitmentSide> for u8 {
+            #[inline]
+            fn from(v: CommitmentSide) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for CommitmentSide {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::ONE),
+                    1u8 => ::core::result::Result::Ok(Self::TWO),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "CommitmentSide",
+                            value,
+                            max: 1u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for CommitmentSide {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<CommitmentSide> for CommitmentSide {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl CommitmentSide {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for CommitmentSide {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<CommitmentSide> for u8 {
-            fn from(value: CommitmentSide) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for CommitmentSide {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = CommitmentSide;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -3549,135 +3616,164 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for CommitmentSide {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for CommitmentSide {
+            const COUNT: usize = 2usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct InnerTournamentDisposition(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum InnerTournamentDisposition { UNSETTLED, WINNER, ELIMINABLE }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum InnerTournamentDisposition {
+        UNSETTLED,
+        WINNER,
+        ELIMINABLE,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<InnerTournamentDisposition> for u8 {
+        impl ::core::convert::From<InnerTournamentDisposition> for u8 {
+            #[inline]
+            fn from(v: InnerTournamentDisposition) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for InnerTournamentDisposition {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::UNSETTLED),
+                    1u8 => ::core::result::Result::Ok(Self::WINNER),
+                    2u8 => ::core::result::Result::Ok(Self::ELIMINABLE),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "InnerTournamentDisposition",
+                            value,
+                            max: 2u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for InnerTournamentDisposition {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<InnerTournamentDisposition>
+        for InnerTournamentDisposition {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl InnerTournamentDisposition {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for InnerTournamentDisposition {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<InnerTournamentDisposition> for u8 {
-            fn from(value: InnerTournamentDisposition) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for InnerTournamentDisposition {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = InnerTournamentDisposition;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -3686,135 +3782,164 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for InnerTournamentDisposition {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for InnerTournamentDisposition {
+            const COUNT: usize = 3usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct MatchDeletionReason(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum MatchDeletionReason { STEP, TIMEOUT, CHILD_TOURNAMENT }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum MatchDeletionReason {
+        STEP,
+        TIMEOUT,
+        CHILD_TOURNAMENT,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<MatchDeletionReason> for u8 {
+        impl ::core::convert::From<MatchDeletionReason> for u8 {
+            #[inline]
+            fn from(v: MatchDeletionReason) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for MatchDeletionReason {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::STEP),
+                    1u8 => ::core::result::Result::Ok(Self::TIMEOUT),
+                    2u8 => ::core::result::Result::Ok(Self::CHILD_TOURNAMENT),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "MatchDeletionReason",
+                            value,
+                            max: 2u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for MatchDeletionReason {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<MatchDeletionReason>
+        for MatchDeletionReason {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl MatchDeletionReason {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for MatchDeletionReason {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<MatchDeletionReason> for u8 {
-            fn from(value: MatchDeletionReason) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for MatchDeletionReason {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = MatchDeletionReason;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -3823,135 +3948,166 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for MatchDeletionReason {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for MatchDeletionReason {
+            const COUNT: usize = 3usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct MatchTimeoutOutcome(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum MatchTimeoutOutcome { NONE, ONE_WINS, TWO_WINS, ELIMINATE_BOTH }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum MatchTimeoutOutcome {
+        NONE,
+        ONE_WINS,
+        TWO_WINS,
+        ELIMINATE_BOTH,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<MatchTimeoutOutcome> for u8 {
+        impl ::core::convert::From<MatchTimeoutOutcome> for u8 {
+            #[inline]
+            fn from(v: MatchTimeoutOutcome) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for MatchTimeoutOutcome {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::NONE),
+                    1u8 => ::core::result::Result::Ok(Self::ONE_WINS),
+                    2u8 => ::core::result::Result::Ok(Self::TWO_WINS),
+                    3u8 => ::core::result::Result::Ok(Self::ELIMINATE_BOTH),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "MatchTimeoutOutcome",
+                            value,
+                            max: 3u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for MatchTimeoutOutcome {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<MatchTimeoutOutcome>
+        for MatchTimeoutOutcome {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl MatchTimeoutOutcome {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for MatchTimeoutOutcome {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<MatchTimeoutOutcome> for u8 {
-            fn from(value: MatchTimeoutOutcome) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for MatchTimeoutOutcome {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = MatchTimeoutOutcome;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -3960,135 +4116,161 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for MatchTimeoutOutcome {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for MatchTimeoutOutcome {
+            const COUNT: usize = 4usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct TournamentKind(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum TournamentKind { LEAF, NON_LEAF }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum TournamentKind {
+        LEAF,
+        NON_LEAF,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<TournamentKind> for u8 {
+        impl ::core::convert::From<TournamentKind> for u8 {
+            #[inline]
+            fn from(v: TournamentKind) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for TournamentKind {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::LEAF),
+                    1u8 => ::core::result::Result::Ok(Self::NON_LEAF),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "TournamentKind",
+                            value,
+                            max: 1u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for TournamentKind {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<TournamentKind> for TournamentKind {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl TournamentKind {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for TournamentKind {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<TournamentKind> for u8 {
-            fn from(value: TournamentKind) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for TournamentKind {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = TournamentKind;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -4097,135 +4279,174 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for TournamentKind {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for TournamentKind {
+            const COUNT: usize = 2usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct TournamentStanding(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum TournamentStanding { MATCHES_ACTIVE, AWAITING_CLOSURE, ROOT_WINNER, ROOT_FAILED, INNER_WINNER, INNER_ELIMINABLE_NO_WINNER, INNER_ELIMINABLE_WINNER_EXPIRED }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum TournamentStanding {
+        MATCHES_ACTIVE,
+        AWAITING_CLOSURE,
+        ROOT_WINNER,
+        ROOT_FAILED,
+        INNER_WINNER,
+        INNER_ELIMINABLE_NO_WINNER,
+        INNER_ELIMINABLE_WINNER_EXPIRED,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<TournamentStanding> for u8 {
+        impl ::core::convert::From<TournamentStanding> for u8 {
+            #[inline]
+            fn from(v: TournamentStanding) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for TournamentStanding {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::MATCHES_ACTIVE),
+                    1u8 => ::core::result::Result::Ok(Self::AWAITING_CLOSURE),
+                    2u8 => ::core::result::Result::Ok(Self::ROOT_WINNER),
+                    3u8 => ::core::result::Result::Ok(Self::ROOT_FAILED),
+                    4u8 => ::core::result::Result::Ok(Self::INNER_WINNER),
+                    5u8 => ::core::result::Result::Ok(Self::INNER_ELIMINABLE_NO_WINNER),
+                    6u8 => {
+                        ::core::result::Result::Ok(Self::INNER_ELIMINABLE_WINNER_EXPIRED)
+                    }
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "TournamentStanding",
+                            value,
+                            max: 6u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for TournamentStanding {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<TournamentStanding>
+        for TournamentStanding {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl TournamentStanding {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for TournamentStanding {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<TournamentStanding> for u8 {
-            fn from(value: TournamentStanding) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for TournamentStanding {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = TournamentStanding;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -4234,135 +4455,164 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for TournamentStanding {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for TournamentStanding {
+            const COUNT: usize = 7usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
-    #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
-    #[derive(Clone)]
-    pub struct WinnerCommitment(u8);
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    /**```solidity
+enum WinnerCommitment { NONE, ONE, TWO }
+```*/
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum WinnerCommitment {
+        NONE,
+        ONE,
+        TWO,
+        /// Invalid variant.
+        ///
+        /// This is only used when decoding an out-of-range `u8` value.
+        #[doc(hidden)]
+        #[serde(other)]
+        __Invalid = u8::MAX,
+    }
+    #[allow(
+        non_camel_case_types,
+        non_snake_case,
+        clippy::pub_underscore_fields,
+        clippy::style
+    )]
     const _: () = {
         use alloy::sol_types as alloy_sol_types;
         #[automatically_derived]
-        impl alloy_sol_types::private::SolTypeValue<WinnerCommitment> for u8 {
+        impl ::core::convert::From<WinnerCommitment> for u8 {
+            #[inline]
+            fn from(v: WinnerCommitment) -> Self {
+                v as u8
+            }
+        }
+        #[automatically_derived]
+        impl ::core::convert::TryFrom<u8> for WinnerCommitment {
+            type Error = alloy_sol_types::Error;
+            #[inline]
+            fn try_from(value: u8) -> alloy_sol_types::Result<Self> {
+                match value {
+                    0u8 => ::core::result::Result::Ok(Self::NONE),
+                    1u8 => ::core::result::Result::Ok(Self::ONE),
+                    2u8 => ::core::result::Result::Ok(Self::TWO),
+                    value => {
+                        ::core::result::Result::Err(alloy_sol_types::Error::InvalidEnumValue {
+                            name: "WinnerCommitment",
+                            value,
+                            max: 2u8,
+                        })
+                    }
+                }
+            }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolValue for WinnerCommitment {
+            type SolType = Self;
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::private::SolTypeValue<WinnerCommitment>
+        for WinnerCommitment {
             #[inline]
             fn stv_to_tokens(
                 &self,
-            ) -> <alloy::sol_types::sol_data::Uint<
+            ) -> <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'_> {
-                alloy_sol_types::private::SolTypeValue::<
-                    alloy::sol_types::sol_data::Uint<8>,
-                >::stv_to_tokens(self)
+                alloy_sol_types::Word::with_last_byte(*self as u8).into()
             }
             #[inline]
             fn stv_eip712_data_word(&self) -> alloy_sol_types::Word {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::tokenize(self)
-                    .0
+                > as alloy_sol_types::SolType>::eip712_data_word(&(*self as u8))
             }
             #[inline]
             fn stv_abi_encode_packed_to(
                 &self,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encode_packed_to(self, out)
-            }
-            #[inline]
-            fn stv_abi_packed_encoded_size(&self) -> usize {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::abi_encoded_size(self)
-            }
-        }
-        impl WinnerCommitment {
-            /// The Solidity type name.
-            pub const NAME: &'static str = stringify!(@ name);
-            /// Convert from the underlying value type.
-            #[inline]
-            pub const fn from_underlying(value: u8) -> Self {
-                Self(value)
-            }
-            /// Return the underlying value.
-            #[inline]
-            pub const fn into_underlying(self) -> u8 {
-                self.0
-            }
-            /// Return the single encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode(&self.0)
-            }
-            /// Return the packed encoding of this value, delegating to the
-            /// underlying type.
-            #[inline]
-            pub fn abi_encode_packed(&self) -> alloy_sol_types::private::Vec<u8> {
-                <Self as alloy_sol_types::SolType>::abi_encode_packed(&self.0)
-            }
-        }
-        #[automatically_derived]
-        impl From<u8> for WinnerCommitment {
-            fn from(value: u8) -> Self {
-                Self::from_underlying(value)
-            }
-        }
-        #[automatically_derived]
-        impl From<WinnerCommitment> for u8 {
-            fn from(value: WinnerCommitment) -> Self {
-                value.into_underlying()
+                out.push(*self as u8);
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::SolType for WinnerCommitment {
-            type RustType = u8;
-            type Token<'a> = <alloy::sol_types::sol_data::Uint<
+            type RustType = WinnerCommitment;
+            type Token<'a> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::Token<'a>;
-            const SOL_NAME: &'static str = Self::NAME;
-            const ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const SOL_NAME: &'static str = <alloy_sol_types::sol_data::Uint<
+                8,
+            > as alloy_sol_types::SolType>::SOL_NAME;
+            const ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::ENCODED_SIZE;
-            const PACKED_ENCODED_SIZE: Option<usize> = <alloy::sol_types::sol_data::Uint<
+            const PACKED_ENCODED_SIZE: ::core::option::Option<usize> = <alloy_sol_types::sol_data::Uint<
                 8,
             > as alloy_sol_types::SolType>::PACKED_ENCODED_SIZE;
             #[inline]
@@ -4371,46 +4621,66 @@ pub mod ITournament {
             }
             #[inline]
             fn type_check(token: &Self::Token<'_>) -> alloy_sol_types::Result<()> {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::SolType>::type_check(token)
+                > as alloy_sol_types::SolType>::type_check(token)?;
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(*token),
+                    )
+                    .map(::core::mem::drop)
             }
             #[inline]
             fn detokenize(token: Self::Token<'_>) -> Self::RustType {
-                <alloy::sol_types::sol_data::Uint<
-                    8,
-                > as alloy_sol_types::SolType>::detokenize(token)
+                <Self as ::core::convert::TryFrom<
+                    u8,
+                >>::try_from(
+                        <alloy_sol_types::sol_data::Uint<
+                            8,
+                        > as alloy_sol_types::SolType>::detokenize(token),
+                    )
+                    .unwrap_or(Self::__Invalid)
             }
         }
         #[automatically_derived]
         impl alloy_sol_types::EventTopic for WinnerCommitment {
             #[inline]
             fn topic_preimage_length(rust: &Self::RustType) -> usize {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::topic_preimage_length(rust)
+                > as alloy_sol_types::EventTopic>::topic_preimage_length(&(*rust as u8))
             }
             #[inline]
             fn encode_topic_preimage(
                 rust: &Self::RustType,
                 out: &mut alloy_sol_types::private::Vec<u8>,
             ) {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic_preimage(rust, out)
+                > as alloy_sol_types::EventTopic>::encode_topic_preimage(
+                    &(*rust as u8),
+                    out,
+                );
             }
             #[inline]
             fn encode_topic(
                 rust: &Self::RustType,
             ) -> alloy_sol_types::abi::token::WordToken {
-                <alloy::sol_types::sol_data::Uint<
+                <alloy_sol_types::sol_data::Uint<
                     8,
-                > as alloy_sol_types::EventTopic>::encode_topic(rust)
+                > as alloy_sol_types::EventTopic>::encode_topic(&(*rust as u8))
             }
+        }
+        #[automatically_derived]
+        impl alloy_sol_types::SolEnum for WinnerCommitment {
+            const COUNT: usize = 3usize;
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct BisectingMatchView { Tree.Node revealingParent; Tree.Node waitingLeft; Tree.Node waitingRight; uint256 segmentStartPosition; uint256 segmentStartCycle; uint64 currentHeight; CommitmentSide responder; }
 ```*/
@@ -5054,7 +5324,7 @@ struct CommitmentStandingView { bool joined; Machine.Hash finalState; address cl
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct InnerResultView { InnerTournamentDisposition disposition; Tree.Node parentCommitment; Time.Duration pausedAllowance; }
 ```*/
@@ -5294,7 +5564,7 @@ struct InnerResultView { InnerTournamentDisposition disposition; Tree.Node paren
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct ReadyToSealMatchView { Tree.Node revealingParent; Tree.Node waitingLeft; Tree.Node waitingRight; uint256 segmentStartPosition; uint256 segmentStartCycle; CommitmentSide responder; }
 ```*/
@@ -5906,7 +6176,7 @@ struct SealedMatchView { Machine.Hash agreeState; uint256 divergencePosition; ui
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct TournamentDescriptor { Machine.Hash initialHash; uint256 baseCycle; uint64 log2Stride; uint64 height; uint64 level; TournamentKind kind; Time.Instant startInstant; Time.Duration allowance; }
 ```*/
@@ -6262,7 +6532,7 @@ struct TournamentDescriptor { Machine.Hash initialHash; uint256 baseCycle; uint6
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**```solidity
 struct TournamentStandingView { TournamentStanding standing; bool acceptsJoins; bool hasCandidate; Tree.Node candidate; Machine.Hash finalState; Tree.Node parentCommitment; Time.Instant finishedAt; Time.Instant winnerExpiresAt; }
 ```*/
@@ -6672,10 +6942,10 @@ error CannotAdvanceTimedOutClock();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6748,10 +7018,10 @@ error ChildTournamentCannotBeEliminated();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6824,10 +7094,10 @@ error ChildTournamentMustBeEliminated();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6900,10 +7170,10 @@ error ChildTournamentNotFinished();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -6974,10 +7244,10 @@ error ClockAlreadyInitialized();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7071,10 +7341,10 @@ error CommitmentProofWrongSize(uint256 treeHeight, uint256 siblingsLength);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7159,10 +7429,10 @@ error CommitmentStateMismatch(Tree.Node expected, Tree.Node computed);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7251,10 +7521,10 @@ error IncorrectAgreeState(Machine.Hash initialState, Machine.Hash agreeState);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7325,10 +7595,10 @@ error InsufficientBond();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7420,10 +7690,10 @@ error InvalidChildrenNodes(Tree.Node expectedParent, Tree.Node leftChild, Tree.N
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7525,10 +7795,10 @@ error InvalidContestedFinalState(Machine.Hash contestedFinalStateOne, Machine.Ha
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7599,10 +7869,10 @@ error MatchCannotBeAdvanced();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7675,10 +7945,10 @@ error MatchCannotBeEliminatedByTimeout();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7749,10 +8019,10 @@ error MatchCannotBeSealed();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7825,10 +8095,10 @@ error MatchCannotBeWonByTimeout();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7899,10 +8169,10 @@ error MatchDoesNotExist();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -7973,10 +8243,10 @@ error MatchIsNotSealed();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8047,10 +8317,10 @@ error NoWinner();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8121,10 +8391,10 @@ error ReentrancyDetected();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8195,10 +8465,10 @@ error RequireLeafTournament();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8271,10 +8541,10 @@ error RequireNonLeafTournament();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8347,10 +8617,10 @@ error RequireNonRootTournament();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8423,10 +8693,10 @@ error TournamentFailedNoWinner();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8497,10 +8767,10 @@ error TournamentIsClosed();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8571,10 +8841,10 @@ error TournamentIsFinished();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8645,10 +8915,10 @@ error TournamentNotFinished();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8752,10 +9022,10 @@ error WrongChildren(uint256 whichCommitment, Tree.Node commitmentRoot, Tree.Node
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8859,10 +9129,10 @@ error WrongFinalState(uint256 whichCommitment, Machine.Hash computedPostState, M
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -8933,10 +9203,10 @@ error WrongNodesForStep();
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9023,10 +9293,10 @@ error WrongTournamentWinner(Tree.Node commitmentRoot, Tree.Node winner);
             }
             #[inline]
             fn abi_decode_raw_validate(data: &[u8]) -> alloy_sol_types::Result<Self> {
-                <Self::Parameters<
-                    '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
-                    .map(Self::new)
+                Self::abi_decode_raw_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -9764,7 +10034,7 @@ event MatchCreated(Match.IdHash indexed matchIdHash, Tree.Node indexed one, Tree
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**Event with signature `MatchDeleted(bytes32,bytes32,bytes32,uint8,uint8)` and selector `0x1d3ae066e466a0203dcc05b06daeba9922750bcf99aa7837a92123fca1287406`.
 ```solidity
 event MatchDeleted(Match.IdHash indexed matchIdHash, Tree.Node indexed one, Tree.Node indexed two, MatchDeletionReason reason, WinnerCommitment winnerCommitment);
@@ -9905,7 +10175,7 @@ event MatchDeleted(Match.IdHash indexed matchIdHash, Tree.Node indexed one, Tree
         }
     };
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     /**Event with signature `NewInnerTournament(bytes32,address,bytes32,bytes32,bytes32,bytes32,(bytes32,uint256,uint64,uint64,uint64,uint8,uint64,uint64),uint256)` and selector `0x8ac9fa8a2f66ec2f1841fa997537ff3b5b13f0e6b4a276c5ce7c8c28764e2466`.
 ```solidity
 event NewInnerTournament(Match.IdHash indexed matchIdHash, address indexed childTournament, Tree.Node one, Tree.Node two, Machine.Hash contestedFinalStateOne, Machine.Hash contestedFinalStateTwo, TournamentDescriptor descriptor, uint256 bondValue);
@@ -10504,13 +10774,26 @@ function advanceMatch(Match.Id memory matchId, Tree.Node leftNode, Tree.Node rig
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10527,7 +10810,7 @@ function bisectingMatch(Match.IdHash matchIdHash) external view returns (Match.P
         pub matchIdHash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
     }
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`bisectingMatch(bytes32)`](bisectingMatchCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -10672,13 +10955,26 @@ function bisectingMatch(Match.IdHash matchIdHash) external view returns (Match.P
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10692,7 +10988,7 @@ function bondRecovery() external view returns (BondDisposition disposition, addr
     #[derive(Clone)]
     pub struct bondRecoveryCall;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`bondRecovery()`](bondRecoveryCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -10844,13 +11140,26 @@ function bondRecovery() external view returns (BondDisposition disposition, addr
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -10988,16 +11297,29 @@ function bondValue() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: bondValueReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -11014,7 +11336,7 @@ function classifyMatchTimeout(Match.Id memory matchId) external view returns (Ma
         pub matchId: <Match::Id as alloy::sol_types::SolType>::RustType,
     }
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`classifyMatchTimeout((bytes32,bytes32))`](classifyMatchTimeoutCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -11170,13 +11492,26 @@ function classifyMatchTimeout(Match.Id memory matchId) external view returns (Ma
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -11323,16 +11658,29 @@ function commitmentStanding(Tree.Node commitmentRoot) external view returns (Com
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: commitmentStandingReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -11476,13 +11824,26 @@ function eliminateInnerTournament(address childTournament) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -11624,13 +11985,26 @@ function eliminateMatchByTimeout(Match.Id memory matchId) external;
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -11772,16 +12146,29 @@ function getCommitmentJoinedCount() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getCommitmentJoinedCountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -11923,16 +12310,29 @@ function getLeafMatchSealedCount() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getLeafMatchSealedCountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12074,16 +12474,29 @@ function getMatchAdvancedCount() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getMatchAdvancedCountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12225,16 +12638,29 @@ function getMatchCreatedCount() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getMatchCreatedCountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12376,16 +12802,29 @@ function getMatchDeletedCount() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getMatchDeletedCountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12527,16 +12966,29 @@ function getNewInnerTournamentCount() external view returns (uint256);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: getNewInnerTournamentCountReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12550,7 +13002,7 @@ function innerResult() external view returns (InnerResultView memory);
     #[derive(Clone)]
     pub struct innerResultCall;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`innerResult()`](innerResultCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -12670,16 +13122,29 @@ function innerResult() external view returns (InnerResultView memory);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: innerResultReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12858,13 +13323,26 @@ function joinTournament(Machine.Hash finalState, bytes32[] memory proof, Tree.No
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -12881,7 +13359,7 @@ function readyToSealMatch(Match.IdHash matchIdHash) external view returns (Match
         pub matchIdHash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
     }
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`readyToSealMatch(bytes32)`](readyToSealMatchCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -13028,13 +13506,26 @@ function readyToSealMatch(Match.IdHash matchIdHash) external view returns (Match
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -13228,13 +13719,26 @@ function sealInnerMatchAndCreateInnerTournament(Match.Id memory matchId, Tree.No
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -13422,13 +13926,26 @@ function sealLeafMatch(Match.Id memory matchId, Tree.Node leftLeaf, Tree.Node ri
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -13445,7 +13962,7 @@ function sealedMatch(Match.IdHash matchIdHash) external view returns (Match.Phas
         pub matchIdHash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
     }
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`sealedMatch(bytes32)`](sealedMatchCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -13586,13 +14103,26 @@ function sealedMatch(Match.IdHash matchIdHash) external view returns (Match.Phas
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -13606,7 +14136,7 @@ function tournamentDescriptor() external view returns (TournamentDescriptor memo
     #[derive(Clone)]
     pub struct tournamentDescriptorCall;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`tournamentDescriptor()`](tournamentDescriptorCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -13730,16 +14260,29 @@ function tournamentDescriptor() external view returns (TournamentDescriptor memo
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: tournamentDescriptorReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -13753,7 +14296,7 @@ function tournamentStanding() external view returns (TournamentStandingView memo
     #[derive(Clone)]
     pub struct tournamentStandingCall;
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive(Default, Debug, PartialEq, Eq, Hash)]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     ///Container type for the return parameters of the [`tournamentStanding()`](tournamentStandingCall) function.
     #[allow(non_camel_case_types, non_snake_case, clippy::pub_underscore_fields)]
     #[derive(Clone)]
@@ -13877,16 +14420,29 @@ function tournamentStanding() external view returns (TournamentStandingView memo
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: tournamentStandingReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -14026,16 +14582,29 @@ function tryRecoveringBond() external returns (bool);
                     })
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(|r| {
                         let r: tryRecoveringBondReturn = r.into();
                         r._0
                     })
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -14199,13 +14768,26 @@ function winInnerTournament(address childTournament, Tree.Node leftNode, Tree.No
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -14372,13 +14954,26 @@ function winLeafMatch(Match.Id memory matchId, Tree.Node leftNode, Tree.Node rig
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
@@ -14532,20 +15127,33 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                     .map(Into::into)
             }
             #[inline]
-            fn abi_decode_returns_validate(
+            fn abi_decode_returns_with_config(
                 data: &[u8],
+                config: alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<Self::Return> {
                 <Self::ReturnTuple<
                     '_,
-                > as alloy_sol_types::SolType>::abi_decode_sequence_validate(data)
+                > as alloy_sol_types::SolType>::abi_decode_sequence_with_config(
+                        data,
+                        config,
+                    )
                     .map(Into::into)
+            }
+            #[inline]
+            fn abi_decode_returns_validate(
+                data: &[u8],
+            ) -> alloy_sol_types::Result<Self::Return> {
+                Self::abi_decode_returns_with_config(
+                    data,
+                    alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+                )
             }
         }
     };
     ///Container for all the [`ITournament`](self) function calls.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
-    #[derive()]
+    #[derive(Debug, PartialEq, Eq, Hash)]
     pub enum ITournamentCalls {
         #[allow(missing_docs)]
         advanceMatch(advanceMatchCall),
@@ -14818,15 +15426,31 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<ITournamentCalls>] = &[
                 {
                     fn tournamentStanding(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <tournamentStandingCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <tournamentStandingCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::tournamentStanding)
                     }
@@ -14835,9 +15459,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn innerResult(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <innerResultCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <innerResultCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::innerResult)
                     }
@@ -14846,9 +15472,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn joinTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <joinTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <joinTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::joinTournament)
                     }
@@ -14857,9 +15485,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn tournamentDescriptor(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <tournamentDescriptorCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <tournamentDescriptorCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::tournamentDescriptor)
                     }
@@ -14868,9 +15498,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn eliminateInnerTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <eliminateInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <eliminateInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::eliminateInnerTournament)
                     }
@@ -14879,9 +15511,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn getCommitmentJoinedCount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getCommitmentJoinedCountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getCommitmentJoinedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::getCommitmentJoinedCount)
                     }
@@ -14890,9 +15524,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn bondRecovery(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <bondRecoveryCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <bondRecoveryCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::bondRecovery)
                     }
@@ -14901,9 +15537,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn getNewInnerTournamentCount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getNewInnerTournamentCountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getNewInnerTournamentCountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::getNewInnerTournamentCount)
                     }
@@ -14912,9 +15550,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn tryRecoveringBond(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <tryRecoveringBondCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <tryRecoveringBondCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::tryRecoveringBond)
                     }
@@ -14923,9 +15563,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn sealInnerMatchAndCreateInnerTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <sealInnerMatchAndCreateInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <sealInnerMatchAndCreateInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(
                                 ITournamentCalls::sealInnerMatchAndCreateInnerTournament,
@@ -14936,9 +15578,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn winInnerTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <winInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <winInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::winInnerTournament)
                     }
@@ -14947,9 +15591,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn sealLeafMatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <sealLeafMatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <sealLeafMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::sealLeafMatch)
                     }
@@ -14958,9 +15604,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn winLeafMatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <winLeafMatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <winLeafMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::winLeafMatch)
                     }
@@ -14969,9 +15617,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn readyToSealMatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <readyToSealMatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <readyToSealMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::readyToSealMatch)
                     }
@@ -14980,9 +15630,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn sealedMatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <sealedMatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <sealedMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::sealedMatch)
                     }
@@ -14991,9 +15643,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn getLeafMatchSealedCount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getLeafMatchSealedCountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getLeafMatchSealedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::getLeafMatchSealedCount)
                     }
@@ -15002,9 +15656,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn getMatchCreatedCount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getMatchCreatedCountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getMatchCreatedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::getMatchCreatedCount)
                     }
@@ -15013,9 +15669,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn eliminateMatchByTimeout(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <eliminateMatchByTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <eliminateMatchByTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::eliminateMatchByTimeout)
                     }
@@ -15024,9 +15682,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn bisectingMatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <bisectingMatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <bisectingMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::bisectingMatch)
                     }
@@ -15035,8 +15695,12 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn bondValue(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <bondValueCall as alloy_sol_types::SolCall>::abi_decode_raw(data)
+                        <bondValueCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(ITournamentCalls::bondValue)
                     }
                     bondValue
@@ -15044,9 +15708,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn getMatchDeletedCount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getMatchDeletedCountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getMatchDeletedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::getMatchDeletedCount)
                     }
@@ -15055,9 +15721,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn classifyMatchTimeout(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <classifyMatchTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <classifyMatchTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::classifyMatchTimeout)
                     }
@@ -15066,9 +15734,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn commitmentStanding(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <commitmentStandingCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <commitmentStandingCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::commitmentStanding)
                     }
@@ -15077,9 +15747,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn getMatchAdvancedCount(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getMatchAdvancedCountCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <getMatchAdvancedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::getMatchAdvancedCount)
                     }
@@ -15088,9 +15760,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn advanceMatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <advanceMatchCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <advanceMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::advanceMatch)
                     }
@@ -15099,9 +15773,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn winMatchByTimeout(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <winMatchByTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw(
+                        <winMatchByTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentCalls::winMatchByTimeout)
                     }
@@ -15116,7 +15792,7 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -15124,307 +15800,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<ITournamentCalls>] = &[
-                {
-                    fn tournamentStanding(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <tournamentStandingCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::tournamentStanding)
-                    }
-                    tournamentStanding
-                },
-                {
-                    fn innerResult(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <innerResultCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::innerResult)
-                    }
-                    innerResult
-                },
-                {
-                    fn joinTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <joinTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::joinTournament)
-                    }
-                    joinTournament
-                },
-                {
-                    fn tournamentDescriptor(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <tournamentDescriptorCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::tournamentDescriptor)
-                    }
-                    tournamentDescriptor
-                },
-                {
-                    fn eliminateInnerTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <eliminateInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::eliminateInnerTournament)
-                    }
-                    eliminateInnerTournament
-                },
-                {
-                    fn getCommitmentJoinedCount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getCommitmentJoinedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::getCommitmentJoinedCount)
-                    }
-                    getCommitmentJoinedCount
-                },
-                {
-                    fn bondRecovery(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <bondRecoveryCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::bondRecovery)
-                    }
-                    bondRecovery
-                },
-                {
-                    fn getNewInnerTournamentCount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getNewInnerTournamentCountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::getNewInnerTournamentCount)
-                    }
-                    getNewInnerTournamentCount
-                },
-                {
-                    fn tryRecoveringBond(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <tryRecoveringBondCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::tryRecoveringBond)
-                    }
-                    tryRecoveringBond
-                },
-                {
-                    fn sealInnerMatchAndCreateInnerTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <sealInnerMatchAndCreateInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(
-                                ITournamentCalls::sealInnerMatchAndCreateInnerTournament,
-                            )
-                    }
-                    sealInnerMatchAndCreateInnerTournament
-                },
-                {
-                    fn winInnerTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <winInnerTournamentCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::winInnerTournament)
-                    }
-                    winInnerTournament
-                },
-                {
-                    fn sealLeafMatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <sealLeafMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::sealLeafMatch)
-                    }
-                    sealLeafMatch
-                },
-                {
-                    fn winLeafMatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <winLeafMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::winLeafMatch)
-                    }
-                    winLeafMatch
-                },
-                {
-                    fn readyToSealMatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <readyToSealMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::readyToSealMatch)
-                    }
-                    readyToSealMatch
-                },
-                {
-                    fn sealedMatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <sealedMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::sealedMatch)
-                    }
-                    sealedMatch
-                },
-                {
-                    fn getLeafMatchSealedCount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getLeafMatchSealedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::getLeafMatchSealedCount)
-                    }
-                    getLeafMatchSealedCount
-                },
-                {
-                    fn getMatchCreatedCount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getMatchCreatedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::getMatchCreatedCount)
-                    }
-                    getMatchCreatedCount
-                },
-                {
-                    fn eliminateMatchByTimeout(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <eliminateMatchByTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::eliminateMatchByTimeout)
-                    }
-                    eliminateMatchByTimeout
-                },
-                {
-                    fn bisectingMatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <bisectingMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::bisectingMatch)
-                    }
-                    bisectingMatch
-                },
-                {
-                    fn bondValue(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <bondValueCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::bondValue)
-                    }
-                    bondValue
-                },
-                {
-                    fn getMatchDeletedCount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getMatchDeletedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::getMatchDeletedCount)
-                    }
-                    getMatchDeletedCount
-                },
-                {
-                    fn classifyMatchTimeout(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <classifyMatchTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::classifyMatchTimeout)
-                    }
-                    classifyMatchTimeout
-                },
-                {
-                    fn commitmentStanding(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <commitmentStandingCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::commitmentStanding)
-                    }
-                    commitmentStanding
-                },
-                {
-                    fn getMatchAdvancedCount(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <getMatchAdvancedCountCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::getMatchAdvancedCount)
-                    }
-                    getMatchAdvancedCount
-                },
-                {
-                    fn advanceMatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <advanceMatchCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::advanceMatch)
-                    }
-                    advanceMatch
-                },
-                {
-                    fn winMatchByTimeout(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentCalls> {
-                        <winMatchByTimeoutCall as alloy_sol_types::SolCall>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentCalls::winMatchByTimeout)
-                    }
-                    winMatchByTimeout
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -16025,15 +16405,31 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        #[inline]
+        #[allow(non_snake_case)]
+        fn abi_decode_raw_with_config(
+            selector: [u8; 4],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             static DECODE_SHIMS: &[fn(
                 &[u8],
+                alloy_sol_types::abi::AbiDecoderConfig,
             ) -> alloy_sol_types::Result<ITournamentErrors>] = &[
                 {
                     fn ClockAlreadyInitialized(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ClockAlreadyInitialized as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ClockAlreadyInitialized as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::ClockAlreadyInitialized)
                     }
@@ -16042,9 +16438,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn RequireNonRootTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <RequireNonRootTournament as alloy_sol_types::SolError>::abi_decode_raw(
+                        <RequireNonRootTournament as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::RequireNonRootTournament)
                     }
@@ -16053,9 +16451,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn WrongNodesForStep(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongNodesForStep as alloy_sol_types::SolError>::abi_decode_raw(
+                        <WrongNodesForStep as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::WrongNodesForStep)
                     }
@@ -16064,9 +16464,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn TournamentNotFinished(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentNotFinished as alloy_sol_types::SolError>::abi_decode_raw(
+                        <TournamentNotFinished as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::TournamentNotFinished)
                     }
@@ -16075,9 +16477,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn MatchCannotBeEliminatedByTimeout(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeEliminatedByTimeout as alloy_sol_types::SolError>::abi_decode_raw(
+                        <MatchCannotBeEliminatedByTimeout as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::MatchCannotBeEliminatedByTimeout)
                     }
@@ -16086,9 +16490,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn MatchCannotBeSealed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeSealed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <MatchCannotBeSealed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::MatchCannotBeSealed)
                     }
@@ -16097,9 +16503,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn MatchDoesNotExist(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchDoesNotExist as alloy_sol_types::SolError>::abi_decode_raw(
+                        <MatchDoesNotExist as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::MatchDoesNotExist)
                     }
@@ -16108,9 +16516,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn MatchCannotBeWonByTimeout(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeWonByTimeout as alloy_sol_types::SolError>::abi_decode_raw(
+                        <MatchCannotBeWonByTimeout as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::MatchCannotBeWonByTimeout)
                     }
@@ -16119,9 +16529,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn InvalidChildrenNodes(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <InvalidChildrenNodes as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidChildrenNodes as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::InvalidChildrenNodes)
                     }
@@ -16130,9 +16542,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn RequireNonLeafTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <RequireNonLeafTournament as alloy_sol_types::SolError>::abi_decode_raw(
+                        <RequireNonLeafTournament as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::RequireNonLeafTournament)
                     }
@@ -16141,9 +16555,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn RequireLeafTournament(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <RequireLeafTournament as alloy_sol_types::SolError>::abi_decode_raw(
+                        <RequireLeafTournament as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::RequireLeafTournament)
                     }
@@ -16152,9 +16568,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn WrongChildren(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongChildren as alloy_sol_types::SolError>::abi_decode_raw(
+                        <WrongChildren as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::WrongChildren)
                     }
@@ -16163,9 +16581,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn IncorrectAgreeState(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <IncorrectAgreeState as alloy_sol_types::SolError>::abi_decode_raw(
+                        <IncorrectAgreeState as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::IncorrectAgreeState)
                     }
@@ -16174,8 +16594,12 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn NoWinner(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <NoWinner as alloy_sol_types::SolError>::abi_decode_raw(data)
+                        <NoWinner as alloy_sol_types::SolError>::abi_decode_raw_with_config(
+                                data,
+                                config,
+                            )
                             .map(ITournamentErrors::NoWinner)
                     }
                     NoWinner
@@ -16183,9 +16607,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn ChildTournamentCannotBeEliminated(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ChildTournamentCannotBeEliminated as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ChildTournamentCannotBeEliminated as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::ChildTournamentCannotBeEliminated)
                     }
@@ -16194,9 +16620,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn CannotAdvanceTimedOutClock(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <CannotAdvanceTimedOutClock as alloy_sol_types::SolError>::abi_decode_raw(
+                        <CannotAdvanceTimedOutClock as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::CannotAdvanceTimedOutClock)
                     }
@@ -16205,9 +16633,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn TournamentIsFinished(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentIsFinished as alloy_sol_types::SolError>::abi_decode_raw(
+                        <TournamentIsFinished as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::TournamentIsFinished)
                     }
@@ -16216,9 +16646,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn MatchCannotBeAdvanced(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeAdvanced as alloy_sol_types::SolError>::abi_decode_raw(
+                        <MatchCannotBeAdvanced as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::MatchCannotBeAdvanced)
                     }
@@ -16227,9 +16659,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn ChildTournamentMustBeEliminated(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ChildTournamentMustBeEliminated as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ChildTournamentMustBeEliminated as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::ChildTournamentMustBeEliminated)
                     }
@@ -16238,9 +16672,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn TournamentIsClosed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentIsClosed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <TournamentIsClosed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::TournamentIsClosed)
                     }
@@ -16249,9 +16685,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn TournamentFailedNoWinner(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentFailedNoWinner as alloy_sol_types::SolError>::abi_decode_raw(
+                        <TournamentFailedNoWinner as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::TournamentFailedNoWinner)
                     }
@@ -16260,9 +16698,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn MatchIsNotSealed(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchIsNotSealed as alloy_sol_types::SolError>::abi_decode_raw(
+                        <MatchIsNotSealed as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::MatchIsNotSealed)
                     }
@@ -16271,9 +16711,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn CommitmentProofWrongSize(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <CommitmentProofWrongSize as alloy_sol_types::SolError>::abi_decode_raw(
+                        <CommitmentProofWrongSize as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::CommitmentProofWrongSize)
                     }
@@ -16282,9 +16724,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn ReentrancyDetected(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ReentrancyDetected as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ReentrancyDetected as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::ReentrancyDetected)
                     }
@@ -16293,9 +16737,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn InvalidContestedFinalState(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <InvalidContestedFinalState as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InvalidContestedFinalState as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::InvalidContestedFinalState)
                     }
@@ -16304,9 +16750,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn WrongTournamentWinner(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongTournamentWinner as alloy_sol_types::SolError>::abi_decode_raw(
+                        <WrongTournamentWinner as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::WrongTournamentWinner)
                     }
@@ -16315,9 +16763,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn WrongFinalState(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongFinalState as alloy_sol_types::SolError>::abi_decode_raw(
+                        <WrongFinalState as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::WrongFinalState)
                     }
@@ -16326,9 +16776,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn ChildTournamentNotFinished(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ChildTournamentNotFinished as alloy_sol_types::SolError>::abi_decode_raw(
+                        <ChildTournamentNotFinished as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::ChildTournamentNotFinished)
                     }
@@ -16337,9 +16789,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn InsufficientBond(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <InsufficientBond as alloy_sol_types::SolError>::abi_decode_raw(
+                        <InsufficientBond as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::InsufficientBond)
                     }
@@ -16348,9 +16802,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                 {
                     fn CommitmentStateMismatch(
                         data: &[u8],
+                        config: alloy_sol_types::abi::AbiDecoderConfig,
                     ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <CommitmentStateMismatch as alloy_sol_types::SolError>::abi_decode_raw(
+                        <CommitmentStateMismatch as alloy_sol_types::SolError>::abi_decode_raw_with_config(
                                 data,
+                                config,
                             )
                             .map(ITournamentErrors::CommitmentStateMismatch)
                     }
@@ -16365,7 +16821,7 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                     ),
                 );
             };
-            DECODE_SHIMS[idx](data)
+            DECODE_SHIMS[idx](data, config)
         }
         #[inline]
         #[allow(non_snake_case)]
@@ -16373,349 +16829,11 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
             selector: [u8; 4],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
-            static DECODE_VALIDATE_SHIMS: &[fn(
-                &[u8],
-            ) -> alloy_sol_types::Result<ITournamentErrors>] = &[
-                {
-                    fn ClockAlreadyInitialized(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ClockAlreadyInitialized as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::ClockAlreadyInitialized)
-                    }
-                    ClockAlreadyInitialized
-                },
-                {
-                    fn RequireNonRootTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <RequireNonRootTournament as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::RequireNonRootTournament)
-                    }
-                    RequireNonRootTournament
-                },
-                {
-                    fn WrongNodesForStep(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongNodesForStep as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::WrongNodesForStep)
-                    }
-                    WrongNodesForStep
-                },
-                {
-                    fn TournamentNotFinished(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentNotFinished as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::TournamentNotFinished)
-                    }
-                    TournamentNotFinished
-                },
-                {
-                    fn MatchCannotBeEliminatedByTimeout(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeEliminatedByTimeout as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::MatchCannotBeEliminatedByTimeout)
-                    }
-                    MatchCannotBeEliminatedByTimeout
-                },
-                {
-                    fn MatchCannotBeSealed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeSealed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::MatchCannotBeSealed)
-                    }
-                    MatchCannotBeSealed
-                },
-                {
-                    fn MatchDoesNotExist(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchDoesNotExist as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::MatchDoesNotExist)
-                    }
-                    MatchDoesNotExist
-                },
-                {
-                    fn MatchCannotBeWonByTimeout(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeWonByTimeout as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::MatchCannotBeWonByTimeout)
-                    }
-                    MatchCannotBeWonByTimeout
-                },
-                {
-                    fn InvalidChildrenNodes(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <InvalidChildrenNodes as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::InvalidChildrenNodes)
-                    }
-                    InvalidChildrenNodes
-                },
-                {
-                    fn RequireNonLeafTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <RequireNonLeafTournament as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::RequireNonLeafTournament)
-                    }
-                    RequireNonLeafTournament
-                },
-                {
-                    fn RequireLeafTournament(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <RequireLeafTournament as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::RequireLeafTournament)
-                    }
-                    RequireLeafTournament
-                },
-                {
-                    fn WrongChildren(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongChildren as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::WrongChildren)
-                    }
-                    WrongChildren
-                },
-                {
-                    fn IncorrectAgreeState(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <IncorrectAgreeState as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::IncorrectAgreeState)
-                    }
-                    IncorrectAgreeState
-                },
-                {
-                    fn NoWinner(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <NoWinner as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::NoWinner)
-                    }
-                    NoWinner
-                },
-                {
-                    fn ChildTournamentCannotBeEliminated(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ChildTournamentCannotBeEliminated as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::ChildTournamentCannotBeEliminated)
-                    }
-                    ChildTournamentCannotBeEliminated
-                },
-                {
-                    fn CannotAdvanceTimedOutClock(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <CannotAdvanceTimedOutClock as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::CannotAdvanceTimedOutClock)
-                    }
-                    CannotAdvanceTimedOutClock
-                },
-                {
-                    fn TournamentIsFinished(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentIsFinished as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::TournamentIsFinished)
-                    }
-                    TournamentIsFinished
-                },
-                {
-                    fn MatchCannotBeAdvanced(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchCannotBeAdvanced as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::MatchCannotBeAdvanced)
-                    }
-                    MatchCannotBeAdvanced
-                },
-                {
-                    fn ChildTournamentMustBeEliminated(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ChildTournamentMustBeEliminated as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::ChildTournamentMustBeEliminated)
-                    }
-                    ChildTournamentMustBeEliminated
-                },
-                {
-                    fn TournamentIsClosed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentIsClosed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::TournamentIsClosed)
-                    }
-                    TournamentIsClosed
-                },
-                {
-                    fn TournamentFailedNoWinner(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <TournamentFailedNoWinner as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::TournamentFailedNoWinner)
-                    }
-                    TournamentFailedNoWinner
-                },
-                {
-                    fn MatchIsNotSealed(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <MatchIsNotSealed as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::MatchIsNotSealed)
-                    }
-                    MatchIsNotSealed
-                },
-                {
-                    fn CommitmentProofWrongSize(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <CommitmentProofWrongSize as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::CommitmentProofWrongSize)
-                    }
-                    CommitmentProofWrongSize
-                },
-                {
-                    fn ReentrancyDetected(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ReentrancyDetected as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::ReentrancyDetected)
-                    }
-                    ReentrancyDetected
-                },
-                {
-                    fn InvalidContestedFinalState(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <InvalidContestedFinalState as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::InvalidContestedFinalState)
-                    }
-                    InvalidContestedFinalState
-                },
-                {
-                    fn WrongTournamentWinner(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongTournamentWinner as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::WrongTournamentWinner)
-                    }
-                    WrongTournamentWinner
-                },
-                {
-                    fn WrongFinalState(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <WrongFinalState as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::WrongFinalState)
-                    }
-                    WrongFinalState
-                },
-                {
-                    fn ChildTournamentNotFinished(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <ChildTournamentNotFinished as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::ChildTournamentNotFinished)
-                    }
-                    ChildTournamentNotFinished
-                },
-                {
-                    fn InsufficientBond(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <InsufficientBond as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::InsufficientBond)
-                    }
-                    InsufficientBond
-                },
-                {
-                    fn CommitmentStateMismatch(
-                        data: &[u8],
-                    ) -> alloy_sol_types::Result<ITournamentErrors> {
-                        <CommitmentStateMismatch as alloy_sol_types::SolError>::abi_decode_raw_validate(
-                                data,
-                            )
-                            .map(ITournamentErrors::CommitmentStateMismatch)
-                    }
-                    CommitmentStateMismatch
-                },
-            ];
-            let Ok(idx) = Self::SELECTORS.binary_search(&selector) else {
-                return Err(
-                    alloy_sol_types::Error::unknown_selector(
-                        <Self as alloy_sol_types::SolInterface>::NAME,
-                        selector,
-                    ),
-                );
-            };
-            DECODE_VALIDATE_SHIMS[idx](data)
+            Self::abi_decode_raw_with_config(
+                selector,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::new().validate(true),
+            )
         }
         #[inline]
         fn abi_encoded_size(&self) -> usize {
@@ -17051,6 +17169,337 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
             }
         }
     }
+    #[automatically_derived]
+    impl ITournamentErrors {
+        /**Creates a [`CannotAdvanceTimedOutClock`] error.
+
+```solidity
+error CannotAdvanceTimedOutClock()
+```*/
+        #[inline]
+        pub fn cannot_advance_timed_out_clock() -> Self {
+            Self::CannotAdvanceTimedOutClock(CannotAdvanceTimedOutClock)
+        }
+        /**Creates a [`ChildTournamentCannotBeEliminated`] error.
+
+```solidity
+error ChildTournamentCannotBeEliminated()
+```*/
+        #[inline]
+        pub fn child_tournament_cannot_be_eliminated() -> Self {
+            Self::ChildTournamentCannotBeEliminated(ChildTournamentCannotBeEliminated)
+        }
+        /**Creates a [`ChildTournamentMustBeEliminated`] error.
+
+```solidity
+error ChildTournamentMustBeEliminated()
+```*/
+        #[inline]
+        pub fn child_tournament_must_be_eliminated() -> Self {
+            Self::ChildTournamentMustBeEliminated(ChildTournamentMustBeEliminated)
+        }
+        /**Creates a [`ChildTournamentNotFinished`] error.
+
+```solidity
+error ChildTournamentNotFinished()
+```*/
+        #[inline]
+        pub fn child_tournament_not_finished() -> Self {
+            Self::ChildTournamentNotFinished(ChildTournamentNotFinished)
+        }
+        /**Creates a [`ClockAlreadyInitialized`] error.
+
+```solidity
+error ClockAlreadyInitialized()
+```*/
+        #[inline]
+        pub fn clock_already_initialized() -> Self {
+            Self::ClockAlreadyInitialized(ClockAlreadyInitialized)
+        }
+        /**Creates a [`CommitmentProofWrongSize`] error.
+
+```solidity
+error CommitmentProofWrongSize(uint256,uint256)
+```*/
+        #[inline]
+        pub fn commitment_proof_wrong_size(
+            tree_height: alloy::sol_types::private::primitives::aliases::U256,
+            siblings_length: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::CommitmentProofWrongSize(CommitmentProofWrongSize {
+                treeHeight: tree_height,
+                siblingsLength: siblings_length,
+            })
+        }
+        /**Creates a [`CommitmentStateMismatch`] error.
+
+```solidity
+error CommitmentStateMismatch(bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn commitment_state_mismatch(
+            expected: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            computed: <Tree::Node as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::CommitmentStateMismatch(CommitmentStateMismatch {
+                expected: expected,
+                computed: computed,
+            })
+        }
+        /**Creates a [`IncorrectAgreeState`] error.
+
+```solidity
+error IncorrectAgreeState(bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn incorrect_agree_state(
+            initial_state: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            agree_state: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::IncorrectAgreeState(IncorrectAgreeState {
+                initialState: initial_state,
+                agreeState: agree_state,
+            })
+        }
+        /**Creates a [`InsufficientBond`] error.
+
+```solidity
+error InsufficientBond()
+```*/
+        #[inline]
+        pub fn insufficient_bond() -> Self {
+            Self::InsufficientBond(InsufficientBond)
+        }
+        /**Creates a [`InvalidChildrenNodes`] error.
+
+```solidity
+error InvalidChildrenNodes(bytes32,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn invalid_children_nodes(
+            expected_parent: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            left_child: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            right_child: <Tree::Node as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::InvalidChildrenNodes(InvalidChildrenNodes {
+                expectedParent: expected_parent,
+                leftChild: left_child,
+                rightChild: right_child,
+            })
+        }
+        /**Creates a [`InvalidContestedFinalState`] error.
+
+```solidity
+error InvalidContestedFinalState(bytes32,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn invalid_contested_final_state(
+            contested_final_state_one: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            contested_final_state_two: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            final_state: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::InvalidContestedFinalState(InvalidContestedFinalState {
+                contestedFinalStateOne: contested_final_state_one,
+                contestedFinalStateTwo: contested_final_state_two,
+                finalState: final_state,
+            })
+        }
+        /**Creates a [`MatchCannotBeAdvanced`] error.
+
+```solidity
+error MatchCannotBeAdvanced()
+```*/
+        #[inline]
+        pub fn match_cannot_be_advanced() -> Self {
+            Self::MatchCannotBeAdvanced(MatchCannotBeAdvanced)
+        }
+        /**Creates a [`MatchCannotBeEliminatedByTimeout`] error.
+
+```solidity
+error MatchCannotBeEliminatedByTimeout()
+```*/
+        #[inline]
+        pub fn match_cannot_be_eliminated_by_timeout() -> Self {
+            Self::MatchCannotBeEliminatedByTimeout(MatchCannotBeEliminatedByTimeout)
+        }
+        /**Creates a [`MatchCannotBeSealed`] error.
+
+```solidity
+error MatchCannotBeSealed()
+```*/
+        #[inline]
+        pub fn match_cannot_be_sealed() -> Self {
+            Self::MatchCannotBeSealed(MatchCannotBeSealed)
+        }
+        /**Creates a [`MatchCannotBeWonByTimeout`] error.
+
+```solidity
+error MatchCannotBeWonByTimeout()
+```*/
+        #[inline]
+        pub fn match_cannot_be_won_by_timeout() -> Self {
+            Self::MatchCannotBeWonByTimeout(MatchCannotBeWonByTimeout)
+        }
+        /**Creates a [`MatchDoesNotExist`] error.
+
+```solidity
+error MatchDoesNotExist()
+```*/
+        #[inline]
+        pub fn match_does_not_exist() -> Self {
+            Self::MatchDoesNotExist(MatchDoesNotExist)
+        }
+        /**Creates a [`MatchIsNotSealed`] error.
+
+```solidity
+error MatchIsNotSealed()
+```*/
+        #[inline]
+        pub fn match_is_not_sealed() -> Self {
+            Self::MatchIsNotSealed(MatchIsNotSealed)
+        }
+        /**Creates a [`NoWinner`] error.
+
+```solidity
+error NoWinner()
+```*/
+        #[inline]
+        pub fn no_winner() -> Self {
+            Self::NoWinner(NoWinner)
+        }
+        /**Creates a [`ReentrancyDetected`] error.
+
+```solidity
+error ReentrancyDetected()
+```*/
+        #[inline]
+        pub fn reentrancy_detected() -> Self {
+            Self::ReentrancyDetected(ReentrancyDetected)
+        }
+        /**Creates a [`RequireLeafTournament`] error.
+
+```solidity
+error RequireLeafTournament()
+```*/
+        #[inline]
+        pub fn require_leaf_tournament() -> Self {
+            Self::RequireLeafTournament(RequireLeafTournament)
+        }
+        /**Creates a [`RequireNonLeafTournament`] error.
+
+```solidity
+error RequireNonLeafTournament()
+```*/
+        #[inline]
+        pub fn require_non_leaf_tournament() -> Self {
+            Self::RequireNonLeafTournament(RequireNonLeafTournament)
+        }
+        /**Creates a [`RequireNonRootTournament`] error.
+
+```solidity
+error RequireNonRootTournament()
+```*/
+        #[inline]
+        pub fn require_non_root_tournament() -> Self {
+            Self::RequireNonRootTournament(RequireNonRootTournament)
+        }
+        /**Creates a [`TournamentFailedNoWinner`] error.
+
+```solidity
+error TournamentFailedNoWinner()
+```*/
+        #[inline]
+        pub fn tournament_failed_no_winner() -> Self {
+            Self::TournamentFailedNoWinner(TournamentFailedNoWinner)
+        }
+        /**Creates a [`TournamentIsClosed`] error.
+
+```solidity
+error TournamentIsClosed()
+```*/
+        #[inline]
+        pub fn tournament_is_closed() -> Self {
+            Self::TournamentIsClosed(TournamentIsClosed)
+        }
+        /**Creates a [`TournamentIsFinished`] error.
+
+```solidity
+error TournamentIsFinished()
+```*/
+        #[inline]
+        pub fn tournament_is_finished() -> Self {
+            Self::TournamentIsFinished(TournamentIsFinished)
+        }
+        /**Creates a [`TournamentNotFinished`] error.
+
+```solidity
+error TournamentNotFinished()
+```*/
+        #[inline]
+        pub fn tournament_not_finished() -> Self {
+            Self::TournamentNotFinished(TournamentNotFinished)
+        }
+        /**Creates a [`WrongChildren`] error.
+
+```solidity
+error WrongChildren(uint256,bytes32,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn wrong_children(
+            which_commitment: alloy::sol_types::private::primitives::aliases::U256,
+            commitment_root: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            left: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            right: <Tree::Node as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::WrongChildren(WrongChildren {
+                whichCommitment: which_commitment,
+                commitmentRoot: commitment_root,
+                left: left,
+                right: right,
+            })
+        }
+        /**Creates a [`WrongFinalState`] error.
+
+```solidity
+error WrongFinalState(uint256,bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn wrong_final_state(
+            which_commitment: alloy::sol_types::private::primitives::aliases::U256,
+            computed_post_state: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            committed_post_state: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::WrongFinalState(WrongFinalState {
+                whichCommitment: which_commitment,
+                computedPostState: computed_post_state,
+                committedPostState: committed_post_state,
+            })
+        }
+        /**Creates a [`WrongNodesForStep`] error.
+
+```solidity
+error WrongNodesForStep()
+```*/
+        #[inline]
+        pub fn wrong_nodes_for_step() -> Self {
+            Self::WrongNodesForStep(WrongNodesForStep)
+        }
+        /**Creates a [`WrongTournamentWinner`] error.
+
+```solidity
+error WrongTournamentWinner(bytes32,bytes32)
+```*/
+        #[inline]
+        pub fn wrong_tournament_winner(
+            commitment_root: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            winner: <Tree::Node as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::WrongTournamentWinner(WrongTournamentWinner {
+                commitmentRoot: commitment_root,
+                winner: winner,
+            })
+        }
+    }
     ///Container for all the [`ITournament`](self) events.
     #[derive(Clone)]
     #[derive(serde::Serialize, serde::Deserialize)]
@@ -17182,75 +17631,107 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
             topics: &[alloy_sol_types::Word],
             data: &[u8],
         ) -> alloy_sol_types::Result<Self> {
+            <Self as alloy_sol_types::SolEventInterface>::decode_raw_log_with_config(
+                topics,
+                data,
+                alloy_sol_types::abi::AbiDecoderConfig::default(),
+            )
+        }
+        fn decode_raw_log_with_config(
+            topics: &[alloy_sol_types::Word],
+            data: &[u8],
+            config: alloy_sol_types::abi::AbiDecoderConfig,
+        ) -> alloy_sol_types::Result<Self> {
             match topics.first().copied() {
                 Some(<BondRecovered as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <BondRecovered as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <BondRecovered as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::BondRecovered)
                 }
                 Some(<CommitmentJoined as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <CommitmentJoined as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <CommitmentJoined as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::CommitmentJoined)
                 }
                 Some(<LeafMatchSealed as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <LeafMatchSealed as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <LeafMatchSealed as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::LeafMatchSealed)
                 }
                 Some(<MatchAdvanced as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <MatchAdvanced as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <MatchAdvanced as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::MatchAdvanced)
                 }
                 Some(<MatchCreated as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <MatchCreated as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <MatchCreated as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::MatchCreated)
                 }
                 Some(<MatchDeleted as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <MatchDeleted as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <MatchDeleted as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::MatchDeleted)
                 }
                 Some(
                     <NewInnerTournament as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <NewInnerTournament as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <NewInnerTournament as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::NewInnerTournament)
                 }
                 Some(
                     <PartialBondRefund as alloy_sol_types::SolEvent>::SIGNATURE_HASH,
                 ) => {
-                    <PartialBondRefund as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <PartialBondRefund as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::PartialBondRefund)
                 }
                 Some(<StandingChanged as alloy_sol_types::SolEvent>::SIGNATURE_HASH) => {
-                    <StandingChanged as alloy_sol_types::SolEvent>::decode_raw_log(
+                    <StandingChanged as alloy_sol_types::SolEvent>::decode_raw_log_with_config(
                             topics,
                             data,
+                            config,
                         )
                         .map(Self::StandingChanged)
                 }
                 _ => {
+                    if topics
+                        .len()
+                        .checked_mul(alloy_sol_types::Word::len_bytes())
+                        .and_then(|len| len.checked_add(data.len()))
+                        .is_none_or(|len| len > config.get_memory_limit())
+                    {
+                        return alloy_sol_types::private::Err(
+                            alloy_sol_types::Error::MemoryLimitExceeded(
+                                config.get_memory_limit(),
+                            ),
+                        );
+                    }
                     alloy_sol_types::private::Err(alloy_sol_types::Error::InvalidLog {
                         name: <Self as alloy_sol_types::SolEventInterface>::NAME,
                         log: alloy_sol_types::private::Box::new(
@@ -17327,6 +17808,214 @@ function winMatchByTimeout(Match.Id memory matchId, Tree.Node leftNode, Tree.Nod
                     alloy_sol_types::private::IntoLogData::into_log_data(inner)
                 }
             }
+        }
+    }
+    #[automatically_derived]
+    impl ITournamentEvents {
+        /**Creates a [`BondRecovered`] event.
+
+```solidity
+event BondRecovered(bytes32,address,uint256,uint256)
+```*/
+        #[inline]
+        pub fn bond_recovered(
+            commitment: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            claimer: alloy::sol_types::private::Address,
+            payment: alloy::sol_types::private::primitives::aliases::U256,
+            burned: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::BondRecovered(BondRecovered {
+                commitment: commitment,
+                claimer: claimer,
+                payment: payment,
+                burned: burned,
+            })
+        }
+        /**Creates a [`CommitmentJoined`] event.
+
+```solidity
+event CommitmentJoined(bytes32,bytes32,address)
+```*/
+        #[inline]
+        pub fn commitment_joined(
+            commitment: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            final_state_hash: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            submitter: alloy::sol_types::private::Address,
+        ) -> Self {
+            Self::CommitmentJoined(CommitmentJoined {
+                commitment: commitment,
+                finalStateHash: final_state_hash,
+                submitter: submitter,
+            })
+        }
+        /**Creates a [`LeafMatchSealed`] event.
+
+```solidity
+event LeafMatchSealed(bytes32,bytes32,bytes32,bytes32,uint256,bytes32,bytes32,uint64,uint64,uint64)
+```*/
+        #[inline]
+        pub fn leaf_match_sealed(
+            match_id_hash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
+            one: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            two: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            agree_state: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            divergence_position: alloy::sol_types::private::primitives::aliases::U256,
+            final_state_one: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            final_state_two: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            deadline_one: <Time::Instant as alloy::sol_types::SolType>::RustType,
+            deadline_two: <Time::Instant as alloy::sol_types::SolType>::RustType,
+            eliminable_at: <Time::Instant as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::LeafMatchSealed(LeafMatchSealed {
+                matchIdHash: match_id_hash,
+                one: one,
+                two: two,
+                agreeState: agree_state,
+                divergencePosition: divergence_position,
+                finalStateOne: final_state_one,
+                finalStateTwo: final_state_two,
+                deadlineOne: deadline_one,
+                deadlineTwo: deadline_two,
+                eliminableAt: eliminable_at,
+            })
+        }
+        /**Creates a [`MatchAdvanced`] event.
+
+```solidity
+event MatchAdvanced(bytes32,bytes32,bytes32,bytes32,bytes32,uint256,uint64,uint64,uint64)
+```*/
+        #[inline]
+        pub fn match_advanced(
+            match_id_hash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
+            one: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            two: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            other_parent: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            left_node: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            segment_start_position: alloy::sol_types::private::primitives::aliases::U256,
+            current_height: u64,
+            responder_deadline: <Time::Instant as alloy::sol_types::SolType>::RustType,
+            eliminable_at: <Time::Instant as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::MatchAdvanced(MatchAdvanced {
+                matchIdHash: match_id_hash,
+                one: one,
+                two: two,
+                otherParent: other_parent,
+                leftNode: left_node,
+                segmentStartPosition: segment_start_position,
+                currentHeight: current_height,
+                responderDeadline: responder_deadline,
+                eliminableAt: eliminable_at,
+            })
+        }
+        /**Creates a [`MatchCreated`] event.
+
+```solidity
+event MatchCreated(bytes32,bytes32,bytes32,bytes32,uint64,uint64)
+```*/
+        #[inline]
+        pub fn match_created(
+            match_id_hash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
+            one: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            two: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            left_of_two: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            responder_deadline: <Time::Instant as alloy::sol_types::SolType>::RustType,
+            eliminable_at: <Time::Instant as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::MatchCreated(MatchCreated {
+                matchIdHash: match_id_hash,
+                one: one,
+                two: two,
+                leftOfTwo: left_of_two,
+                responderDeadline: responder_deadline,
+                eliminableAt: eliminable_at,
+            })
+        }
+        /**Creates a [`MatchDeleted`] event.
+
+```solidity
+event MatchDeleted(bytes32,bytes32,bytes32,uint8,uint8)
+```*/
+        #[inline]
+        pub fn match_deleted(
+            match_id_hash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
+            one: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            two: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            reason: <MatchDeletionReason as alloy::sol_types::SolType>::RustType,
+            winner_commitment: <WinnerCommitment as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::MatchDeleted(MatchDeleted {
+                matchIdHash: match_id_hash,
+                one: one,
+                two: two,
+                reason: reason,
+                winnerCommitment: winner_commitment,
+            })
+        }
+        /**Creates a [`NewInnerTournament`] event.
+
+```solidity
+event NewInnerTournament(bytes32,address,bytes32,bytes32,bytes32,bytes32,(bytes32,uint256,uint64,uint64,uint64,uint8,uint64,uint64),uint256)
+```*/
+        #[inline]
+        pub fn new_inner_tournament(
+            match_id_hash: <Match::IdHash as alloy::sol_types::SolType>::RustType,
+            child_tournament: alloy::sol_types::private::Address,
+            one: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            two: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            contested_final_state_one: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            contested_final_state_two: <Machine::Hash as alloy::sol_types::SolType>::RustType,
+            descriptor: <TournamentDescriptor as alloy::sol_types::SolType>::RustType,
+            bond_value: alloy::sol_types::private::primitives::aliases::U256,
+        ) -> Self {
+            Self::NewInnerTournament(NewInnerTournament {
+                matchIdHash: match_id_hash,
+                childTournament: child_tournament,
+                one: one,
+                two: two,
+                contestedFinalStateOne: contested_final_state_one,
+                contestedFinalStateTwo: contested_final_state_two,
+                descriptor: descriptor,
+                bondValue: bond_value,
+            })
+        }
+        /**Creates a [`PartialBondRefund`] event.
+
+```solidity
+event PartialBondRefund(address,uint256,bool)
+```*/
+        #[inline]
+        pub fn partial_bond_refund(
+            recipient: alloy::sol_types::private::Address,
+            value: alloy::sol_types::private::primitives::aliases::U256,
+            success: bool,
+        ) -> Self {
+            Self::PartialBondRefund(PartialBondRefund {
+                recipient: recipient,
+                value: value,
+                success: success,
+            })
+        }
+        /**Creates a [`StandingChanged`] event.
+
+```solidity
+event StandingChanged(uint256,bytes32,bytes32,uint64,uint64)
+```*/
+        #[inline]
+        pub fn standing_changed(
+            match_count: alloy::sol_types::private::primitives::aliases::U256,
+            dangling: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            parent_commitment: <Tree::Node as alloy::sol_types::SolType>::RustType,
+            result_at: <Time::Instant as alloy::sol_types::SolType>::RustType,
+            winner_expires_at: <Time::Instant as alloy::sol_types::SolType>::RustType,
+        ) -> Self {
+            Self::StandingChanged(StandingChanged {
+                matchCount: match_count,
+                dangling: dangling,
+                parentCommitment: parent_commitment,
+                resultAt: result_at,
+                winnerExpiresAt: winner_expires_at,
+            })
         }
     }
     use alloy::contract as alloy_contract;
