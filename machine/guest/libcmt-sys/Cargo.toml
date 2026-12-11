@@ -1,0 +1,17 @@
+[package]
+name = "libcmt-sys"
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2021"
+description = "Raw bindings to libcmt, the guest library of machine-guest-tools"
+publish = false
+
+[dependencies]
+
+[build-dependencies]
+# Its output compiles into the canonical guest, so a bump is a guest-image
+# change: take it with the generated bindings diffed for riscv64 and the host.
+# From 0.72 to 0.73 the host's did not change and riscv64's changed in one
+# declaration, max_align_t, which lost an explicit padding field; its size,
+# alignment and offsets are asserted in the generated file and did not move.
+bindgen = "0.73"

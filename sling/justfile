@@ -1,0 +1,131 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set positional-arguments := true
+
+# Recipes run from the repository root, like the root justfile's.
+set working-directory := ".."
+
+# The node's tests that plain `cargo test` leaves ignored, and its
+# measurements. Each ignored test names the recipe here that runs it, and CI
+# runs every test recipe but `test-live-rpc`. `setup` prepares what they
+# need, and `doctor` says what is missing. In each comment below, the last
+# line is what `just --list sling` shows.
+
+default:
+    @just --list sling
+
+# Echo and yield are built anew each time. A devnet state is fetched and
+# unpacked only when what is there is not the pinned one. The root
+# `just setup` runs this and prepares the sequencer's and the example's
+# tests as well, which need Docker and the Lua headers.
+# the stock test programs and both devnet states
+setup:
+    just programs download-deps
+    just programs build-programs
+    just devnet-states
+
+# The recipes that load a program or a devnet state run this first, so a
+# checkout whose prepared files are missing, or are behind its pins after a
+# pull, stops here and is told the fix.
+# check the emulator's library, the stock programs and the devnet states
+doctor:
+    @[[ "${LIBCARTESI_PATH:-}" == /* && -f "${LIBCARTESI_PATH}/libcartesi.a" ]] || { \
+        echo "doctor: LIBCARTESI_PATH must name, with an absolute path, the directory that holds libcartesi.a"; \
+        echo "doctor: it comes with the emulator's release package (machine/bindings/cartesi-machine-sys/README.md); toolchain-pins.env pins the version"; \
+        exit 1; }
+    @for file in linux.bin rootfs.ext2; do \
+        machine/test-programs/script/download-deps.sh check "$file" || { echo "doctor: run 'just sling setup'"; exit 1; }; \
+      done
+    @for program in echo yield; do \
+        test -d "machine/test-programs/${program}/machine-image" \
+          || { echo "doctor: the ${program} program is not built; run 'just sling setup'"; exit 1; }; \
+      done
+    @just devnet-states-ready
+    @echo "doctor: the emulator's library, the stock programs and both devnet states are there"
+
+# Every ignored test of the node's library but the KMS one, which has its
+# own recipe: the harness and every other test that spawns Anvil. An ignored
+# test added to any module runs here without a line changing. One test at a
+# time: a child spawned from one thread inherits, until its exec, the open
+# files of machines the other threads hold, and with them their locks
+# (sling/docs/test-harness.md).
+# the node's workers against a deterministic Anvil over the devnet state
+test-harness: doctor
+    cargo test --locked -p cartesi-sling-node --lib -- --ignored --test-threads 1 \
+      --skip kms::
+
+# Many machines are open at once, hence the raised limit on open files.
+# the engine against real machines on the stock programs
+test-engine-machine: doctor
+    ulimit -Sn 4096 2>/dev/null || true; \
+      cargo test --locked -p cartesi-sling-node --test engine_machine -- \
+        --ignored --skip computation_hash_corpus --skip reference_cli_goldens_hold
+
+# Needs the pinned cartesi-machine on PATH; UPDATE_FIXTURES=1 regenerates
+# the goldens.
+# the released command line's answers behind the runner goldens
+test-reference-cli-goldens: doctor
+    cargo test --locked -p cartesi-sling-node --test engine_machine \
+      reference_cli_goldens_hold -- --ignored --exact --nocapture
+
+# The test starts the node's binary: the debug build, made here, unless
+# CARTESI_SLING_NODE_BIN names another (CI names a release build). Its
+# crate must link nothing of what it judges, so the second command fails
+# if any other member of this workspace is in its dependency tree. It
+# first requires that the tree names the crate itself and the list of
+# members names the node: without that it would also pass on an empty
+# answer, or on one whose format changed.
+# the built node against Anvil: a dispute won, epochs settled on both tables
+test-e2e: doctor
+    if [ -z "${CARTESI_SLING_NODE_BIN:-}" ]; then cargo build --locked -p cartesi-sling-node; fi
+    others="$(cargo metadata --locked --no-deps --format-version 1 \
+        | jq -r '[.packages[].name | select(. != "cartesi-sling-e2e")] | join("|")')"; \
+      tree="$(cargo tree --locked -p cartesi-sling-e2e --prefix none)"; \
+      grep -q "^cartesi-sling-e2e " <<<"$tree"; grep -q "cartesi-sling-node" <<<"$others"; \
+      ! grep -E "^(${others}) " <<<"$tree"
+    cargo test --locked -p cartesi-sling-e2e --test dispute -- --ignored --nocapture
+
+# The one test that needs Docker.
+# the AWS KMS signer against LocalStack
+test-kms:
+    ./sling/ensure-docker.sh
+    cargo test --locked -p cartesi-sling-node --lib kms:: -- --ignored
+
+# download and verify the computation-hash corpus of the pinned emulator release
+download-computation-hash-corpus:
+    ./sling/computation-hash-corpus.sh download
+
+# every released corpus case through the pinned command line
+test-computation-hash-corpus-cli: download-computation-hash-corpus
+    ./sling/computation-hash-corpus.sh test-cli
+
+# the node's computation hashes against the corpus's released answers
+test-computation-hash-corpus-node: download-computation-hash-corpus
+    ./sling/computation-hash-corpus.sh test-node
+
+# Outside CI: export any of INFURA_MAINNET_URL, ALCHEMY_MAINNET_URL,
+# INFURA_SEPOLIA_URL and ALCHEMY_SEPOLIA_URL first (it spends their quota).
+# eth_getLogs splitting against live providers
+test-live-rpc:
+    cargo test --locked -p cartesi-sling-node --test live_rpc -- \
+      --ignored --nocapture --test-threads 1
+
+# regenerate the measurement baseline (sling/docs/measurements/measurements.md)
+measure *ARGS:
+    cargo run --locked --release -p cartesi-sling-node --example measure -- \
+      --machine machine/test-programs/echo/machine-image \
+      --out sling/docs/measurements/measurements.md "$@"
+
+# On the stress program (`just programs build-stress`). About an hour at
+# the defaults, and TMPDIR should be on the node's filesystem.
+# time a cold leaf join and a deep proof against the emulator
+measure-node-vs-emulator *ARGS:
+    cargo run --locked --release -p cartesi-sling-node --example measure -- \
+      --machine machine/test-programs/stress/machine-image --node-vs-emulator \
+      --out sling/docs/measurements/node-vs-emulator.md "$@"
+
+# On the stress program. The report goes to standard output unless
+# `--out <file>` is given: the record of this measurement is kept with PRT.
+# derive tournament level constants
+measure-level-constants *ARGS:
+    cargo run --locked --release -p cartesi-sling-node --example measure -- \
+      --machine machine/test-programs/stress/machine-image --constants "$@"

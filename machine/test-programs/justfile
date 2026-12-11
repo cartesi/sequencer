@@ -1,0 +1,39 @@
+set positional-arguments
+
+# remove a program's image
+clean PROGRAM:
+  #!/usr/bin/env bash
+  set -euo pipefail
+  program=$1
+  case "$program" in
+    echo|yield|stress) ;;
+    *)
+      echo "error: unsupported test program: $program" >&2
+      exit 2
+      ;;
+  esac
+  rm -rf -- "$program/machine-image"
+
+# build yield, whose loop yields accepted and rejected in turn
+build-yield: (clean "yield")
+  ./script/build-yield.sh
+
+# stress: the compute-heavy workload. Each input burns a deterministic
+# ~2^29 big cycles by hashing 8 MB of zeros with sha256sum. Several
+# level-0 leaf spans per input are therefore fully active - the
+# worst-case replay shape the measurement baseline needs.
+# build the synthetic instruction-heavy measurement sample
+build-stress: (clean "stress")
+  ./script/build-stress.sh
+
+# build echo, which answers each input with a voucher, a notice and a report
+build-echo: (clean "echo")
+  ./script/build-echo.sh
+
+# build yield and echo, the two programs the tests load
+build-programs: build-yield build-echo
+
+# fetch the pinned kernel and rootfs every program boots; a copy at its pin is kept
+[script]
+download-deps:
+  ./script/download-deps.sh download

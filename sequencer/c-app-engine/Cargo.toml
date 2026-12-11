@@ -1,0 +1,21 @@
+[package]
+name = "c-app-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Application shim over a static engine library implementing the application-engine C API"
+homepage.workspace = true
+repository.workspace = true
+readme = "README.md"
+authors.workspace = true
+
+[build-dependencies]
+# Generates the FFI declarations from the engine header at build time. It decides how this host
+# reads every record crossing the seam, so a bump is taken with the generated bindings diffed.
+# From 0.72 to 0.73 one declaration changed, the opaque engine handle: it lost its Copy and Clone
+# derives and gained its doc line. No record's layout moved.
+bindgen = "0.73"
+
+[dependencies]
+sequencer-core = { path = "../sequencer-core" }
+alloy-primitives = { workspace = true }

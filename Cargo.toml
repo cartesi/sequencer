@@ -1,29 +1,53 @@
 [workspace]
 resolver = "2"
+# Two kinds of executable. A guest executable runs only inside the Cartesi
+# Machine: an image recipe builds it for the machine's one fixed target
+# (riscv64gc-unknown-linux-musl). Every other executable is a host program
+# and is portable. No executable is both. Libraries can be compiled into
+# both, and those are what a host program and an image have to agree on.
+# (`cargo build --workspace` also compiles the guest executables for the
+# host. That checks them; nothing runs the result.)
+# `cargo tree -p canonical-app --target riscv64gc-unknown-linux-musl -e normal`
+# lists everything that goes into the wallet's image, external crates included.
 members = [
-  "sequencer",
-  "sequencer-core",
-  "sdk/rust-client",
-  "bindings/c-app-engine",
-  "bindings/c-app-sequencer",
-  "examples/app-core",
-  "examples/canonical-app",
-  "examples/canonical-test",
-  "examples/wallet-sequencer",
-  "examples/c-wallet-engine",
-  "examples/c-wallet-sequencer",
-  "tests/benchmarks",
-  "tests/harness",
-  "tests/e2e",
-  "watchdog/test-guest",
-  "sdk/guest/libcmt-sys",
-  "sdk/guest/trolley",
-  "sdk/guest/xhalt",
-  "sdk/guest/testsi",
-  "sdk/guest/testsi/testsi-macros",
-  "sdk/guest/rollups-types",
+  # Guest executables: they run only inside the machine.
+  "examples/wallet/canonical-app",
+  "sequencer/watchdog/test-guest",
+  "machine/guest/xhalt",
+
+  # Libraries compiled into guest executables and into host programs.
+  "sequencer/sequencer-core",
+  "examples/wallet/app-core",
+  "machine/guest/rollups-types",
+
+  # Libraries compiled into guest executables; on a host only for the
+  # guest's native tests.
+  "machine/guest/trolley",
+  "machine/guest/libcmt-sys",
+
+  # Host only.
+  "sequencer/sequencer",
+  "sequencer/sequencer-rust-client",
+  "sequencer/c-app-engine",
+  "sequencer/c-app-sequencer",
+  "sequencer/tests/harness",
+  "sequencer/tests/e2e",
+  "sequencer/tests/benchmarks",
+  "examples/wallet/wallet-sequencer",
+  "examples/wallet/canonical-test",
+  "examples/wallet/c-wallet-engine",
+  "examples/wallet/c-wallet-sequencer",
+  "machine/bindings/cartesi-machine",
+  "machine/bindings/cartesi-machine-sys",
+  "machine/testsi",
+  "machine/testsi/testsi-macros",
+  "sling/node",
+  "sling/e2e",
 ]
-default-members = ["sequencer", "examples/wallet-sequencer"]
+default-members = ["sequencer/sequencer", "examples/wallet/wallet-sequencer"]
+# Provisional, with the [patch.crates-io] entry at the end of this file: the
+# generated contracts crate is no member and is neither formatted nor linted.
+exclude = ["provisional"]
 
 [workspace.package]
 version = "0.1.0"
@@ -40,20 +64,23 @@ authors = [
 ]
 
 [workspace.dependencies]
-# ── Guest SDK: canonical-guest crates (see sdk/guest/README.md) ──
-libcmt-sys = { version = "0.1", path = "sdk/guest/libcmt-sys" }
-trolley = { version = "0.1", path = "sdk/guest/trolley" }
-testsi = { version = "0.1", path = "sdk/guest/testsi" }
-rollups-types = { version = "0.1", path = "sdk/guest/rollups-types" }
+# ── Guest SDK: canonical-guest crates (see machine/guest/README.md) ──
+libcmt-sys = { version = "0.1", path = "machine/guest/libcmt-sys" }
+trolley = { version = "0.1", path = "machine/guest/trolley" }
+testsi = { version = "0.1", path = "machine/testsi" }
+rollups-types = { version = "0.1", path = "machine/guest/rollups-types" }
+
+# ── Cartesi Machine bindings (host side; they link the installed emulator) ──
+cartesi-machine = { version = "0.23.0", path = "machine/bindings/cartesi-machine" }
 
 # ── Contracts (exact pin; equals ROLLUPS_CONTRACTS_VERSION in toolchain-pins.env,
 #    checked by scripts/verify-toolchain-pins.sh) ──
-cartesi-rollups-contracts = "=3.0.0-beta.1"
+cartesi-rollups-contracts = "=3.0.0-beta.2"
 
 # ── Alloy family (must stay on the 2.x line: the contracts crate
 #    requires alloy ^2; the alloy-core crates below stay on 1.x;
 #    feature lists are member-specific) ──
-alloy = "2.5"
+alloy = "2.8"
 alloy-primitives = { version = "1.7", features = ["serde", "k256"] }
 alloy-sol-types = "1.7"
 
@@ -65,7 +92,7 @@ futures-util = "0.3"
 k256 = "0.13.4"
 libtest-mimic = "0.8.2"
 reqwest = { version = "0.13", default-features = false }
-rusqlite = { version = "0.40.1", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 ssz = { package = "ethereum_ssz", version = "0.10" }
@@ -73,7 +100,7 @@ ssz_derive = { package = "ethereum_ssz_derive", version = "0.10" }
 tar = "0.4"
 tempfile = "3.10"
 thiserror = "2"
-tokio = "1.53"
+tokio = "1.54"
 # Same tungstenite stack as axum's `ws` feature; move to 0.30 with the
 # axum release that requires it.
 tokio-tungstenite = "0.29"
@@ -82,7 +109,22 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 # Line tables keep file:line in backtraces without full variable debuginfo,
-# which shrinks dev and test targets. Release is untouched on purpose: the
-# guest is built with --release and its bytes feed the template hash.
+# which shrinks dev and test targets.
 [profile.dev]
 debug = "line-tables-only"
+
+# Every program here ships with the arithmetic it was tested with: the tests
+# run in the dev profile, where an integer overflow panics, so a release
+# build panics on one too instead of wrapping. That holds for the sequencer,
+# for the node and for the guest, where a panic halts the machine. The guest
+# is built with --release, so this setting is part of its image hash.
+# A profile applies only to the workspace that builds: an application that
+# depends on these crates sets the same line in its own manifest.
+[profile.release]
+overflow-checks = true
+
+# Provisional: rollups-contracts 3.0.0-beta.2 is not on crates.io yet, so the
+# pin above resolves to the copy in provisional/. provisional/README.md lists
+# what changes when the release exists; this entry is the first thing to go.
+[patch.crates-io]
+cartesi-rollups-contracts = { path = "provisional/cartesi-rollups-contracts" }

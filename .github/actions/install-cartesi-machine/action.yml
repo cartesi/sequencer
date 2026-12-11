@@ -41,8 +41,8 @@ runs:
         rm -f /tmp/machine-emulator.deb
         cartesi-machine --version
 
-        # testsi's cartesi-machine bindings (cartesi/dave) link this prebuilt
-        # emulator; they build only with LIBCARTESI_PATH set (external_cartesi).
+        # The cartesi-machine bindings (machine/bindings) link this installed
+        # emulator; they build only with LIBCARTESI_PATH set.
         # The static archive references libslirp, so callers must also install
         # libslirp-dev.
         test -f /usr/lib/libcartesi.a

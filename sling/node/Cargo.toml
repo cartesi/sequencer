@@ -1,0 +1,72 @@
+[package]
+name = "cartesi-sling-node"
+version = { workspace = true }
+
+authors = [
+  "Gabriel Coutinho de Paula <gcdepaula@protonmail.com>",
+  "Stephen Chen <stephenx747@gmail.com>",
+]
+description = "The sling node: a PRT validator for Cartesi Rollups applications"
+edition = { workspace = true }
+homepage = { workspace = true }
+license = { workspace = true }
+readme = "../README.md"
+repository = { workspace = true }
+
+[dependencies]
+cartesi-machine = { workspace = true }
+cartesi-rollups-contracts = { workspace = true }
+
+# the kms signer (src/kms.rs)
+aws-config = { version = "1.13.4", default-features = false, features = [
+    "rustls",
+    "rt-tokio",
+] }
+aws-sdk-kms = { version = "1.65", default-features = false, features = [
+    "rustls",
+    "rt-tokio",
+] }
+
+alloy = { workspace = true, features = [
+    "contract",
+    "json-rpc",
+    "network",
+    "reqwest",
+    "signer-aws",
+    "signer-local",
+    "signers",
+    "sol-types",
+] }
+alloy-transport = "2.8"
+alloy-chains = "0.2"
+# reqwest's own defaults, which the workspace line turns off.
+reqwest = { workspace = true, features = [
+    "charset",
+    "default-tls",
+    "http2",
+    "system-proxy",
+] }
+
+anyhow = "1.0"
+clap = { workspace = true, features = ["env"] }
+futures = "0.3"
+thiserror = { workspace = true }
+tokio = { workspace = true, features = ["full"] }
+log = "0.4"
+# fallible_uint: the store reads and writes u64 columns.
+rusqlite = { workspace = true, features = ["fallible_uint", "functions"] }
+hex = "0.4"
+tower = "0.5"
+env_logger = "0.11.5"
+# statvfs for the data directory's free space; _exit at the process end;
+# getrusage in measure
+libc = "0.2"
+
+[dev-dependencies]
+alloy = { workspace = true, features = ["node-bindings", "rpc-types"] }
+serde_json = { workspace = true }
+tempfile = { workspace = true }
+# the kms module's localstack round-trip test
+testcontainers-modules = { version = "0.15", default-features = false, features = [
+    "localstack",
+] }

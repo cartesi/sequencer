@@ -7,7 +7,7 @@ sequencer.db
 sequencer.db-shm
 sequencer.db-wal
 /out/
-examples/canonical-app/out/
+examples/wallet/canonical-app/out/
 .DS_Store
 .vscode/
 soljson-latest.js
@@ -23,6 +23,6 @@ __pycache__/
 # Local CM / demo scratch (not part of the repo)
 /input-*-output-*.bin
 docs/live-demo.md
-tests/scripts/sepolia-demo.txt
-tests/scripts/sepolia_accounts.txt
-tests/scripts/tests/
+examples/wallet/sepolia-demo/sepolia-demo.txt
+examples/wallet/sepolia-demo/sepolia_accounts.txt
+examples/wallet/sepolia-demo/tests/

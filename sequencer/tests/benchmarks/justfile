@@ -1,0 +1,52 @@
+set shell := ["bash", "-euo", "pipefail", "-c"]
+set working-directory := "../../.."
+
+# Benchmark-only recipes. The devnet dependencies these rely on (the
+# rollups-contracts anvil dump + sequencer/tests/contracts fixtures) are a workspace
+# concern owned by the ROOT justfile — run `just setup` there first.
+template_machine_image := "examples/wallet/canonical-app/out/canonical-machine-image"
+accounts_file := "sequencer/tests/benchmarks/anvil_1000_accounts.txt"
+
+default:
+    @just --justfile sequencer/tests/benchmarks/justfile --list
+
+clean:
+    rm -rf sequencer/tests/benchmarks/results
+
+ensure-machine-image:
+    test -d {{template_machine_image}} || { echo "missing {{template_machine_image}}; run 'just canonical-build-machine-image' first"; exit 1; }
+
+bench-ack-self duration="45" max_fee="2000" extra="": ensure-machine-image
+    cargo build -p wallet-sequencer --release
+    cargo run -p benchmarks --bin sweep --release -- --self-contained --duration-secs {{duration}} --max-fee {{max_fee}} --concurrency-list 1 --warmup-secs 5 --accounts-file {{accounts_file}} {{extra}}
+
+bench-round-trip-self duration="45" max_fee="2000" concurrency="1" extra="": ensure-machine-image
+    cargo build -p wallet-sequencer --release
+    cargo run -p benchmarks --bin sweep --release -- --round-trip --self-contained --duration-secs {{duration}} --max-fee {{max_fee}} --concurrency-list {{concurrency}} --warmup-secs 5 {{extra}}
+
+bench-sweep domain_chain_id verifying_contract duration="45" url="http://127.0.0.1:3000" max_fee="2000" conc_list="1 2 4 8 16 32 64 128 256" extra="":
+    cargo run -p benchmarks --bin sweep --release -- --endpoint {{url}} --domain-chain-id {{domain_chain_id}} --domain-verifying-contract {{verifying_contract}} --duration-secs {{duration}} --max-fee {{max_fee}} --concurrency-list "{{conc_list}}" {{extra}}
+
+bench-sweep-self duration="45" max_fee="2000" conc_list="1 2 4 8 16 32 64 128 256" extra="": ensure-machine-image
+    cargo build -p wallet-sequencer --release
+    cargo run -p benchmarks --bin sweep --release -- --self-contained --duration-secs {{duration}} --max-fee {{max_fee}} --concurrency-list "{{conc_list}}" --accounts-file {{accounts_file}} {{extra}}
+
+bench-rt-sweep-self duration="45" max_fee="2000" conc_list="1 2 4 8" extra="": ensure-machine-image
+    cargo build -p wallet-sequencer --release
+    cargo run -p benchmarks --bin sweep --release -- --round-trip --self-contained --duration-secs {{duration}} --max-fee {{max_fee}} --concurrency-list "{{conc_list}}" --accounts-file {{accounts_file}} {{extra}}
+
+bench-capacity-sweep-self duration="45" max_fee="2000" conc_list="1 2 4 8 16 32 64 128 256 512" extra="": ensure-machine-image
+    cargo build -p wallet-sequencer --release
+    cargo run -p benchmarks --bin sweep --release -- --self-contained --duration-secs {{duration}} --max-fee {{max_fee}} --concurrency-list {{conc_list}} --accounts-file {{accounts_file}} {{extra}}
+
+bench-report results_dir="sequencer/tests/benchmarks/results":
+    cargo run -p benchmarks --bin report --release -- --results-dir {{results_dir}}
+
+bench-compare-latest kind="all" results_dir="sequencer/tests/benchmarks/results":
+    cargo run -p benchmarks --bin compare_latest --release -- --results-dir {{results_dir}} --kind {{kind}}
+
+all: bench-ack-self bench-round-trip-self bench-rt-sweep-self bench-capacity-sweep-self
+    just --justfile sequencer/tests/benchmarks/justfile bench-report
+
+all-and-compare: all
+    just --justfile sequencer/tests/benchmarks/justfile bench-compare-latest all

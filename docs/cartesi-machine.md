@@ -6,8 +6,9 @@ from it. This page records the CM behavior those components depend on,
 especially behavior that is easy to assume wrongly. Everything here holds for
 the pinned version (`CARTESI_MACHINE_VERSION` in
 [`toolchain-pins.env`](../toolchain-pins.env), currently v0.23.0) and was
-checked against the emulator source at that tag. Re-check it, and the Dave pin
-under [rollup host semantics](#rollup-host-semantics), on every bump of either.
+checked against the emulator source at that tag. Re-check it on every bump of
+the emulator, and re-check the [rollup host semantics](#rollup-host-semantics)
+whenever the sling node's `MachineStf` changes too.
 
 ## Versions are all-or-nothing
 
@@ -19,7 +20,7 @@ release therefore invalidates every stored image, release tarball, and
 watchdog checkpoint: rebuild the canonical images and the watchdog test guest
 (the recipes reuse an image that exists), and start each new deployment's
 watchdog from a new state directory
-([upgrades](watchdog/operator-deployment.md#upgrades)). A patch release of the
+([upgrades](../sequencer/docs/watchdog/operator-deployment.md#upgrades)). A patch release of the
 same minor loads them and, by the emulator's design since 0.15.2, keeps the
 root hash; the pins name the exact release all the same. The kernel and guest
 tools are the ones the emulator release's `dependencies.lock` names, and move
@@ -45,7 +46,7 @@ not:
 - the emulator's minor release, even with every other input fixed (the machine
   identifiers and the microarchitecture's state are part of the root hash, and
   execution fixes change what runs), and its kernel (`toolchain-pins.env`);
-- the rootfs: what [`mkrootfs.py`](../sdk/guest/rootfs/mkrootfs.py) puts in
+- the rootfs: what [`mkrootfs.py`](../machine/guest/rootfs/mkrootfs.py) puts in
   it (the busybox of `BUSYBOX_SHA256`, `cartesi-init` from the
   `machine-guest-tools` submodule, `xhalt`, and two account files), and
   `xgenext2fs`. Nothing in it comes from a package repository or runs at build
@@ -57,7 +58,7 @@ not:
   (`cross-toolchain`) and a cold build is reproducible;
 - the dapp binary: the `rust-toolchain.toml` channel, every `Cargo.lock` entry
   in `canonical-app`'s build graph, the cross image digest in
-  `examples/canonical-app/Cross.toml`, `CROSS_VERSION`, libcmt's sources in the
+  `examples/wallet/canonical-app/Cross.toml`, `CROSS_VERSION`, libcmt's sources in the
   submodule (the cross image's C compiler builds them), and the static-linking
   flag in `.cargo/config.toml`. The build graph
   includes the proc macros and build-dependencies that only run on the host
@@ -69,14 +70,14 @@ not:
   machine; `cargo tree -p canonical-app --target all -e normal,build` lists a
   superset from any machine, and an update outside it leaves the binary
   byte-identical;
-- any source change in a guest crate (`sequencer-core`, `sdk/guest/*`,
-  `examples/app-core`, `examples/canonical-app`), even in code the guest never
+- any source change in a guest crate (`sequencer-core`, `machine/guest/*`,
+  `examples/wallet/app-core`, `examples/wallet/canonical-app`), even in code the guest never
   calls: recompiling a crate shifts its constants and code layout.
 
 The checkout path does not enter the hash, and `just canonical-print-build-hashes`
 prints all four inputs to compare; compare cold builds, since a warm `target/`
 can hold crates compiled before `rust-src` arrived. A move that is meant to preserve behavior is
-checked against [`tests/fixtures/consensus_vectors_v1.json`](../tests/fixtures/consensus_vectors_v1.json),
+checked against [`sequencer/tests/fixtures/consensus_vectors_v1.json`](../sequencer/tests/fixtures/consensus_vectors_v1.json),
 which pins the consensus bytes (EIP-712 hashes, signature recovery, SSZ, fee
 table, output payloads) natively and, through `canonical-test`'s golden cases,
 in the built image, where each signature variant is checked for running as the
@@ -88,16 +89,18 @@ on-chain hash.
 ## Rollup host semantics
 
 The Solidity step defines the per-input transition: Dave treats it as the
-authority, and the release CLI as no independent reference (Dave's
-`docs/computation-hash.md`). The watchdog follows two pinned implementations of
-it: Dave's sling node, `MachineStf` (`feed`, `run_big`, `restore_rejected`,
-`terminal_fixed`, `manual_yield_reason`) at dave@v3.0.0-beta.1, and the v0.23.0
+authority, and the release CLI as no independent reference (cartesi/dave,
+`docs/computation-hash.md`). The watchdog follows two implementations of it:
+the sling node's `MachineStf` (`feed`, `run_big`, `restore_rejected`,
+`terminal_fixed`, `manual_yield_reason`, in
+[`sling/node/src/engine/machine_stf.rs`](../sling/node/src/engine/machine_stf.rs)),
+which is in this repository, and the pinned v0.23.0
 CLI's epoch driver without a hash builder (`run_advance_state_epoch` and
 `run_advance_state_input`, running `run_to_stop` with the null builder), which
 is the test oracle. They differ only at the corners stated below, at the rule
 each qualifies; there the watchdog follows the step and sling, apart from the
 deliberate differences the
-[watchdog README](watchdog/README.md#why-it-is-built-this-way) lists.
+[watchdog README](../sequencer/docs/watchdog/README.md#why-it-is-built-this-way) lists.
 
 | Guest outcome after an input | Host action |
 |---|---|
@@ -109,11 +112,11 @@ A pending manual yield decides the outcome, as the step reads it: an
 `RX_ACCEPTED` yield takes the next input and an `RX_REJECTED` one reverts, even
 on the budget's last cycle or on a machine preset halted. A halt or an
 exhausted budget is a fixed point only with no yield pending (sling's
-`MachineStf::terminal_fixed` at dave@v3.0.0-beta.1).
+`MachineStf::terminal_fixed`).
 
 A host classifies a pending yield as the step does: `iflags.Y`, then tohost's
 device, command and reason, never its data field (sling's
-`MachineStf::manual_yield_reason` at dave@v3.0.0-beta.1). A guest that
+`MachineStf::manual_yield_reason`). A guest that
 bypasses libcmt can declare any data length, and `receive_cmio_request` clamps
 it to the 2 MiB TX buffer, on automatic yields too. The CLI reads every yield
 through it: it reverts a rejection and ends the epoch at an exception whatever
@@ -127,8 +130,8 @@ differ only on a preset image with both `iflags.H` and `iflags.Y` set, which
 execution never produces and our image recipes reject
 (`--assert-rolling-template` exits 2 on it): the step delivers the next input
 and the machine then stays halted, while the CLI ends the epoch at the halt, a
-case Dave's `docs/computation-hash.md` lists, as an unverified lead, among the
-CLI's named exclusions.
+case [`sling/docs/computation-hash.md`](../sling/docs/computation-hash.md)
+lists among the cases where the CLI is no reference (observed on v0.23.0).
 
 - The host reads the root hash, snapshots, then sends the input together with
   that root as the *revert root hash*. At an `RX_ACCEPTED` yield the emulator
@@ -144,8 +147,10 @@ CLI's named exclusions.
   over the RX buffer, which both take as an accept with the state unchanged.
   No chain input reaches it: the pinned InputBox (rollups-contracts
   `ROLLUPS_CONTRACTS_VERSION` in `toolchain-pins.env`) refuses an encoded
-  input over 65,536 bytes (`InputTooLarge`; Dave's
-  `LeafTournamentGasFixture` pins the same bound).
+  input over 65,536 bytes (`InputTooLarge`). PRT prices a leaf proof for an
+  input of that size (`LeafProofEnvelope.INPUT_BYTES` in cartesi/dave's
+  `test/fixtures/ReferenceProvider.sol`), and rollups-contracts holds the
+  InputBox to it (`test/consensus/dave/DaveConsensusProviderGas.t.sol`).
 - Each delivered advance sets the budget `imcyclemax` to the current mcycle
   plus 2^48 − 1, saturating at 2^64 − 1. Exhausting it with no halt or yield
   pending is a fixed point, not a reject. At realistic speeds this takes days,
@@ -161,14 +166,16 @@ CLI's named exclusions.
 A fixed point is permanent: once the canonical machine reaches one, no later
 input is ever processed for that application. The inputs still arrive: sling
 records each later input as a window that carries the frozen state and
-defends the epoch, which can never be staged (Dave's `docs/epoch-lifecycle.md`),
+defends the epoch, which can never be staged
+([`sling/docs/epoch-lifecycle.md`](../sling/docs/epoch-lifecycle.md)),
 and the CLI ends the epoch at the fixed point. Both hold the same state.
 
 Epochs change no machine state. Under Dave each epoch starts from the previous
 one's final state (`DaveConsensus` instantiates the next tournament from it;
 sling's `roll_epoch` re-registers it as the next epoch's first snapshot) and
 at the input after its last: sealing takes at most 2^24 pending inputs and
-leaves the excess to later epochs (Dave's `docs/epoch-lifecycle.md`). So the
+leaves the excess to later epochs
+([`sling/docs/epoch-lifecycle.md`](../sling/docs/epoch-lifecycle.md)). So the
 uninterrupted InputBox sequence is the machine's history.
 
 ## Storage, sharing, and snapshots
@@ -205,7 +212,7 @@ uninterrupted InputBox sequence is the machine's history.
   snapshots by destroying the machine, cloning its directory, and loading
   again. The CLI's `--revert-mode=stored` keeps one synced backup,
   `<directory>.revert`, replaced after every accepted input and cloned back
-  over the directory on a rejection or an inspect query. Dave's sling node
+  over the directory on a rejection or an inspect query. The sling node
   clones the directory after every accepted input, keeps running on the
   directory it wrote, and holds the clone as the rollback checkpoint. The
   CLI's default `--revert-mode=fork` instead forks a JSON-RPC machine server
@@ -259,7 +266,7 @@ answering an inspect query:
   kernel headers.
 - **The guest image holds no distribution.** Its root filesystem is a static
   busybox, `cartesi-init`, `xhalt`, two account files and the application, a
-  static musl binary ([`sdk/guest/rootfs`](../sdk/guest/rootfs)): no loader, no
+  static musl binary ([`machine/guest/rootfs`](../machine/guest/rootfs)): no loader, no
   shared library, and no package. `cartesi-init` runs every command as
   `busybox <applet>` and the image has no applet links, so an entrypoint or a
   helper script names busybox the same way.
@@ -279,7 +286,7 @@ answering an inspect query:
   or chowns. The upstream binaries do not run in this image, so the watchdog
   test guest ships a shell stand-in for `nvram`.
 - **trolley has no exception call.** A guest that must raise a CMIO exception
-  does it through `libcmt-sys` directly (see `watchdog/test-guest`).
+  does it through `libcmt-sys` directly (see `sequencer/watchdog/test-guest`).
 - **The last input stays in the machine.** The CMIO receive buffer keeps it,
   and it is part of the machine state: root hashes agree only for byte-identical
   inputs, metadata included.

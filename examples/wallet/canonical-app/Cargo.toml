@@ -1,0 +1,25 @@
+# Two guest executables: they run only inside the Cartesi Machine.
+# `build-dapp-devnet` and `build-dapp-sepolia` in this directory's justfile
+# build them for the machine's target (riscv64gc-unknown-linux-musl). The
+# library half is also compiled for a host, by the native tests in
+# `canonical-test`. See the root manifest's member list.
+[package]
+name = "canonical-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Canonical guest that runs the scheduler and the toy wallet in the Cartesi Machine"
+homepage.workspace = true
+repository.workspace = true
+readme = "../../../README.md"
+authors.workspace = true
+
+[dependencies]
+app-core = { path = "../app-core" }
+sequencer-core = { path = "../../../sequencer/sequencer-core" }
+trolley = { workspace = true }
+alloy-primitives = { workspace = true }
+rollups-types = { workspace = true }
+
+[dev-dependencies]
+k256 = { workspace = true }

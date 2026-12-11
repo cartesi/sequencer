@@ -1,28 +1,43 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # Nested justfiles as modules: `just watchdog <r>`, `just canonical <r>`,
-# `just bench <r>` (also `just <mod> --list`). The curated recipes below are
-# top-level shortcuts for the common cross-cutting operations.
-mod watchdog 'watchdog/justfile'
-mod canonical 'examples/canonical-app/justfile'
-mod bench 'tests/benchmarks/justfile'
+# `just bench <r>`, `just programs <r>`, `just sling <r>` (also
+# `just <mod> --list`). The curated recipes below are top-level shortcuts for
+# the common cross-cutting operations.
+
+# the watchdog: its tests, its native Lua modules, its doctor
+mod watchdog 'sequencer/watchdog/justfile'
+# the wallet example's guest: its dependencies, machine images and tests
+mod canonical 'examples/wallet/canonical-app/justfile'
+# the sequencer's benchmarks
+mod bench 'sequencer/tests/benchmarks/justfile'
+# the stock test programs the node's tests load
+mod programs 'machine/test-programs/justfile'
+# the sling node: setup, doctor, the ignored tests and the measurements
+mod sling 'sling/justfile'
 
 # ── Devnet dependency pins ───────────────────────────────────────────
-# The pre-deployed Anvil state published by the rollups-contracts release,
-# plus the forge-built MockERC20 fixture. Consumed by tests/harness — and
-# through it e2e, benchmarks, and the watchdog compare harness — so the
-# setup recipe lives here at the root; the versions come from toolchain-pins.env.
+# The pre-deployed Anvil states published by the rollups-contracts release,
+# plus the forge-built MockERC20 fixture. Consumed by sequencer/tests/harness
+# (and through it e2e, benchmarks, and the watchdog compare harness) and by
+# the node's tests (sling/node, sling/e2e), so the setup recipe lives here at
+# the root; the versions come from toolchain-pins.env.
+# The release publishes one state per tournament table. The tests load the
+# one with PRT's three-level test table, whose clocks are short enough for
+# a dispute in a test. The one under the plain name has PRT's production
+# table, and one test of the node's end-to-end crate starts on it.
 rollups_contracts_version := `grep '^ROLLUPS_CONTRACTS_VERSION=' toolchain-pins.env | cut -d= -f2`
 anvil_version := `sed -n 's/^FOUNDRY_VERSION=v//p' toolchain-pins.env`
-anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version
-anvil_dump_dir := "tests/.deps/" + anvil_dump_name
-anvil_dump_tar := "tests/.deps/" + anvil_dump_name + ".tar.gz"
-anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version + "/" + anvil_dump_name + ".tar.gz"
-root_anvil_dump_tar := anvil_dump_name + ".tar.gz"
-# The release publishes no checksum file, so the hash is pinned here
+production_anvil_dump_name := "cartesi-rollups-contracts-" + rollups_contracts_version + "-anvil-" + anvil_version
+anvil_dump_name := production_anvil_dump_name + "-three-level"
+anvil_dump_url := "https://github.com/cartesi/rollups-contracts/releases/download/v" + rollups_contracts_version
+anvil_dump_deps := "sequencer/tests/.deps"
+root_anvil_dump_dir := "provisional"
+# The release publishes no checksum file, so the hashes are pinned here
 # (trust-on-first-use, same model as toolchain-pins.env) to catch a
 # replaced/corrupted release asset.
-anvil_dump_sha256 := "e33bd8d641533667257046ca5c7626fdf265d3e617fabdd44ba589653e6fadc0"
+anvil_dump_sha256 := "9dd51ccc5814c28dabf0977d250e8215c31389a91abbf4635524fb5e6e526580"
+production_anvil_dump_sha256 := "b02a05b1e50985757c8b318dbbb769999f3c5e7b9e6b71c1449e6c13f0f4f879"
 
 default:
     @just --list
@@ -42,7 +57,7 @@ test-watchdog:
 test-watchdog-e2e:
     just watchdog test-e2e
 
-# Build the watchdog's vendored native Lua modules (lcurl, lfs) into .deps/lua.
+# Build the watchdog's vendored native Lua modules (lcurl, lfs) into sequencer/.deps/lua.
 watchdog-lua-deps:
     @just watchdog lua-deps
 
@@ -65,22 +80,59 @@ test-rollups-e2e: setup ensure-machine-image ensure-sepolia-machine-image
     cargo run -p rollups-e2e --bin rollups-e2e
 
 ensure-machine-image:
-    @test -d examples/canonical-app/out/canonical-machine-image || just canonical build-machine-image
+    @test -d examples/wallet/canonical-app/out/canonical-machine-image || just canonical build-machine-image
 
 ensure-sepolia-machine-image:
-    @test -d examples/canonical-app/out/canonical-machine-image-sepolia || just canonical build-machine-image-sepolia
+    @test -d examples/wallet/canonical-app/out/canonical-machine-image-sepolia || just canonical build-machine-image-sepolia
 
-# Rollups-contracts anvil dump (SHA256-verified) + tests/contracts fixtures.
-setup-devnet-deps:
-    @mkdir -p tests/.deps
-    @if [[ ! -f {{anvil_dump_tar}} ]]; then if [[ -f {{root_anvil_dump_tar}} ]]; then cp {{root_anvil_dump_tar}} {{anvil_dump_tar}}; else wget {{anvil_dump_url}} -O {{anvil_dump_tar}}; fi; fi
-    @echo "{{anvil_dump_sha256}}  {{anvil_dump_tar}}" | shasum -a 256 -c - >/dev/null || { echo "SHA256 mismatch for {{anvil_dump_tar}} — delete it and re-run 'just setup'"; exit 1; }
-    @if [[ ! -f {{anvil_dump_dir}}/state.json ]]; then rm -rf {{anvil_dump_dir}}; mkdir -p {{anvil_dump_dir}}; tar -xzf {{anvil_dump_tar}} -C {{anvil_dump_dir}}; fi
-    forge build --root tests/contracts
+# One Anvil dump of the rollups-contracts release under sequencer/tests/.deps:
+# fetched (from the repository if a copy is there), SHA256-verified, unpacked.
+# The recipe leaves nothing for a person to delete. An archive already there
+# that is not the pinned one is fetched again, and the state is unpacked
+# again unless it came from the pinned archive: `.archive-sha256` beside
+# `state.json` holds the hash of the archive it was unpacked from.
+[private]
+anvil-dump name sha256:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    archive="{{anvil_dump_deps}}/{{name}}.tar.gz"
+    state="{{anvil_dump_deps}}/{{name}}"
+    source="{{anvil_dump_url}}/{{name}}.tar.gz"
+    if [[ -f "{{root_anvil_dump_dir}}/{{name}}.tar.gz" ]]; then
+        source="{{root_anvil_dump_dir}}/{{name}}.tar.gz"
+    fi
+    machine/test-programs/script/fetch.sh "$source" "{{sha256}}" "$archive"
+    if [[ "$(cat "$state/.archive-sha256" 2>/dev/null)" != "{{sha256}}" ]]; then
+        rm -rf "$state" "$state.unpacking"
+        mkdir -p "$state.unpacking"
+        tar -xzf "$archive" -C "$state.unpacking"
+        echo "{{sha256}}" > "$state.unpacking/.archive-sha256"
+        mv "$state.unpacking" "$state"
+    fi
 
+# Fails unless the state unpacked under that name came from the pinned archive.
+[private]
+anvil-dump-ready name sha256:
+    @[[ "$(cat "{{anvil_dump_deps}}/{{name}}/.archive-sha256" 2>/dev/null)" == "{{sha256}}" ]] || { \
+        echo "doctor: the devnet state {{name}} is missing or is not the pinned one; run 'just sling setup'"; exit 1; }
+
+# Both devnet states of the rollups-contracts release, where the tests load them.
+devnet-states: (anvil-dump anvil_dump_name anvil_dump_sha256) (anvil-dump production_anvil_dump_name production_anvil_dump_sha256)
+
+# What `just sling doctor` asks about them.
+[private]
+devnet-states-ready: (anvil-dump-ready anvil_dump_name anvil_dump_sha256) (anvil-dump-ready production_anvil_dump_name production_anvil_dump_sha256)
+
+# Both devnet states + the sequencer/tests/contracts fixtures.
+setup-devnet-deps: devnet-states
+    forge build --root sequencer/tests/contracts
+
+# `just sling setup` is the part the node's tests need.
+# everything the tests of the whole repository need
 setup:
     git submodule update --init
     just canonical download-deps
+    just sling setup
     just setup-devnet-deps
     just watchdog-lua-deps
 
@@ -102,8 +154,8 @@ canonical-print-build-hashes:
 clean:
     cargo clean
     rm -rf sequencer-data
-    rm -rf tests/.deps
-    rm -rf tests/contracts/out tests/contracts/cache
+    rm -rf sequencer/tests/.deps
+    rm -rf sequencer/tests/contracts/out sequencer/tests/contracts/cache
     just canonical clean
     just bench clean
 

@@ -1,17 +1,30 @@
 name: CI
 
-# Pull requests, plus pushes to main and release tags; a branch is checked
-# through its PR, so it does not also run on push.
+# Pull requests and pushes to main; a branch is checked through its PR, so it
+# does not also run on push. A release tag does not start this workflow by
+# itself: the release workflow calls it on the tagged commit, and publishes
+# nothing unless it passed (release.yml).
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_call:
+    inputs:
+      # What every job checks out. A release names its tag's commit, because
+      # on a dispatch the event's commit is the branch the workflow came from
+      # and not the tag. Empty, as on a pull request and on a push, is the
+      # event's commit.
+      ref:
+        type: string
+        default: ""
 
 # A new push to a PR cancels that PR's older run. Every other run is its own
-# group, so runs on main and tags are never cancelled or queued.
+# group, so runs on main are never cancelled or queued. The group's name is
+# written out and not read from `github.workflow`: called by a release, this
+# workflow sees the release's name there, and a group that a called workflow
+# shares with its caller cancels the caller.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -31,6 +44,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
           # libcmt is built from the machine-guest-tools submodule.
           submodules: true
@@ -62,7 +76,7 @@ jobs:
             shellcheck
 
       - name: Shell lint
-        run: shellcheck scripts/*.sh watchdog/sequencer-watchdog watchdog/test-guest/nvram.sh
+        run: shellcheck scripts/*.sh sequencer/c-application-smoke.sh sequencer/watchdog/lua-deps.sh sequencer/watchdog/docker-smoke.sh sequencer/watchdog/sequencer-watchdog sequencer/watchdog/test-guest/nvram.sh sling/*.sh machine/test-programs/script/*.sh
 
       # canonical-test links the emulator through testsi's cartesi-machine
       # bindings, so the workspace build needs the pinned CM .deb and the
@@ -73,6 +87,18 @@ jobs:
           version: ${{ env.CARTESI_MACHINE_VERSION }}
           sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
           sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
+
+      - name: Install just
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      # The bindings' tests and the node's tests load these two images. The
+      # devnet states are left out: no test of this job loads one.
+      - name: Build the stock test programs
+        run: |
+          just programs download-deps
+          just programs build-programs
 
       # rust-toolchain.toml is the only Rust pin; it lists rustfmt and clippy.
       - name: Install Rust toolchain
@@ -96,19 +122,19 @@ jobs:
         run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
 
       - name: Watchdog Lua lint
-        run: cd watchdog && luacheck --no-color *.lua tests/*.lua tests/fixtures/*.lua
+        run: cd sequencer/watchdog && luacheck --no-color *.lua tests/*.lua tests/fixtures/*.lua
 
       - name: Watchdog Lua unit tests
         run: |
-          bash scripts/watchdog-lua-deps.sh
-          lua5.4 watchdog/tests/run.lua
+          bash sequencer/watchdog/lua-deps.sh
+          lua5.4 sequencer/watchdog/tests/run.lua
 
       - name: Test
         timeout-minutes: 15
         run: cargo test --workspace --all-targets --all-features --locked
 
       - name: C application archive and downstream consumer
-        run: bash scripts/ci-c-application-smoke.sh
+        run: bash sequencer/c-application-smoke.sh
 
   openapi:
     runs-on: ubuntu-24.04
@@ -118,6 +144,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Load toolchain pins
@@ -129,6 +156,7 @@ jobs:
           node-version: 22
 
       - name: Lint OpenAPI definition
+        working-directory: sequencer
         run: npx --yes "@redocly/cli@${REDOCLY_CLI_VERSION}" lint openapi.yaml
 
   # Policy in deny.toml: crate sources block; advisories report without
@@ -141,6 +169,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Load toolchain pins
@@ -161,6 +190,91 @@ jobs:
         continue-on-error: true
         run: cargo deny --locked check advisories
 
+  # The node's tests that the `rust` job leaves ignored: they need a chain,
+  # run real machines for minutes, need the network, or need Docker. Each is
+  # a recipe of sling/justfile, the one its ignore message names.
+  sling:
+    runs-on: ubuntu-24.04
+    needs: rust
+    # A run that starts with no cache compiles the node twice (debug for
+    # the tests, release for the end-to-end test) and then runs every
+    # recipe below: an estimated 35 to 50 minutes on this runner, an hour
+    # at worst. The limit is twice that, so that it stops a job that hangs
+    # and not one that is slow.
+    timeout-minutes: 120
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          # The root `just setup` initializes submodules. This job runs the
+          # node's part of it, and a checkout without credentials could not
+          # initialize them later, so they come with the checkout.
+          submodules: true
+
+      - name: Load toolchain pins
+        uses: ./.github/actions/load-toolchain-pins
+
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libclang-dev libslirp-dev
+
+      - name: Install cartesi-machine
+        uses: ./.github/actions/install-cartesi-machine
+        with:
+          version: ${{ env.CARTESI_MACHINE_VERSION }}
+          sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
+          sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
+
+      # rust-toolchain.toml is the only Rust pin.
+      - name: Install Rust toolchain
+        run: rustup set profile minimal && rustup toolchain install
+
+      - name: Cache Rust artifacts
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+      - name: Install Foundry
+        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: ${{ env.FOUNDRY_VERSION }}
+
+      - name: Install just
+        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: just@${{ env.JUST_VERSION }}
+
+      # The recipe a developer runs. The test recipes that load what it
+      # prepares check it first (`just sling doctor`).
+      - name: Stock test programs and the devnet states
+        run: just sling setup
+
+      - name: Computation-hash corpus through the released command line
+        run: just sling test-computation-hash-corpus-cli
+
+      - name: Reference command line goldens
+        run: just sling test-reference-cli-goldens
+
+      - name: KMS signer against LocalStack
+        run: just sling test-kms
+
+      - name: Engine against real machines
+        run: just sling test-engine-machine
+
+      - name: Computation-hash corpus through the node
+        run: just sling test-computation-hash-corpus-node
+
+      - name: Workers against Anvil over the devnet state
+        run: just sling test-harness
+
+      # The claim is about what ships, so the test starts a release build.
+      - name: The release build of the node, end to end
+        run: |
+          cargo build --release --locked -p cartesi-sling-node
+          CARTESI_SLING_NODE_BIN="${PWD}/target/release/cartesi-sling-node" just sling test-e2e
+
   rollups-e2e:
     runs-on: ubuntu-24.04
     needs: rust
@@ -170,6 +284,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
           # libcmt is built from the machine-guest-tools submodule.
           submodules: true
@@ -207,7 +322,7 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rollups-e2e-logs-${{ github.run_attempt }}
-          path: tests/e2e/results/*.log
+          path: sequencer/tests/e2e/results/*.log
           retention-days: 7
           if-no-files-found: ignore
 
@@ -221,6 +336,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.ref }}
           persist-credentials: false
 
       - name: Load toolchain pins
@@ -230,4 +346,27 @@ jobs:
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build and smoke-test watchdog image
-        run: bash scripts/ci-watchdog-docker-smoke.sh
+        run: bash sequencer/watchdog/docker-smoke.sh
+
+  # The one check the main branch requires, by this job's id. It needs every
+  # other job of this workflow and passes only if each of them succeeded, so
+  # `needs` has to name them all: scripts/verify-action-pins.sh fails if a job
+  # is missing from it. It runs always, because a job whose dependency failed
+  # is skipped, and GitHub counts a skipped required check as passed.
+  # No job of this workflow has a path condition, for the same reason: a list
+  # of paths that misses a file skips the tests of what changed and shows
+  # green. The jobs run side by side, so running them all costs no waiting.
+  required:
+    if: ${{ always() }}
+    needs: [rust, openapi, cargo-deny, sling, rollups-e2e, watchdog-docker]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+
+    steps:
+      - name: Every other job succeeded
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          set -euo pipefail
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "${NEEDS}"
+          jq -e 'length > 0 and all(.[]; .result == "success")' <<< "${NEEDS}" > /dev/null

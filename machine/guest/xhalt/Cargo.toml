@@ -1,0 +1,13 @@
+# A guest executable: it runs only inside the Cartesi Machine. The image
+# recipes that build a guest build it too, for the machine's target
+# (riscv64gc-unknown-linux-musl). See the root manifest's member list.
+[package]
+name = "xhalt"
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2021"
+description = "Halts the Cartesi Machine with the entrypoint's exit status"
+publish = false
+
+[dependencies]
+libc = "0.2"

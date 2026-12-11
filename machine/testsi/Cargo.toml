@@ -1,0 +1,20 @@
+[package]
+name = "testsi"
+version = "0.1.0"
+license = "Apache-2.0"
+edition = "2021"
+description = "Host-side test harness that drives a stored Cartesi Machine rollup image"
+publish = false
+
+[dependencies]
+testsi-macros = { path = "./testsi-macros" }
+rollups-types = { workspace = true }
+
+# The Cartesi Machine bindings (machine/bindings). They link the installed
+# emulator named by LIBCARTESI_PATH / INCLUDECARTESI_PATH (exported by the dev
+# flake and by CI's CM .deb install) and build none.
+cartesi-machine = { workspace = true }
+
+inventory = "0.3"
+libtest-mimic = { workspace = true }
+thiserror = { workspace = true }
