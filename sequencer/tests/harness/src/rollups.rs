@@ -263,6 +263,22 @@ impl ManagedAnvil {
 
         wait_for_rpc_readiness(endpoint.as_str(), &mut child, DEFAULT_ANVIL_START_TIMEOUT).await?;
 
+        // A loaded state brings its clock: Anvil 1.10.1 stamps the blocks
+        // after it from the state's last timestamp, where 1.5.1 took the
+        // wall clock. The sequencer measures the age of its L1 view against
+        // the wall clock, so the chain starts at it.
+        let now = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|err| io_other(format!("the wall clock is before the epoch: {err}")))?
+            .as_secs();
+        ProviderBuilder::new()
+            .connect(endpoint.as_str())
+            .await
+            .map_err(|err| io_other(format!("failed to connect anvil provider: {err}")))?
+            .anvil_set_time(now)
+            .await
+            .map_err(|err| io_other(format!("failed to set Anvil's clock: {err}")))?;
+
         Ok(Self {
             child,
             shutdown_timeout: DEFAULT_ANVIL_SHUTDOWN_TIMEOUT,
