@@ -222,17 +222,19 @@ which the test mines in one call. Nothing is disputed, so the table's
 second level is never built against a chain. The test takes about 11 s and
 runs beside the first.
 
-A run can fail on Anvil alone. Anvil 1.5.1 answers a call pinned to the
-current head from its live state, so while it mines a block a call pinned
-to block H can be answered with the state of H + 1. Measured on that build
-in cartesi/dave: of calls pinned by block hash while one transaction was
-mined, compared with the same call repeated afterwards, 17 to 19 of 20
-rounds had a wrong answer, over two runs. The node pins its reads by block
-hash and fails closed: a tick whose reads disagree is given up and retried
-at the next, with a WARN line (`... failed, retrying next tick`), and this
-test fails on that line. The harness is not exposed, because there the
-test mines between ticks. The remedy is an Anvil without that behaviour
-(the backlog, Build, dependencies and release).
+The node pins its reads by block hash and fails closed: a tick whose
+reads disagree is given up and retried at the next, with a WARN line
+(`... failed, retrying next tick`), and this test fails on that line. So
+the test needs an Anvil that answers a pinned call from the pinned block.
+Anvil 1.5.1 did not: it answered a call pinned to the current head from
+its live state, so while it mined a block a call pinned to block H could
+get the state of H + 1, and a run could fail on Anvil alone. The harness
+was not exposed, because there the test mines between ticks. The measure
+is a call pinned by block hash while one transaction is mined, compared
+with the same call repeated afterwards: 48 to 96 of 200 rounds had a
+wrong answer on 1.5.1, over four runs, and none of 800 on 1.10.1, the
+pinned version. Measure a later version the same way before the pin
+moves to it.
 
 ## `tests/engine_machine.rs` and the reference command line
 
@@ -289,7 +291,10 @@ From a clone, before any tag:
    table, the state the tests load. The two devnets write the same files
    (`make devnet`, `make devnet-three-level`), so a clone holds the last
    one built and each is packed before the next is built. The packing
-   needs GNU tar.
+   needs GNU tar. Build with the Foundry version this repository pins
+   (`FOUNDRY_VERSION` in `toolchain-pins.env`): a state loads only in the
+   Anvil version that wrote it, the archive's name carries that version,
+   and Forge's version decides how the crate spells a Solidity enum.
 2. Here, a `[patch.crates-io]` entry in the root `Cargo.toml` names a copy
    of that crate, and the requirement there asks for the version the crate
    declares. A copy inside this tree also goes in the workspace's

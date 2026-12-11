@@ -605,12 +605,6 @@ read or run.
 - Bump the Rust toolchain (`rust-toolchain.toml`). A new compiler moves the
   guest image by itself, so it goes in alone, with the image hashes before and
   after.
-- Bump Foundry together with cartesi/rollups-contracts and cartesi/dave. The
-  pin here stays at the version those two build with, because the devnet state
-  the tests load is tied to its Anvil. The move that is wanted is to an Anvil
-  that does not answer a call pinned to the current head from the next block's
-  state. `sling/docs/test-harness.md` (The end-to-end test) says how that was
-  measured on the pinned build; measure the candidate the same way first.
 - sha2 0.11 in the sequencer: it drops the `io::Write` implementation through
   which a snapshot file is hashed (`egress/api/snapshot.rs`), so it is a source
   change in that code. Take it when alloy moves to that line, which is when

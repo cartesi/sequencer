@@ -106,8 +106,9 @@ impl World {
             .erased();
         // Reproducible blocks: one second apart from the bundle's last
         // timestamp, so inputs (InputBox stamps them) and every hash
-        // derived from them repeat across runs. Without the reset, the
-        // first block after loading the state takes the wall clock.
+        // derived from them repeat across runs. Without the reset, Anvil
+        // stamps the first block after the loaded state from a running
+        // clock.
         let head = provider
             .get_block(BlockId::latest())
             .await?
