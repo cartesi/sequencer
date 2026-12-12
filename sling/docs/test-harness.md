@@ -23,18 +23,21 @@ and they need what `just sling setup` prepares: the stock test programs and
 both devnet states. `just sling doctor` checks that those are there and are
 the pinned ones, and that `LIBCARTESI_PATH` names the emulator's library;
 the recipes that load a program or a state run it first, so a checkout that
-is behind its pins after a pull stops there and names the fix. CI's `sling`
-job (`.github/workflows/ci.yml`) runs `just sling setup` and then every
-test recipe but `test-live-rpc`: `just
-sling test-computation-hash-corpus-cli`, `just sling
-test-reference-cli-goldens`, `just sling test-kms`, `just sling
-test-engine-machine`, `just sling test-computation-hash-corpus-node` and
-`just sling test-harness`; its last step builds the node's release binary
-and runs `just sling test-e2e` on it. `just sling test-kms` is the only Rust test that
-needs Docker; it first checks that Docker answers
-(`sling/ensure-docker.sh`), because the test's container fails confusingly
-under a sleeping Docker Desktop, which the check wakes on macOS and names
-elsewhere.
+is behind its pins after a pull stops there and names the fix. CI
+(`.github/workflows/ci.yml`) runs every test recipe but `test-live-rpc`, in
+three jobs side by side, each after `just sling setup` and one for each
+thing the recipes build. `sling-engine` builds the engine's test binary and
+runs `just sling test-computation-hash-corpus-cli`, `just sling
+test-reference-cli-goldens`, `just sling test-engine-machine` and `just
+sling test-computation-hash-corpus-node`. `sling-harness` builds the
+library's and runs `just sling test-kms` and `just sling test-harness`.
+`sling-e2e` builds the node's release binary and runs `just sling test-e2e`
+on it. They are three jobs because in one, in a row, they took 32 minutes
+on GitHub's runner, 12 of them in the harness, which runs one test at a
+time. `just sling test-kms` is the only Rust test that needs Docker; it
+first checks that Docker answers (`sling/ensure-docker.sh`), because the
+test's container fails confusingly under a sleeping Docker Desktop, which
+the check wakes on macOS and names elsewhere.
 
 ## What each layer establishes
 

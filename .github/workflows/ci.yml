@@ -193,15 +193,22 @@ jobs:
   # The node's tests that the `rust` job leaves ignored: they need a chain,
   # run real machines for minutes, need the network, or need Docker. Each is
   # a recipe of sling/justfile, the one its ignore message names.
-  sling:
+  #
+  # They are three jobs side by side, one for each thing the recipes build:
+  # the engine's test binary here, the library's in `sling-harness`, and
+  # the node's release build in `sling-e2e`. In one job, in a row, they took
+  # 32 minutes on this runner with a cache and 44 without, and the harness
+  # was 12 of the 32, because it runs one test at a time. Each job repeats
+  # the setup, a minute and a half, and keeps a cache of its own.
+  #
+  # By that job's two runs, the two slower jobs take 15 to 20 minutes: 15
+  # with a cache, 20 with none and on a machine a quarter slower. The limit
+  # is three times that, so that it stops a job that hangs and not one that
+  # is slow.
+  sling-engine:
     runs-on: ubuntu-24.04
     needs: rust
-    # A run that starts with no cache compiles the node twice (debug for
-    # the tests, release for the end-to-end test) and then runs every
-    # recipe below: an estimated 35 to 50 minutes on this runner, an hour
-    # at worst. The limit is twice that, so that it stops a job that hangs
-    # and not one that is slow.
-    timeout-minutes: 120
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -217,39 +224,8 @@ jobs:
       - name: Load toolchain pins
         uses: ./.github/actions/load-toolchain-pins
 
-      - name: Install system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libclang-dev libslirp-dev
-
-      - name: Install cartesi-machine
-        uses: ./.github/actions/install-cartesi-machine
-        with:
-          version: ${{ env.CARTESI_MACHINE_VERSION }}
-          sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
-          sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
-
-      # rust-toolchain.toml is the only Rust pin.
-      - name: Install Rust toolchain
-        run: rustup set profile minimal && rustup toolchain install
-
-      - name: Cache Rust artifacts
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-
-      - name: Install Foundry
-        uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
-        with:
-          version: ${{ env.FOUNDRY_VERSION }}
-
-      - name: Install just
-        uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
-        with:
-          tool: just@${{ env.JUST_VERSION }}
-
-      # The recipe a developer runs. The test recipes that load what it
-      # prepares check it first (`just sling doctor`).
-      - name: Stock test programs and the devnet states
-        run: just sling setup
+      - name: Setup the node's tests
+        uses: ./.github/actions/setup-sling-tests
 
       - name: Computation-hash corpus through the released command line
         run: just sling test-computation-hash-corpus-cli
@@ -257,17 +233,57 @@ jobs:
       - name: Reference command line goldens
         run: just sling test-reference-cli-goldens
 
-      - name: KMS signer against LocalStack
-        run: just sling test-kms
-
       - name: Engine against real machines
         run: just sling test-engine-machine
 
       - name: Computation-hash corpus through the node
         run: just sling test-computation-hash-corpus-node
 
+  sling-harness:
+    runs-on: ubuntu-24.04
+    needs: rust
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          # As in `sling-engine`.
+          submodules: true
+
+      - name: Load toolchain pins
+        uses: ./.github/actions/load-toolchain-pins
+
+      - name: Setup the node's tests
+        uses: ./.github/actions/setup-sling-tests
+
+      - name: KMS signer against LocalStack
+        run: just sling test-kms
+
       - name: Workers against Anvil over the devnet state
         run: just sling test-harness
+
+  sling-e2e:
+    runs-on: ubuntu-24.04
+    needs: rust
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+          # As in `sling-engine`.
+          submodules: true
+
+      - name: Load toolchain pins
+        uses: ./.github/actions/load-toolchain-pins
+
+      - name: Setup the node's tests
+        uses: ./.github/actions/setup-sling-tests
 
       # The claim is about what ships, so the test starts a release build.
       - name: The release build of the node, end to end
@@ -358,7 +374,7 @@ jobs:
   # green. The jobs run side by side, so running them all costs no waiting.
   required:
     if: ${{ always() }}
-    needs: [rust, openapi, cargo-deny, sling, rollups-e2e, watchdog-docker]
+    needs: [rust, openapi, cargo-deny, sling-engine, sling-harness, sling-e2e, rollups-e2e, watchdog-docker]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
 

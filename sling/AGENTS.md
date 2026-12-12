@@ -81,9 +81,10 @@ The recipes need what `just sling setup` prepares: the stock programs in
 `machine/test-programs/` and both devnet states. `just sling doctor` says
 what is missing, the emulator's library included, and the recipes that load
 a program or a state run it first. Every ignored test names the
-recipe that runs it, and CI's `sling` job runs the `just sling` recipes above;
-`just sling test-live-rpc` runs against third-party providers and stays out of
-CI. To run them against a PRT or a `DaveConsensus` that no release carries,
+recipe that runs it, and CI's three `sling-` jobs run the `just sling`
+recipes above; `just sling test-live-rpc` runs against third-party
+providers and stays out of CI. To run them against a PRT or a
+`DaveConsensus` that no release carries,
 see [`docs/test-harness.md`](docs/test-harness.md#against-unreleased-contracts).
 
 ## Change discipline

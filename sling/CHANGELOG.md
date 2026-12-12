@@ -122,8 +122,8 @@ below. Data directories from v3.0.0-beta.1 stay valid.
   for the default tests, and `just sling <recipe>` for each ignored group
   (the harness against Anvil, the engine on real machines, the
   computation-hash corpus, the reference command line's goldens, KMS, the
-  end-to-end test). Each ignored test names its recipe, and CI's `sling`
-  job runs every one except `just sling test-live-rpc`.
+  end-to-end test). Each ignored test names its recipe, and CI's `sling-`
+  jobs run every one except `just sling test-live-rpc`.
 - The Lua client and the end-to-end scenarios that ran the node against it
   are not in this repository. One end-to-end test stands where they did
   (`sling/e2e/`, `just sling test-e2e`): it starts the built node against

@@ -1,0 +1,48 @@
+name: "Setup the sling node's tests"
+description: "Install what the node's ignored tests build with and prepare what they load: system libraries, cartesi-machine, Rust (rust-toolchain.toml) with its build cache, Foundry and just at the toolchain-pins.env versions, then `just sling setup` (run ./.github/actions/load-toolchain-pins first)."
+
+runs:
+  using: composite
+  steps:
+    - name: Require toolchain pins
+      shell: bash
+      run: ': "${CARTESI_MACHINE_VERSION:?run ./.github/actions/load-toolchain-pins first}"'
+
+    - name: Install system dependencies
+      shell: bash
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y libclang-dev libslirp-dev
+
+    - name: Install cartesi-machine
+      uses: ./.github/actions/install-cartesi-machine
+      with:
+        version: ${{ env.CARTESI_MACHINE_VERSION }}
+        sha256-amd64: ${{ env.CARTESI_MACHINE_SHA256_AMD64 }}
+        sha256-arm64: ${{ env.CARTESI_MACHINE_SHA256_ARM64 }}
+
+    # rust-toolchain.toml is the only Rust pin.
+    - name: Install Rust toolchain
+      shell: bash
+      run: rustup set profile minimal && rustup toolchain install
+
+    # The cache's key carries the id of the job that runs this action, so
+    # each job keeps a cache of what it builds and of nothing else.
+    - name: Cache Rust artifacts
+      uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+
+    - name: Install Foundry
+      uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+      with:
+        version: ${{ env.FOUNDRY_VERSION }}
+
+    - name: Install just
+      uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+      with:
+        tool: just@${{ env.JUST_VERSION }}
+
+    # The recipe a developer runs. The test recipes that load what it
+    # prepares check it first (`just sling doctor`).
+    - name: Stock test programs and the devnet states
+      shell: bash
+      run: just sling setup
