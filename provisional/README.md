@@ -41,15 +41,23 @@ Every address in the two devnet states is provisional. An address follows
 its contract's bytecode, the metadata hash included, and that hash covers
 the compiler's settings as well as the sources. So an address moves if a
 source the contract is compiled from changes before the release, or if a
-setting does. One build moved every address of rollups-contracts that
-way, when the directory of one of its dependencies was renamed. The last
-build, the first with Foundry 1.10.1, moved five of the twenty: that
-version's formatter lays out two sources of rollups-contracts and two of
-PRT differently, which changes their hash and nothing they do, and the
-five are the factories that hold or name the bytecode of those sources
-(`ApplicationFactory`, `QuorumFactory`, `SelfHostedApplicationFactory`,
-`DaveAppFactory`, `MultiLevelTournamentFactory`). The three addresses
-this repository holds (step 4 below) are not among them.
+setting does. Two builds moved every address of rollups-contracts that
+way, with no source of a contract changed. One came when the directory
+of one of its dependencies was renamed. The other is the last build,
+when rollups-contracts and PRT moved to forge-std 1.17.0: Soldeer names a
+dependency's remapping by its version, and the list of remappings is in
+every contract's metadata, whether the contract imports that dependency
+or not. That build moved PRT's addresses as well, so all twenty of each
+state. The three addresses this repository holds (step 4 below) moved
+both times.
+
+The build between those two, the first with Foundry 1.10.1, moved five
+of the twenty: that version's formatter lays out two sources of
+rollups-contracts and two of PRT differently, which changes their hash
+and nothing they do, and the five are the factories that hold or name
+the bytecode of those sources (`ApplicationFactory`, `QuorumFactory`,
+`SelfHostedApplicationFactory`, `DaveAppFactory`,
+`MultiLevelTournamentFactory`).
 
 ## The commit that removes it
 
