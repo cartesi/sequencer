@@ -454,23 +454,6 @@ and the ones marked cartesi/dave stayed there.
   clocks, in 7 s. What it takes is the devnet state as a parameter of the
   harness (`blockchain_reader/test_utils.rs`, `harness/mod.rs`) and the
   one test.
-- The order of `ITournament.BondDisposition`. The node reads a bond's
-  disposition as a number and holds the four names as constants in
-  declaration order (`sling/node/src/epoch_manager/recovery.rs`); the
-  binding carries the enum as a bare `uint8`, so the names cannot come
-  from it. In cartesi/dave a test compared the constants with the
-  interface's source, which is not here. They match the interface today.
-  If a PRT release reordered the enum, the harness's bond tests would
-  fail without naming the cause, with one exception. Tried, by swapping
-  the node's constants two at a time: each swap that moves
-  `TOURNAMENT_RUNNING` or `RECOVERABLE` fails three harness tests, and the
-  swap of `NO_WINNER` and `RECOVERED` passes them all. The node treats
-  those two alike but in one place: under that swap it would send
-  `tryRecoveringBond` again for a bond already recovered, until the
-  recovery is final, and the contract answers such a call without effect.
-  Wanted: one assertion in a harness test that the disposition a
-  recovered root reports is the node's `RECOVERED`; or the names from the
-  contracts crate, if rollups-contracts exports them.
 - A dispute on the two-level tournament table of a production deployment.
   The end-to-end crate settles two undisputed epochs on the release's
   devnet state that carries it; its dispute runs on the three-level test
