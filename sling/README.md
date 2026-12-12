@@ -324,9 +324,9 @@ who starts from the `anvil --load-state <file>` that release documents:
 On an Anvil that mines nothing the node starts, finds the application and
 waits, and it logs no error: on Anvil's chain id it does not raise the alarm
 it raises elsewhere for a head that stopped advancing. The other settings in
-that code (no base fee, a larger block gas limit, one second between blocks,
-no state history on disk) serve the tests, and each says why where it is
-set.
+that code (no base fee, a larger block gas limit, the limit of 2^24 gas on a
+transaction enforced, one second between blocks, no state history on disk)
+serve the tests, and each says why where it is set.
 
 ## Operator notes
 

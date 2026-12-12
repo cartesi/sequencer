@@ -58,7 +58,13 @@ elsewhere.
   (`state.json`, which `just sling setup` unpacks under
   `sequencer/tests/.deps/`, the same state the sequencer's tests use); each
   test deploys one application on it through the release's
-  `DaveAppFactory` (`src/blockchain_reader/test_utils.rs`).
+  `DaveAppFactory` (`src/blockchain_reader/test_utils.rs`). Anvil is
+  started with `--enable-tx-gas-limit`, here and in the end-to-end crate:
+  it then refuses a transaction whose gas limit is above 2^24, as a chain
+  does since Osaka (EIP-7825). Anvil 1.10.1 knows the rule and leaves it
+  off unless asked. `the_test_chain_refuses_a_limit_over_the_cap`
+  (`src/provider.rs`) holds that this chain takes a limit of exactly the
+  node's cap and refuses one gas more.
 - The node against real providers: `tests/live_rpc.rs`
   (`just sling test-live-rpc`, with provider URLs in the environment)
   fetches a busy contract's logs over one ingestion chunk and twelve

@@ -247,6 +247,10 @@ impl ManagedAnvil {
         let stderr_log = stdout_log.try_clone()?;
 
         let (endpoint, http_addr) = build_local_endpoint()?;
+        // `--enable-tx-gas-limit`: a chain refuses a transaction whose gas
+        // limit is above 2^24 since Osaka (EIP-7825). Anvil 1.10.1 knows the
+        // rule and leaves it off unless asked, and without it a batch no
+        // live chain would take passes here.
         let mut child = Command::new("anvil")
             .arg("--host")
             .arg("127.0.0.1")
@@ -254,6 +258,7 @@ impl ManagedAnvil {
             .arg(http_addr.rsplit(':').next().expect("port"))
             .arg("--slots-in-an-epoch")
             .arg(DEFAULT_ANVIL_SLOTS_IN_EPOCH.to_string())
+            .arg("--enable-tx-gas-limit")
             .arg("--load-state")
             .arg(path_as_str(state_path.as_path())?)
             .stdout(Stdio::from(stdout_log))

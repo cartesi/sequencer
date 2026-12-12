@@ -79,6 +79,11 @@ pub async fn mine_blocks(provider: &impl Provider, count: u64) -> Result<()> {
 /// latest. Pinned reads are served from the ~500 most recent states, which
 /// anvil keeps in memory. By default it moves older ones to a dir under
 /// ~/.foundry/anvil/tmp and never removes that dir on exit (anvil 1.5).
+///
+/// `--enable-tx-gas-limit` makes Anvil refuse a transaction whose gas limit
+/// is above 2^24, as a chain does since Osaka (EIP-7825). Anvil 1.10.1 knows
+/// the rule and leaves it off unless asked, and without it a transaction no
+/// live chain would take passes here.
 pub fn spawn_anvil() -> AnvilInstance {
     Anvil::default()
         .args([
@@ -90,6 +95,7 @@ pub fn spawn_anvil() -> AnvilInstance {
             anvil_state_path().to_str().unwrap(),
             "--block-base-fee-per-gas",
             "0",
+            "--enable-tx-gas-limit",
         ])
         .spawn()
 }

@@ -72,7 +72,7 @@ cargo run -p benchmarks --bin compare_latest --release -- --results-dir sequence
 
 ## Notes
 
-- Self-contained variants launch `anvil --load-state` from the preloaded rollups dump under `sequencer/tests/.deps/`; run `just setup` first.
+- Self-contained variants launch `anvil --load-state` from the preloaded rollups dump under `sequencer/tests/.deps/`; run `just setup` first. The harness starts Anvil with `--enable-tx-gas-limit`, as it does for the end-to-end tests and `just devnet`, so the chain refuses a transaction whose gas limit is above 2^24, as a live chain does (EIP-7825).
 - Self-contained sweeps run the load clients and sequencer on the same machine. At high concurrency the clients can starve the sequencer, producing a throughput plateau and rising latency without offering more usable server load. Treat this as host-level regression evidence, not the sequencer's capacity ceiling; use a separate-machine load generator for capacity measurement.
 - Self-contained variants also deploy a local `Application` through `ApplicationFactory`, so they require a canonical machine image at `examples/wallet/canonical-app/out/canonical-machine-image`; run `just canonical-build-machine-image` first.
 - Self-contained variants therefore require Foundry's `anvil` binary to be installed locally.

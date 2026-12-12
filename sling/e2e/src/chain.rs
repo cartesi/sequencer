@@ -132,7 +132,9 @@ impl Chain {
         let template_hash = stored_machine_hash(&template)?;
 
         // Finality two blocks behind latest; no state history on disk; no
-        // base fee, so a transaction's cost is its gas alone.
+        // base fee, so a transaction's cost is its gas alone; and the limit
+        // of 2^24 gas on a transaction that a chain holds since Osaka
+        // (EIP-7825), which Anvil 1.10.1 enforces only when asked.
         let anvil = Anvil::default()
             .args([
                 "--max-persisted-states",
@@ -143,6 +145,7 @@ impl Chain {
                 state.to_str().context("the state path is not UTF-8")?,
                 "--block-base-fee-per-gas",
                 "0",
+                "--enable-tx-gas-limit",
             ])
             .spawn();
         let provider = ProviderBuilder::new()

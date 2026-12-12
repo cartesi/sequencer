@@ -545,11 +545,11 @@ impl NodeConfig {
 mod tests {
     use super::*;
     use crate::blockchain_reader::test_utils::{
-        Deploy, anvil_state_path, deploy_app_from, deployment_address, program_path,
-        rpc_client_with_timeout, spawn_anvil_and_provider, wallet_provider,
+        Deploy, deploy_app_from, deployment_address, program_path, rpc_client_with_timeout,
+        spawn_anvil, spawn_anvil_and_provider, wallet_provider,
     };
     use crate::storage::sql::test_helper::{store_template, yield_exception};
-    use alloy::{node_bindings::Anvil, providers::ProviderBuilder};
+    use alloy::providers::ProviderBuilder;
     use std::path::Path;
 
     /// The flags every start needs.
@@ -784,10 +784,7 @@ mod tests {
     #[tokio::test]
     #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn discovers_the_deployed_tournament_geometry() {
-        let state = anvil_state_path();
-        let anvil = Anvil::default()
-            .args(["--load-state", state.to_str().unwrap()])
-            .spawn();
+        let anvil = spawn_anvil();
         let provider =
             ProviderBuilder::new().connect_client(rpc_client_with_timeout(anvil.endpoint_url()));
 

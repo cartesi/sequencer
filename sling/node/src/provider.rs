@@ -1138,6 +1138,33 @@ mod tests {
         assert_eq!(gas_limit_for(u64::MAX), u64::MAX);
     }
 
+    /// The cap is the chain's rule, and the chain the tests run on holds
+    /// it: Anvil is started to enforce it (`spawn_anvil`), takes a limit of
+    /// exactly the cap and refuses one gas more. This fails if the constant
+    /// leaves the rule, or if an Anvil stops enforcing it under that flag.
+    #[tokio::test]
+    #[ignore = "spawns anvil over the devnet state; run `just sling test-harness`"]
+    async fn the_test_chain_refuses_a_limit_over_the_cap() -> Result<()> {
+        use crate::blockchain_reader::test_utils::{spawn_anvil, wallet_provider};
+        let anvil = spawn_anvil();
+        let provider = wallet_provider(&anvil, 0);
+        let transfer = |gas: u64| {
+            TransactionRequest::default()
+                .with_to(anvil.addresses()[1])
+                .with_value(U256::from(1))
+                .with_gas_limit(gas)
+        };
+        let at_the_cap = provider
+            .send_transaction(transfer(TX_GAS_CAP))
+            .await?
+            .get_receipt()
+            .await?;
+        assert!(at_the_cap.status());
+        let over = provider.send_transaction(transfer(TX_GAS_CAP + 1)).await;
+        assert!(over.is_err(), "the chain took a limit one gas over the cap");
+        Ok(())
+    }
+
     /// The pairing moves the floor is sized from, measured on Sepolia under
     /// EIP-8037 (October 2026): each estimate alone, then the least gas that
     /// lands once a rival's commitment dangles. The Prague anvil the
