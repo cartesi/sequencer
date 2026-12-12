@@ -331,11 +331,13 @@ and the ones marked cartesi/dave stayed there.
   re-preparation): the case for stopping as a crash rests on it staying well
   under `G`, and it is unmeasured. Take a dispute there through the height-38
   leaf seal (an even height, so commitment two seals), the step proof and
-  settlement, since no dispute has run on the canonical table
-  node-against-chain.
+  settlement, since the one dispute on the canonical table
+  node-against-chain is the harness's, with the node's workers, on a devnet
+  and over a guest that works for one big cycle
+  (`the_node_wins_a_leaf_match_under_the_production_table`).
   Run it on Linux XFS with `reflink=1`, operated from the README by someone
-  who did not write the node, and run the harness once on the canonical devnet
-  bundle first (its tail adversary's stride must come from the pinned table).
+  who did not write the node, and run that harness dispute on the canonical
+  devnet bundle first (`just sling test-harness`).
   Fill a small XFS volume once, during a runner batch and during a crossing,
   and check that the node stops cleanly and settles the same root after space
   returns. (`computation-hash.md`; cartesi/dave, `docs/dispute-game.md`)
@@ -432,32 +434,22 @@ and the ones marked cartesi/dave stayed there.
   disputes two in a row with the node's workers; the end-to-end test
   disputes one, which starts on the template).
   (`test-harness.md`, Known coverage gaps)
-- The node's leaf proofs under the production table checked by Solidity.
-  `commitment_proofs_open_to_their_roots`
-  (`sling/node/tests/engine_machine.rs`) opens the node's proofs under
-  both tables with the node's own `MerkleProof::verify_root`, the same
-  implementation that built them. In cartesi/dave those proofs were
-  pinned to a fixture that PRT's `Commitment` library opened in a Foundry
-  test, and that test was carried nowhere. A chain checks the node's
-  proofs only where a test runs one: every harness dispute under the
-  three-level table, and the root join of the end-to-end test on the
-  production table. Nothing outside the node checks a leaf proof at the
-  production table's leaf height, 38, with position bits above 2^32. The
-  deployed contracts open a commitment proof only inside a join, at the
-  last leaf, and inside a seal, at the divergence; no function of theirs
-  opens one by itself. The check is therefore a dispute: a harness test
-  on the production devnet state, on the empty epoch, with the adversary
-  aimed at a leaf of the second level above 2^32. Tried once and not
-  kept: with the harness pointed at that state,
-  the node sealed the leaf match at leaf 2^33 + 5 of the root's second
-  leaf, won it, and settled after the test mined past that table's
-  clocks, in 7 s. What it takes is the devnet state as a parameter of the
-  harness (`blockchain_reader/test_utils.rs`, `harness/mod.rs`) and the
-  one test.
-- A dispute on the two-level tournament table of a production deployment.
-  The end-to-end crate settles two undisputed epochs on the release's
-  devnet state that carries it; its dispute runs on the three-level test
-  table. (`test-harness.md`, The end-to-end test)
+- A dispute on the two-level tournament table of a production deployment
+  by the built node, and one over a guest that works. The end-to-end crate
+  settles two undisputed epochs on the release's devnet state that carries
+  it; its dispute runs on the three-level test table. The harness disputes
+  once on that state with the node's workers
+  (`the_node_wins_a_leaf_match_under_the_production_table`), over a guest
+  that works for one big cycle: the proof the contracts open at the seal
+  joins equal subtrees from height 20 to 32, so they judge the leaf's
+  position below 2^20 and from 2^33 up, and not between. A guest that
+  works across a leaf of the second level keeps the node building for the
+  leaf's 2^18 big cycles, about 26 minutes in
+  `sling/docs/measurements/node-vs-emulator.md`. In cartesi/dave the
+  node's proofs were pinned to a fixture that PRT's `Commitment` library
+  opened in a Foundry test, which was carried nowhere; a fixture opened
+  that way reaches the heights between without a dispute.
+  (`test-harness.md`, The end-to-end test and Scenario inventory)
 - CI's step "Computation-hash corpus through the released command line"
   (`just sling test-computation-hash-corpus-cli`) has the emulator's release
   as its subject, not the node: it runs the corpus that release published

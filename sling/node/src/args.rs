@@ -545,8 +545,8 @@ impl NodeConfig {
 mod tests {
     use super::*;
     use crate::blockchain_reader::test_utils::{
-        Deploy, deploy_app_from, deployment_address, program_path, rpc_client_with_timeout,
-        spawn_anvil, spawn_anvil_and_provider, wallet_provider,
+        Deploy, Devnet, deploy_app_from, program_path, rpc_client_with_timeout, spawn_anvil,
+        spawn_anvil_and_provider, wallet_provider,
     };
     use crate::storage::sql::test_helper::{store_template, yield_exception};
     use alloy::providers::ProviderBuilder;
@@ -784,12 +784,12 @@ mod tests {
     #[tokio::test]
     #[ignore = "spawns anvil; run `just sling test-harness`"]
     async fn discovers_the_deployed_tournament_geometry() {
-        let anvil = spawn_anvil();
+        let anvil = spawn_anvil(Devnet::ThreeLevel);
         let provider =
             ProviderBuilder::new().connect_client(rpc_client_with_timeout(anvil.endpoint_url()));
 
         let geometry = discover_deployed_tournament(
-            deployment_address("MultiLevelTournamentFactory"),
+            Devnet::ThreeLevel.address("MultiLevelTournamentFactory"),
             &provider,
         )
         .await
@@ -880,6 +880,7 @@ mod tests {
         let terminal = dir.path().join("terminal");
         store_template(&terminal, yield_exception);
         let terminal_book = deploy_app_from(
+            Devnet::ThreeLevel,
             &wallet_provider(&anvil, 0),
             &Deploy {
                 sentries: vec![anvil.addresses()[0]],

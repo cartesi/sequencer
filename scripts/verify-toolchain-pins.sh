@@ -42,6 +42,8 @@ require sling/node/src/blockchain_reader/test_utils.rs \
 require sling/e2e/src/chain.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}-three-level\""
 # The release's other devnet state, with PRT's production table.
+require sling/node/src/blockchain_reader/test_utils.rs \
+  "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
 require sling/e2e/src/chain.rs \
   "cartesi-rollups-contracts-${ROLLUPS_CONTRACTS_VERSION}-anvil-${FOUNDRY_VERSION#v}\""
 

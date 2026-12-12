@@ -21,8 +21,8 @@ use cartesi_rollups_contracts::dave_consensus::DaveConsensus::{
 use cartesi_rollups_contracts::i_tournament::ITournament::{
     MatchCreated, MatchDeletionReason, MatchTimeoutOutcome, WinnerCommitment, advanceMatchCall,
     eliminateInnerTournamentCall, eliminateMatchByTimeoutCall, joinTournamentCall,
-    sealInnerMatchAndCreateInnerTournamentCall, tryRecoveringBondCall, winInnerTournamentCall,
-    winLeafMatchCall, winMatchByTimeoutCall,
+    sealInnerMatchAndCreateInnerTournamentCall, sealLeafMatchCall, tryRecoveringBondCall,
+    winInnerTournamentCall, winLeafMatchCall, winMatchByTimeoutCall,
 };
 
 /// The largest payload whose EvmAdvance-encoded input fits the InputBox's
@@ -40,6 +40,7 @@ const STAGE: FixedBytes<4> = FixedBytes(stageTournamentResultCall::SELECTOR);
 const ACCEPT: FixedBytes<4> = FixedBytes(acceptStagedTournamentResultCall::SELECTOR);
 const WIN_TIMEOUT: FixedBytes<4> = FixedBytes(winMatchByTimeoutCall::SELECTOR);
 const ADVANCE: FixedBytes<4> = FixedBytes(advanceMatchCall::SELECTOR);
+const SEAL_LEAF: FixedBytes<4> = FixedBytes(sealLeafMatchCall::SELECTOR);
 const WIN_LEAF: FixedBytes<4> = FixedBytes(winLeafMatchCall::SELECTOR);
 const WIN_INNER: FixedBytes<4> = FixedBytes(winInnerTournamentCall::SELECTOR);
 const ELIMINATE_MATCH: FixedBytes<4> = FixedBytes(eliminateMatchByTimeoutCall::SELECTOR);
@@ -974,6 +975,86 @@ async fn the_node_wins_in_epochs_that_do_not_start_on_the_template() -> Result<(
         [U256::from(1), U256::from(2), U256::from(4)],
         "epochs 1, 2 and 3 hold one, two and four inputs"
     );
+    Ok(())
+}
+
+/// A dispute under the table PRT deploys to a live network, where every
+/// other dispute here runs under the three-level test table. Its leaf
+/// level is 38 high, and the deployed contracts open the node's proof of
+/// a leaf of that level, at a position above 2^32, when the node seals
+/// the leaf match.
+///
+/// Idle big cycles all have one root, so in an empty epoch that proof
+/// joins equal subtrees from height 20 up, and the contracts cannot tell
+/// a sibling on the wrong side there. Here the guest works in the first
+/// big cycle of the epoch and the adversary leaves 2^13 big cycles later:
+/// the sibling at height 33 holds the cycle the guest worked in and the
+/// leaf's own subtree does not, so the contracts take the proof only
+/// with that sibling on the left and the four above it on the right.
+/// From height 20 to 32 the proof still joins equal subtrees.
+#[tokio::test]
+#[ignore = "needs the production devnet bundle; run `just sling test-harness`"]
+async fn the_node_wins_a_leaf_match_under_the_production_table() -> Result<()> {
+    let template_dir = tempfile::tempdir()?;
+    let template = template_dir.path().join("machine");
+    // A guest that accepts each input in the big cycle that delivers it.
+    let accepted = crate::test_machine::manual_yield(RX_ACCEPTED, 32);
+    let mut machine = crate::test_machine::yield_guest(u64::MAX, &[accepted, accepted])?;
+    machine.store(&template)?;
+    drop(machine);
+
+    let mut world = World::spawn_on(Devnet::Production, &[HONEST], 1000, template).await?;
+    assert_eq!(world.geometry_heights(), [54, 38]);
+    world.add_input(vec![1]).await?;
+    let mut node = world.honest_node().await?;
+    settle(&mut node, &mut world, 0).await?;
+    node.roll(&mut world, 1).await?;
+    let inputs = Storage::new(node.state_dir.path())?.inputs(1)?;
+
+    // The adversary leaves at slot 5 of big cycle 2^13, so the seal proves
+    // leaf 2^33 + 4. The sibling at height 33 differs from the leaf's
+    // subtree only while the guest's work ends before that cycle.
+    let cycle = 1u64 << 13;
+    let worked = big_cycles_of_the_first_input(&world, &inputs)?;
+    ensure!(
+        (1..cycle).contains(&worked),
+        "the guest works for {worked} big cycles"
+    );
+    let transition =
+        U256::from(cycle) * U256::from(Structure::PRODUCTION.big_span()) + U256::from(5);
+    let diverging = Tail {
+        from: transition,
+        ..idle_tail()
+    };
+    let mut adversary = world.adversary(&node, 1, diverging, Policy::Rational)?;
+    node.run_with(
+        &mut world,
+        &mut [&mut adversary],
+        DISPUTE_ROUNDS,
+        |world, _| Ok(!world.honest_calls(WIN_LEAF).is_empty()),
+    )
+    .await?;
+    assert_eq!(
+        world.honest_calls(SEAL_LEAF).len(),
+        1,
+        "the node sealed the leaf match, with its proof"
+    );
+
+    // This table's clocks outlast the rounds of a test: mine past them.
+    let root = world.sealed_epochs().await?[1].tournament;
+    let leaves = world.deepest(root).await?;
+    let close = world
+        .closes_at(root)
+        .await?
+        .max(world.closes_at(leaves).await?);
+    world.mine_to(close).await?;
+    node.run_with(&mut world, &mut [&mut adversary], ROUNDS, |_, storage| {
+        completed(storage, 1)
+    })
+    .await?;
+    assert_eq!(world.honest_calls(WIN_LEAF).len(), 1);
+    assert_eq!(world.honest_calls(WIN_INNER).len(), world.levels() - 1);
+    assert_eq!(world.sealed_transition(root).await?, transition);
     Ok(())
 }
 

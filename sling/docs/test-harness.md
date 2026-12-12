@@ -54,9 +54,11 @@ elsewhere.
   with inputs and leave the node's commitment where the machine works, and
   two more run in epochs that start where another left the machine
   (the scenario inventory). The chain is anvil
-  loaded with the devnet state of the rollups-contracts release
+  loaded with a devnet state of the rollups-contracts release
   (`state.json`, which `just sling setup` unpacks under
-  `sequencer/tests/.deps/`, the same state the sequencer's tests use); each
+  `sequencer/tests/.deps/`): the one with PRT's three-level test table,
+  which the sequencer's tests use too, for every test but one dispute,
+  which runs on the one with PRT's production table. Each
   test deploys one application on it through the release's
   `DaveAppFactory` (`src/blockchain_reader/test_utils.rs`). Anvil is
   started with `--enable-tx-gas-limit`, here and in the end-to-end crate:
@@ -187,7 +189,9 @@ computation and the emulator the root of each epoch; the levels under the
 root only have to agree with themselves and with that one step. The
 dispute runs on the three-level test table, not on
 the two-level one of a production deployment, which gets the second test
-and no dispute. The stops come at two chosen moments, not at random ones,
+and no dispute by the built node: the harness plays one under it, with the
+node's workers (the scenario inventory). The stops come at two chosen
+moments, not at random ones,
 and none comes at startup or while the runner works through a batch of
 inputs.
 
@@ -224,9 +228,10 @@ window, in an epoch's first window and in a later one. A runner made to
 write a wrong hash for the first run of such a window passed this test
 before it compared commitments, and fails it now. The clocks are the ones
 PRT gives a devnet, not a live network's: a root stays open 8,400 blocks,
-which the test mines in one call. Nothing is disputed, so the table's
-second level is never built against a chain. The test takes about 11 s and
-runs beside the first.
+which the test mines in one call. Nothing is disputed here, so the built
+node never builds the table's second level against a chain; the harness's
+dispute under this table does, with the node's workers (the scenario
+inventory). The test takes about 11 s and runs beside the first.
 
 The node pins its reads by block hash and fails closed: a tick whose
 reads disagree is given up and retried at the next, with a WARN line
@@ -363,8 +368,31 @@ nodes it caches. In every other dispute here one epoch alone holds inputs
 and one dispute alone runs on a store, so a read that dropped the epoch
 would still get the right answer. Tried: with a dispute's read of an
 input made to ignore the epoch, the harness's six other disputes won by a
-proof pass and this test fails. The start from
-the last settled
+proof pass and this test fails.
+
+One dispute runs under PRT's production table
+(`the_node_wins_a_leaf_match_under_the_production_table`), on the
+release's other devnet state. The deployed contracts open the node's
+proof of a leaf of that table's second level, 38 high, at a position
+above 2^32, when the node seals the leaf match; the node then wins by its
+step proof and settles once the test has mined past that table's clocks.
+Where the adversary leaves decides what the contracts can refuse. Idle big
+cycles all have one root, so the proof of a leaf in an idle stretch joins
+equal subtrees from height 20 up, and a sibling on the wrong side gives
+the same root: in an empty epoch the contracts judge the leaf's position
+below 2^20 and nothing above. So a guest made for the test
+(`src/test_machine.rs`) works for the first big cycle of epoch 1, and the
+adversary leaves 2^13 big cycles later. The sibling at height 33 then
+holds the cycle the guest worked in, and the contracts take the proof only
+with it on the left and the four above it on the right; from height 20 to
+32 the subtrees are still equal. Tried: with the node made to prove the
+leaf 2^33 below and its own check of the proof taken out, the contracts
+refuse the seal and this test fails, while the same dispute on the empty
+epoch passes. A guest that works across such a leaf is out of a test's
+reach: the leaf spans 2^18 big cycles, and joining one whose every cycle
+works took the node about 26 minutes (`measurements/node-vs-emulator.md`).
+
+The start from the last settled
 state runs there too (`harness/settled_start.rs`): a node seeded from
 another node's snapshot of a sealed epoch's start settles that epoch and
 never takes an earlier one, an unsettled state seeds nothing, and a restart
@@ -428,7 +456,9 @@ engine toy, which proves every index of a full epoch
 (`dispute_proofs_match_reference_at_every_index`, `engine/spec.rs`).
 
 The node's two-level paths (tall leaves, two-level roots) are tested in
-`engine_machine` and the engine spec.
+`engine_machine` and the engine spec, and one harness dispute takes a tall
+leaf's proof to the deployed contracts
+(`the_node_wins_a_leaf_match_under_the_production_table`).
 
 ## Known coverage gaps
 
@@ -480,15 +510,21 @@ Other gaps:
   assumption of these tests: `just sling measure-node-vs-emulator` times
   the node's work, and nothing here fails on the result.
 - Multiple honest nodes defending the same epoch concurrently.
-- A dispute under PRT's production table. The release's second devnet state
-  carries the table as PRT deploys it, with a devnet's clocks, and the
-  end-to-end crate's second test settles two undisputed epochs on it: the
-  node reads the table from the deployment at its startup, and the deployed
-  tournament opens the node's proof at the root's height. No test plays a
-  dispute under it or builds its second level against a chain, and no chain
-  here has a live network's clocks. The node's other tests know the table
-  as rows typed into them (`TournamentGeometry::two_level`) and check what
-  the node builds under it with the node's own code.
+- A dispute under PRT's production table by the built node, or over a
+  guest that works. The release's second devnet state carries the table as
+  PRT deploys it, with a devnet's clocks. The end-to-end crate's second
+  test settles two undisputed epochs on it: the node reads the table from
+  the deployment at its startup, and the deployed tournament opens the
+  node's proof at the root's height. The harness plays one dispute on it
+  with the node's workers
+  (`the_node_wins_a_leaf_match_under_the_production_table`, the scenario
+  inventory), where the deployed tournament opens the node's proofs at the
+  second level's height. The guest there works for one big cycle, so the
+  contracts tell the sides of the leaf's proof apart below height 20 and
+  from 33 up, and not between. No chain here has a live network's clocks.
+  The node's other tests know the table as rows typed into them
+  (`TournamentGeometry::two_level`) and check what the node builds under
+  it with the node's own code.
 - A full-stack run: a withdrawal on the example application, settled by
   the node and its voucher executed on chain (the backlog says what it
   needs).

@@ -40,7 +40,7 @@ use crate::{
     args::discover_deployed_tournament,
     blockchain_reader::{
         AddressBook, BlockchainReader,
-        test_utils::{Deploy, deploy_app_from, program_path, spawn_anvil, wallet_provider},
+        test_utils::{Deploy, Devnet, deploy_app_from, program_path, spawn_anvil, wallet_provider},
     },
     chain::Chain,
     engine::{EngineConfig, Tail, TournamentGeometry},
@@ -82,8 +82,8 @@ pub(crate) struct World {
 }
 
 impl World {
-    /// Anvil over the devnet bundle with one Dave app on the echo
-    /// template; `sentries` are anvil key indices.
+    /// Anvil over the three-level devnet bundle with one Dave app on the
+    /// echo template; `sentries` are anvil key indices.
     pub async fn spawn(sentries: &[usize], claim_staging_period: u64) -> Result<Self> {
         Self::spawn_on_template(
             sentries,
@@ -93,12 +93,23 @@ impl World {
         .await
     }
 
+    /// The same with the app on `template`.
     async fn spawn_on_template(
         sentries: &[usize],
         claim_staging_period: u64,
         template: PathBuf,
     ) -> Result<Self> {
-        let anvil = spawn_anvil();
+        Self::spawn_on(Devnet::ThreeLevel, sentries, claim_staging_period, template).await
+    }
+
+    /// The same over the bundle `devnet` names.
+    async fn spawn_on(
+        devnet: Devnet,
+        sentries: &[usize],
+        claim_staging_period: u64,
+        template: PathBuf,
+    ) -> Result<Self> {
+        let anvil = spawn_anvil(devnet);
         let provider = ProviderBuilder::new()
             .connect_client(
                 crate::blockchain_reader::test_utils::rpc_client_with_timeout(anvil.endpoint_url()),
@@ -124,7 +135,8 @@ impl World {
             claim_staging_period,
             guardian: anvil.addresses()[OPERATOR],
         };
-        let book = deploy_app_from(&operator, &deploy, *Template::inspect(&template)?.hash())
+        let initial_hash = *Template::inspect(&template)?.hash();
+        let book = deploy_app_from(devnet, &operator, &deploy, initial_hash)
             .await
             .map_err(|error| anyhow::anyhow!("deploying the app: {error}"))?;
         provider.anvil_set_auto_mine(false).await?;
@@ -494,7 +506,13 @@ impl World {
     /// takes no more joins and, with a lone claimer, can be decided.
     pub async fn root_closes_at(&self) -> Result<u64> {
         let sealed = self.consensus().getCurrentSealedEpoch().call().await?;
-        let descriptor = ITournament::new(sealed.tournament, self.provider.clone())
+        self.closes_at(sealed.tournament).await
+    }
+
+    /// The same block for any tournament.
+    pub async fn closes_at(&self, tournament: Address) -> Result<u64> {
+        let descriptor = self
+            .tournament(tournament)
             .tournamentDescriptor()
             .call()
             .await?;

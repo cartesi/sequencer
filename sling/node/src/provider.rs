@@ -1145,8 +1145,8 @@ mod tests {
     #[tokio::test]
     #[ignore = "spawns anvil over the devnet state; run `just sling test-harness`"]
     async fn the_test_chain_refuses_a_limit_over_the_cap() -> Result<()> {
-        use crate::blockchain_reader::test_utils::{spawn_anvil, wallet_provider};
-        let anvil = spawn_anvil();
+        use crate::blockchain_reader::test_utils::{Devnet, spawn_anvil, wallet_provider};
+        let anvil = spawn_anvil(Devnet::ThreeLevel);
         let provider = wallet_provider(&anvil, 0);
         let transfer = |gas: u64| {
             TransactionRequest::default()

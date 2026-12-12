@@ -26,30 +26,46 @@ const PROGRAM: &str = "../../machine/test-programs/echo/";
 /// scripts/verify-toolchain-pins.sh).
 const DEVNET: &str =
     "../../sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1-three-level";
+/// The release's other devnet state, unpacked beside it: the same
+/// contracts over PRT's production table.
+const DEVNET_PRODUCTION: &str =
+    "../../sequencer/tests/.deps/cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1";
 
 pub fn program_path() -> PathBuf {
     PathBuf::from(PROGRAM).canonicalize().unwrap()
 }
 
-/// A file or directory of the devnet state.
-fn devnet(relative: &str) -> PathBuf {
-    let path = PathBuf::from(DEVNET).join(relative);
-    path.canonicalize()
-        .unwrap_or_else(|error| panic!("{}: {error}; run `just sling setup` first", path.display()))
+/// The devnet state a chain starts from, by its tournament table.
+#[derive(Debug, Clone, Copy)]
+pub enum Devnet {
+    /// PRT's test table: three levels with short clocks. Every test of
+    /// this library but one runs on it.
+    ThreeLevel,
+    /// The table PRT deploys to a live network: two levels, with the
+    /// clocks PRT gives a devnet.
+    Production,
 }
 
-pub fn anvil_state_path() -> PathBuf {
-    devnet("state.json")
-}
+impl Devnet {
+    /// A file or directory of the state.
+    fn path(self, relative: &str) -> PathBuf {
+        let root = match self {
+            Self::ThreeLevel => DEVNET,
+            Self::Production => DEVNET_PRODUCTION,
+        };
+        let path = PathBuf::from(root).join(relative);
+        path.canonicalize().unwrap_or_else(|error| {
+            panic!("{}: {error}; run `just sling setup` first", path.display())
+        })
+    }
 
-pub fn deployments_path() -> PathBuf {
-    devnet("deployments/31337")
-}
-
-pub fn deployment_address(contract_id: &str) -> Address {
-    let deployment_path = deployments_path().join(format!("{}.txt", contract_id));
-    let deployment = fs::read_to_string(deployment_path).unwrap();
-    Address::from_hex(deployment).unwrap()
+    /// Where the state's deployment put `contract_id`.
+    pub fn address(self, contract_id: &str) -> Address {
+        let file = self
+            .path("deployments/31337")
+            .join(format!("{contract_id}.txt"));
+        Address::from_hex(fs::read_to_string(file).unwrap()).unwrap()
+    }
 }
 
 /// A per-request timeout on every test provider: a wedged anvil must
@@ -75,7 +91,7 @@ pub async fn mine_blocks(provider: &impl Provider, count: u64) -> Result<()> {
     Ok(())
 }
 
-/// Anvil over the devnet bundle's state, with finality two blocks behind
+/// Anvil over a devnet bundle's state, with finality two blocks behind
 /// latest. Pinned reads are served from the ~500 most recent states, which
 /// anvil keeps in memory. By default it moves older ones to a dir under
 /// ~/.foundry/anvil/tmp and never removes that dir on exit (anvil 1.5).
@@ -84,7 +100,7 @@ pub async fn mine_blocks(provider: &impl Provider, count: u64) -> Result<()> {
 /// is above 2^24, as a chain does since Osaka (EIP-7825). Anvil 1.10.1 knows
 /// the rule and leaves it off unless asked, and without it a transaction no
 /// live chain would take passes here.
-pub fn spawn_anvil() -> AnvilInstance {
+pub fn spawn_anvil(devnet: Devnet) -> AnvilInstance {
     Anvil::default()
         .args([
             "--max-persisted-states",
@@ -92,7 +108,7 @@ pub fn spawn_anvil() -> AnvilInstance {
             "--slots-in-an-epoch",
             "1",
             "--load-state",
-            anvil_state_path().to_str().unwrap(),
+            devnet.path("state.json").to_str().unwrap(),
             "--block-base-fee-per-gas",
             "0",
             "--enable-tx-gas-limit",
@@ -123,8 +139,8 @@ pub struct Deploy {
     pub guardian: Address,
 }
 
-/// Deploys the app through the bundle's DaveAppFactory, sending from
-/// `provider`'s signer with automine on. Epoch 0 is sealed, empty, by
+/// Deploys the app through the three-level bundle's DaveAppFactory, sending
+/// from `provider`'s signer with automine on. Epoch 0 is sealed, empty, by
 /// the consensus constructor.
 pub async fn deploy_app(provider: &DynProvider, deploy: &Deploy) -> Result<AddressBook> {
     // Load the stored machine through the emulator and ask it for the root
@@ -141,18 +157,20 @@ pub async fn deploy_app(provider: &DynProvider, deploy: &Deploy) -> Result<Addre
             .root_hash()
             .expect("failed to read machine root hash")
     };
-    deploy_app_from(provider, deploy, initial_hash).await
+    deploy_app_from(Devnet::ThreeLevel, provider, deploy, initial_hash).await
 }
 
-/// [`deploy_app`] over the template with hash `initial_hash`.
+/// [`deploy_app`] on the chain started from `devnet`, over the template
+/// with hash `initial_hash`.
 pub async fn deploy_app_from(
+    devnet: Devnet,
     provider: &DynProvider,
     deploy: &Deploy,
     initial_hash: [u8; 32],
 ) -> Result<AddressBook> {
-    let input_box = deployment_address("InputBox");
-    let dave_app_factory = deployment_address("DaveAppFactory");
-    let tournament_factory = deployment_address("MultiLevelTournamentFactory");
+    let input_box = devnet.address("InputBox");
+    let dave_app_factory = devnet.address("DaveAppFactory");
+    let tournament_factory = devnet.address("MultiLevelTournamentFactory");
 
     let claim_staging_period = U256::from(deploy.claim_staging_period);
     let sentry_manager = Address::ZERO;
@@ -207,7 +225,7 @@ pub async fn deploy_app_from(
 /// The reader tests' fixture: key 0 deploys and is the only sentry, and
 /// one input lands in epoch 1.
 pub async fn spawn_anvil_and_provider() -> Result<(AnvilInstance, DynProvider, AddressBook)> {
-    let anvil = spawn_anvil();
+    let anvil = spawn_anvil(Devnet::ThreeLevel);
     let provider = wallet_provider(&anvil, 0);
     let signer_address = anvil.addresses()[0];
     let address_book = deploy_app(
