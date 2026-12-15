@@ -20,11 +20,12 @@ constants follow.
   the devnet state with PRT's three-level test table and its deployment
   address files, as `make devnet-three-level` writes them in the same
   clone, packed in the shape of the release asset. It is the chain of every
-  test here but one.
+  test here but two.
 - `cartesi-rollups-contracts-3.0.0-beta.2-anvil-1.10.1.tar.gz`: the devnet
   state with PRT's production table, as `make devnet` writes it there. Its
-  clocks are the ones PRT gives a devnet, not a live network's. One test
-  of the node's end-to-end crate starts on it.
+  clocks are the ones PRT gives a devnet, not a live network's. Two tests
+  of the node start on it: one of its end-to-end crate and one dispute of
+  its harness.
 
 `just sling setup` (and the root `just setup`) takes both archives from
 here instead of downloading them. The archives keep their names when they
