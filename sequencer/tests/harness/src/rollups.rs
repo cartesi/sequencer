@@ -251,7 +251,13 @@ impl ManagedAnvil {
         // limit is above 2^24 since Osaka (EIP-7825). Anvil 1.10.1 knows the
         // rule and leaves it off unless asked, and without it a batch no
         // live chain would take passes here.
+        //
+        // `kill_on_drop`: `shutdown` is how a test stops Anvil. An error
+        // between the spawn and `Self` (the readiness wait, the clock below)
+        // or a test that panics drops the child without it, and Anvil would
+        // outlive the run.
         let mut child = Command::new("anvil")
+            .kill_on_drop(true)
             .arg("--host")
             .arg("127.0.0.1")
             .arg("--port")
