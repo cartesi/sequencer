@@ -292,7 +292,8 @@ with it from that repository's to-do list, where each was agreed work. They are
 carried as written there on 2026-12-08, with paths and recipe names changed to
 this repository's, and were not rechecked against the code here. The entries
 under The node's tests are the exception: they were written at the arrival,
-against the tests that are here. A document named
+against the tests that are here. So is an entry that gives a date of its
+own: it was written here, against this code. A document named
 in parentheses owns the entry's reasoning: the node's are under `sling/docs/`,
 and the ones marked cartesi/dave stayed there.
 
@@ -390,6 +391,11 @@ and the ones marked cartesi/dave stayed there.
   under the dimensioned attack, the post-closure staggered-release regime
   included. (`plans/provider-requirements.md`; cartesi/dave,
   `docs/dimensioning.md`, `docs/prt-delay-bound.md`)
+- Whether the Hero reads the standings on its own path before the others
+  waits on a measurement: how often a provider refuses part of a burst of
+  sixteen calls. Recorded on 2026-12-16; nothing is built. Today one refused
+  standing off the path stops a move it could not have changed.
+  (`plans/provider-requirements.md`, "What to measure")
 - Find a relay with a short hold or same-nonce admission, so that the L1 cost
   protection the node recommends draws nothing on C: qualify Flashbots Protect
   (default and `/fast`, with `blockRange`) and MEV Blocker `/noreverts` on
@@ -417,6 +423,22 @@ and the ones marked cartesi/dave stayed there.
   the node without end, and the operator sees only a restart loop. A failure
   that is permanent should end with a terminal status. (the node's README,
   operator notes; `node-architecture.md`)
+- The first ERROR of a failure that is slow to fail can come one tick and
+  its sleep late. Read in the code on 2026-12-16 (a lead from a reader of an
+  outside review); nothing is built. `Persistence::failed`
+  (`sling/node/src/escalation.rs`) dates a failure when a worker records it,
+  after the failing reads have returned, so the five minutes before ERROR
+  count from the end of the first slow failure. It matters when block reads
+  answer and every log query runs to the 20 s timeout: `logs_bisecting`
+  (`sling/node/src/chain.rs`) then asks one query after another, 7 for a
+  dispute's latest tail on Ethereum and 14 for a 10,000-block ingestion
+  chunk. The lead: date the failure from the start of its tick. With the
+  tail's 140 s and the default sleep of 30 s that puts the first ERROR at
+  310 s from the start, for 480 s today; with the chunk's 280 s it changes
+  nothing (590 s either way), since a worker logs only where a failure
+  returns. No cap on the slow failure is wanted: while log queries hang the
+  node cannot act, so only the time of the page is off. For when the module
+  or a worker's loop is next touched.
 - Open: a `--version` flag; the startup line, which names the release tag,
   stands in for it. (the node's README, operator notes)
 

@@ -162,6 +162,17 @@ concurrency. Failure isolation and more retries come last: dispute
 planning's reads still fail together under a per-second cap, but that is worth
 machinery only once measured.
 
+The first lever carries part of that isolation without machinery of its own.
+The standings are read all or nothing before the move is planned
+(`read_standings`), and the move uses only those on the path; the others serve
+cleanup, on a tick where the node waits. So one standing off the path that a
+provider refuses, after a rate limit's two resends, stops a move it could not
+have changed, and with the path read first it would fail cleanup instead. What
+decides it is how often a provider that operators will use refuses part of a
+burst of sixteen calls, not latency. The two bursts measured below are on
+capped endpoints that cannot carry a mainnet node: one answered all 960 calls
+and one refused 233 of 320.
+
 Considered and left out: splitting a filter's address list when a one-block
 read fails. A block's tournament logs are bounded by its gas, and one
 tournament can spend the whole block, so the bound is the same for one address
