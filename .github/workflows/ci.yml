@@ -199,12 +199,12 @@ jobs:
   # the node's release build in `sling-e2e`. In one job, in a row, they took
   # 32 minutes on this runner with a cache and 44 without, and the harness
   # was 12 of the 32, because it runs one test at a time. Each job repeats
-  # the setup, a minute and a half, and keeps a cache of its own.
+  # the setup, about a minute, and keeps a cache of its own.
   #
-  # By that job's two runs, the two slower jobs take 15 to 20 minutes: 15
-  # with a cache, 20 with none and on a machine a quarter slower. The limit
-  # is three times that, so that it stops a job that hangs and not one that
-  # is slow.
+  # Most of each job's time is its tests, and the runner a job lands on
+  # moves it: the same harness tests took a third longer in one run than in
+  # the one before. The limit, an hour, is well above what any of the three
+  # has taken, so that it stops a job that hangs and not one that is slow.
   sling-engine:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
