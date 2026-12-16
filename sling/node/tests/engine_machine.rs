@@ -499,8 +499,16 @@ fn computation_hash_corpus_node_matches_release_manifest() {
     let (corpus, cases) = computation_hash_corpus();
     let structure = Structure::PRODUCTION;
 
-    let (mut mcycle, mut uarch, mut terminal) = (0, 0, 0);
-    for case in &cases {
+    // The cases only read the corpus, and each works in a state directory of
+    // its own. So they run on as many threads as the host has processors,
+    // each thread taking the next case. A case that fails panics with its
+    // id, and the scope then fails the test.
+    let next = std::sync::atomic::AtomicUsize::new(0);
+    let tally = std::sync::Mutex::new((0, 0, 0));
+    let work = || loop {
+        let index = next.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let Some(case) = cases.get(index) else { break };
+        let (mut mcycle, mut uarch, mut terminal) = (0, 0, 0);
         let id = case["id"].as_str().unwrap();
         let image = corpus.join(case["template"].as_str().unwrap());
         let expected = case["expected"]["computation_hash"]
@@ -559,7 +567,15 @@ fn computation_hash_corpus_node_matches_release_manifest() {
             "{id}: the node vs the release manifest"
         );
         println!("{id}: {engine_hash}");
-    }
+        let mut tally = tally.lock().unwrap();
+        *tally = (tally.0 + mcycle, tally.1 + uarch, tally.2 + terminal);
+    };
+    std::thread::scope(|scope| {
+        for _ in 0..std::thread::available_parallelism().map_or(1, |n| n.get()) {
+            scope.spawn(work);
+        }
+    });
+    let (mcycle, uarch, terminal) = *tally.lock().unwrap();
     assert_eq!(
         (mcycle, uarch, terminal),
         (20, 20, TERMINAL_MCYCLE_CASES.len()),
