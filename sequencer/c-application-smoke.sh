@@ -39,6 +39,9 @@ cartesi-rollups-contracts = { path = "../source/provisional/cartesi-rollups-cont
 # The workspace's dev profile, so this build reuses its artifacts.
 [profile.dev]
 debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
 TOML
 cat >"${consumer_dir}/src/main.rs" <<'RUST'
 #[tokio::main]

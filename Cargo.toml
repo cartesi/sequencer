@@ -113,6 +113,18 @@ tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 [profile.dev]
 debug = "line-tables-only"
 
+# Dependencies are optimized lightly in dev and test builds. The node's long
+# tests run faster for it: the harness's by three tenths and the engine's by
+# an eighth, on four cores. The price is the first build of the dependencies,
+# which takes over twice as long and is paid again when `Cargo.lock` or the
+# toolchain changes, and a debugger that shows a dependency's frames
+# optimized. The crates of this workspace are built as before. A build with
+# `--release` does not read this section, so the guest images and the
+# programs a release ships do not change. `sequencer/c-application-smoke.sh`
+# writes the same section into its consumer's manifest, to reuse this build.
+[profile.dev.package."*"]
+opt-level = 1
+
 # Every program here ships with the arithmetic it was tested with: the tests
 # run in the dev profile, where an integer overflow panics, so a release
 # build panics on one too instead of wrapping. That holds for the sequencer,
