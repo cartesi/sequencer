@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
-# Emit release-manifest.json: ties sequencer, watchdog, CM images, and toolchain pins.
+# Emit the release manifest, to --output or to standard output. It ties the
+# sling node (tarballs and image), the watchdog image, the example's binary
+# and machine images (the toy wallet, shipped for testers; kinds `example_*`),
+# and the toolchain pins to one commit.
+# The sequencer itself is a library: its release is the source at `release_tag`.
 # `--template-hashes FILE` takes `<chain>=0x<hash>` lines and records each
 # canonical image's template hash, the value its application deploys with.
 set -euo pipefail
@@ -65,12 +69,14 @@ export RUST_TOOLCHAIN
 
 artifacts_json="$(cat <<EOF
 [
-  {"name":"wallet-sequencer-${tag}-linux-amd64.tar.gz","kind":"sequencer","arch":"amd64"},
-  {"name":"wallet-sequencer-${tag}-linux-arm64.tar.gz","kind":"sequencer","arch":"arm64"},
-  {"name":"canonical-machine-image-devnet-${tag}.tar.gz","kind":"cm_image","chain":"devnet"},
-  {"name":"canonical-machine-image-sepolia-${tag}.tar.gz","kind":"cm_image","chain":"sepolia"},
+  {"name":"example-wallet-sequencer-${tag}-linux-amd64.tar.gz","kind":"example_binary","arch":"amd64"},
+  {"name":"example-wallet-sequencer-${tag}-linux-arm64.tar.gz","kind":"example_binary","arch":"arm64"},
+  {"name":"example-canonical-machine-image-devnet-${tag}.tar.gz","kind":"example_cm_image","chain":"devnet"},
+  {"name":"example-canonical-machine-image-sepolia-${tag}.tar.gz","kind":"example_cm_image","chain":"sepolia"},
   {"name":"ghcr.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"ghcr"},
-  {"name":"docker.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"dockerhub"}
+  {"name":"docker.io/cartesi/sequencer-watchdog:${tag}","kind":"watchdog_image","format":"oci","arch":"multi","registry":"dockerhub"},
+  {"name":"cartesi-sling-node-${tag}-linux-amd64.tar.gz","kind":"sling_node","arch":"amd64"},
+  {"name":"cartesi-sling-node-${tag}-linux-arm64.tar.gz","kind":"sling_node","arch":"arm64"}
 ]
 EOF
 )"
@@ -84,7 +90,7 @@ artifacts = json.loads(artifacts_json)
 if template_hashes:
     hashes = dict(line.split("=", 1) for line in open(template_hashes).read().split())
     for artifact in artifacts:
-        if artifact["kind"] == "cm_image":
+        if artifact["kind"] == "example_cm_image":
             template_hash = hashes[artifact["chain"]]
             if not re.fullmatch(r"0x[0-9a-f]{64}", template_hash):
                 sys.exit(f"{artifact['chain']}: not a template hash: {template_hash}")
@@ -113,7 +119,7 @@ manifest = {
     "artifacts": artifacts,
     "alignment": {
         "rule": "All artifacts sharing release_tag were built from git_commit with the same toolchain pins.",
-        "watchdog_cm_bootstrap": f"Use canonical-machine-image-<chain>-{tag}.tar.gz with CARTESI_WATCHDOG_CM_SNAPSHOT_DIR; cartesi-machine in the watchdog image matches CARTESI_MACHINE_VERSION.",
+        "watchdog_cm_bootstrap": f"To watch the example, use example-canonical-machine-image-<chain>-{tag}.tar.gz with CARTESI_WATCHDOG_CM_SNAPSHOT_DIR; another application uses its own image. cartesi-machine in the watchdog image matches CARTESI_MACHINE_VERSION.",
     },
 }
 json.dump(manifest, sys.stdout, indent=2)

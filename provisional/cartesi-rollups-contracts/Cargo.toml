@@ -1,0 +1,10 @@
+[package]
+name = "cartesi-rollups-contracts"
+version = "3.0.0-beta.2"
+edition = "2021"
+description = "Rust bindings for Cartesi Rollups contracts"
+license = "Apache-2.0"
+
+[dependencies]
+alloy = { version = "2", features = ["sol-types", "contract"] }
+serde = { version = "1.0", features = ["derive"] }

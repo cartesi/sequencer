@@ -1,0 +1,29 @@
+[package]
+name = "cartesi-sling-e2e"
+version = { workspace = true }
+description = "End-to-end test of the sling node: the built binary against a chain, judged from outside"
+edition = { workspace = true }
+homepage = { workspace = true }
+license = { workspace = true }
+repository = { workspace = true }
+publish = false
+
+# This crate must depend on no other member of this workspace: it starts
+# the node's binary and judges it by the chain, its exit status and its
+# log. `just sling test-e2e` fails if its dependency tree lists one.
+[dependencies]
+alloy = { workspace = true, features = [
+    "contract",
+    "network",
+    "node-bindings",
+    "provider-anvil-api",
+    "reqwest",
+    "rpc-types",
+    "signer-local",
+] }
+anyhow = "1.0"
+cartesi-rollups-contracts = { workspace = true }
+# kill(2), to send the node a signal
+libc = "0.2"
+tempfile = { workspace = true }
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "time"] }

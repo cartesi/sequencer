@@ -3,7 +3,9 @@
 # exact release that commit is (`owner/repo@<40 hex> # vX.Y.Z`), one commit per
 # repository, and every job runs on a runner image named by version
 # (`ubuntu-24.04`, never `ubuntu-latest`, which GitHub moves). CI checks that
-# form offline.
+# form offline, and with it that CI's job `required`, the one check the main
+# branch requires, needs every other job of its workflow: it passes what it
+# needs, so a job it does not name could fail and still let a change merge.
 #
 # `--upstream`, run before each release, checks each pin against GitHub and
 # names a bump target: the newest release above the pin that is at least
@@ -46,6 +48,15 @@ while IFS=: read -r file line _; do
   fail "${file#"${root}/"}:${line}: name the runner image by version, not -latest"
 done < <(grep -rnE --include='*.yml' --include='*.yaml' \
   '^[[:space:]]*runs-on:.*-latest' "${root}/.github" || true)
+
+# The jobs of ci.yml are the keys indented two spaces under `jobs:`, and
+# `required` names what it needs on one line, in brackets.
+ci="${root}/.github/workflows/ci.yml"
+ci_jobs="$(sed -n '/^jobs:/,$p' "${ci}" | sed -nE 's/^  ([A-Za-z0-9_-]+):$/\1/p' | grep -vx required | sort)"
+ci_needed="$(sed -n '/^  required:$/,$p' "${ci}" | sed -nE 's/^    needs: \[(.*)\]$/\1/p' | tr ',' '\n' | tr -d ' ' | sort)"
+if [[ -z "${ci_needed}" || "${ci_jobs}" != "${ci_needed}" ]]; then
+  fail ".github/workflows/ci.yml: \`required\` needs [$(paste -sd' ' - <<<"${ci_needed}")], and the other jobs are [$(paste -sd' ' - <<<"${ci_jobs}")]"
+fi
 
 pins="$(sort -u <<<"${pins}" | sed '/^$/d')"
 for repo in $(cut -d'|' -f1,3 <<<"${pins}" | sort -u | cut -d'|' -f1 | uniq -d); do

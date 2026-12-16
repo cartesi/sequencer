@@ -52,8 +52,10 @@ Progress: W1, W2, W3a, W3b and W4 have landed on `claude/repo-code-review-103cc5
 Each was followed by a devnet and watchdog e2e run and an adversarial review
 whose surviving findings were folded into their commits. W3a left the guest
 binary byte-identical. W3b, W4 and the Cartesi Machine v0.22.0 bump moved the
-template hash, with behavior pinned by consensus vectors; the current hashes
-are in the [guest image record](2026-11-30-guest-image.md). The input-reader review's commits (compared against the sling
+template hash, with behavior pinned by consensus vectors; a release records
+the hashes of its images in its manifest, which
+[`scripts/generate-release-manifest.sh`](../../scripts/generate-release-manifest.sh)
+writes. The input-reader review's commits (compared against the sling
 reader, branch `claude/input-reader-review-fda7ad`) are folded in on top, adapted
 to this branch:
 
@@ -84,8 +86,8 @@ vectors pass unchanged (W3b).
 ### Step 0: decisions (settled 2026-10-13)
 
 1. **Bart: done.** His client treats cockroach recoveries as absent, and it can
-   keep doing so once the tool exists. The [Track 3 plan](../plans/2026-07-track3-feed-replay-design.md#follow-up-sequence)
-   and the [tracks board](../plans/2026-07-coordination-tracks.md) still describe
+   keep doing so once the tool exists. The [Track 3 plan](../../sequencer/docs/plans/2026-07-track3-feed-replay-design.md#follow-up-sequence)
+   and the [tracks board](../../sequencer/docs/plans/2026-07-coordination-tracks.md) still describe
    him integrating scheduler replay; correct that text in W1.
 2. **Fees stay in log space.** The batch-level fee is deferred together with
    batch-scoped replay protection, which would enable it.
@@ -94,7 +96,7 @@ vectors pass unchanged (W3b).
    - Track 5 (the fee table) is unblocked but consensus-relevant, so it moves to
      W5 with Bart, taking L12 (`build.rs` → checked-in table) with it.
    - The NUM note's batch-fee half stays deferred, recorded in
-     [batch-scoped replay protection](../plans/2026-10-batch-scoped-replay-protection.md).
+     [batch-scoped replay protection](../../sequencer/docs/plans/2026-10-batch-scoped-replay-protection.md).
 3. **N8 typed signing: deferred.** Out of the current scope.
 4. **Recovery-tool shape: a later dedicated session.** The direction mapper's
    sketch is under [Consumer surfaces](#consumer-surfaces).
