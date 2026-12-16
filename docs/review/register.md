@@ -512,7 +512,10 @@ Each is a fix one program has and the other lacks.
 ### One shared crate for reading L1, in three steps
 
 The owner decided that the input reader becomes a crate both programs link,
-after the arrival. The crate sits at the top level under its package name.
+after the arrival. The crate gets a top-level directory named for its
+subject, as `machine/` is, which already holds the code that belongs to
+neither product. It goes under neither `sequencer/` nor `sling/`, and into no
+general `crates/` or `shared/`.
 
 1. The client code that carries no policy: the retry rule, URL redaction,
    error text, and the order of the client's layers (about 230 to 320 lines
@@ -577,6 +580,25 @@ read or run.
   together; today an application depends on a git tag and builds the library
   with its own lock and profiles; the machine bindings are wanted by projects
   outside this repository.
+- Set the workspace version at the first tag on the 3.0.0 line. The owner
+  agreed on 2026-12-15; nothing is built. The workspace version
+  (`[workspace.package]` in the root `Cargo.toml`) is 0.1.0 at every tag
+  today. From that tag on the release pull request sets it to the tag's
+  number, by hand. One thing reads it: the sequencer's command line prints
+  it for `--version` (`sequencer/sequencer/src/harness.rs` and
+  `sequencer/c-app-sequencer/src/lib.rs`), so the example a release ships
+  and an application built on the library both say `0.1.0` today. The node
+  does not read it: it takes its release name from the tag at build
+  (`CARTESI_SLING_RELEASE`, set in `.github/workflows/release.yml`), and
+  keeps doing so. Nothing checks that the version and the tag agree. Open:
+  whether the release workflow refuses a tag that differs; what that would
+  protect is the `--version` above. A lead, not tested: a bump of the
+  version alone may move the guest image's hash, since the version goes
+  into the metadata Cargo gives the compiler for each crate. Measure the
+  hashes before and after, before it is done. The API document's version is
+  not part of this (the comment beside it in `sequencer/openapi.yaml`).
+  This does not replace the entry above: publishing still needs a version
+  per crate.
 - Bump the Rust toolchain (`rust-toolchain.toml`). A new compiler moves the
   guest image by itself, so it goes in alone, with the image hashes before and
   after.

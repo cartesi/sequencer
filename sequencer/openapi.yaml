@@ -1,6 +1,10 @@
 openapi: 3.1.0
 info:
   title: Cartesi Sequencer API
+  # This document's own version, not a release's: it moves when the API
+  # changes, and a release that leaves the API as it is leaves it alone,
+  # whatever the release's number. Nothing checks that. A client outside this
+  # repository that depends on the API would be the reason to add a check.
   version: 0.1.0
   summary: HTTP and WebSocket API of the app-specific DeFi sequencer.
   description: |
