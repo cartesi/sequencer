@@ -548,14 +548,20 @@ against settlement.
 Diagnosis disciplines the incidents taught:
 
 - A test process that spawns children must not hold machines on other
-  threads. Since emulator v0.23 a machine locks its backing files, a child
-  inherits every open file until its exec (close-on-exec only ends the
-  window), and a lock lives as long as any copy of its descriptor. A store
-  or a close on one thread, then the next lock of the same file, was
-  refused ("unable to lock backing file ...: Resource temporarily
-  unavailable") when another test spawned anvil in between: three of five
-  harness runs on one tree. `just sling test-harness` therefore runs one
-  test at a time. The node itself spawns nothing.
+  threads. A machine locks its backing files (the emulator's sources have
+  the lock from v0.20.0 on), a child inherits every open file until its
+  exec (close-on-exec only ends the window), and a lock lives as long as
+  any copy of its descriptor. A store or a close on one thread, then the
+  next lock of the same file, was refused ("unable to lock backing file
+  ...: Resource temporarily unavailable") when another test spawned anvil
+  in between: three of five harness runs on one tree. `just sling
+  test-harness` therefore runs one test at a time. The node itself spawns
+  nothing. What would let `--test-threads 1` go: the emulator closes a
+  locked file without unlocking it, and with `flock(fd, LOCK_UN)` before
+  each close a child's copy holds no lock. On a v0.23.0 rebuilt with that
+  change, on macOS, ten harness runs on four threads met no refusal beside
+  a thread that spawned children without pause, where eight of ten did on
+  the release. Until an emulator release has the unlock, the flag stays.
 - When independent processes freeze and resume in lockstep, check
   `pmset -g log` before blaming software: an unattended macOS run dies of
   idle sleep, not bugs.
