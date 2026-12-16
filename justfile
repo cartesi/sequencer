@@ -75,6 +75,10 @@ test-watchdog-compare-harness: setup watchdog-lua-deps ensure-machine-image
 test-sequencer:
     cargo test -p sequencer
 
+# More than one at a time, once this recipe has built everything:
+# `cargo run -p rollups-e2e --bin rollups-e2e -- --test-threads 4`. That was
+# run on a laptop only, not on CI's runner.
+# Run the devnet scenarios, one at a time.
 test-rollups-e2e: setup ensure-machine-image ensure-sepolia-machine-image
     cargo build -p wallet-sequencer --bin wallet-sequencer-devnet -p c-wallet-engine --bin c-wallet-genesis -p c-wallet-sequencer --bin c-wallet-sequencer -p rollups-e2e --bin rollups-e2e
     cargo run -p rollups-e2e --bin rollups-e2e

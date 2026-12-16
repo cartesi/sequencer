@@ -7,7 +7,12 @@ use rollups_harness::ManagedSequencer;
 
 fn main() {
     let mut args = Arguments::from_args();
-    args.test_threads = Some(1);
+    // One scenario at a time unless `--test-threads` asks for more. That is
+    // how CI runs them. Side by side they have only been run on a laptop
+    // (the comment over `test-rollups-e2e` in the root justfile).
+    if args.test_threads.is_none() {
+        args.test_threads = Some(1);
+    }
 
     let trials: Vec<Trial> = rollups_e2e::test_cases::test_cases()
         .into_iter()
